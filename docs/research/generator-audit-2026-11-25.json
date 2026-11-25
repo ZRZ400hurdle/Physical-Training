@@ -1,0 +1,362 @@
+{
+  "date": "2026-11-25",
+  "commit": "87d8956",
+  "environment": "VM 模拟 DOM；合成运动员；未读取浏览器真实运动员数据",
+  "athlete": {
+    "id": "audit",
+    "name": "合成审查样例",
+    "gender": "male",
+    "age": 22,
+    "years": 4,
+    "height": 190,
+    "weight": 85,
+    "squat": 140,
+    "bench": 100,
+    "deadlift": 180,
+    "clean": 100,
+    "pushpress": 80,
+    "jerk": 110,
+    "position": "后卫",
+    "schedule": [],
+    "regState": {
+      "power_clean|cluster15": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 80,
+          "currentPct": 82.5,
+          "sessionCount": 2,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 85,
+          "deltas": [],
+          "topHits": 0,
+          "history": [],
+          "ladderIdx": null
+        }
+      },
+      "back_squat": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 72.5,
+          "currentPct": 90,
+          "sessionCount": 12,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 90,
+          "deltas": [],
+          "topHits": 16,
+          "history": [],
+          "ladderIdx": 5
+        }
+      },
+      "push_press_behind_neck|cluster15": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 80,
+          "currentPct": 82.5,
+          "sessionCount": 2,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 85,
+          "deltas": [],
+          "topHits": 0,
+          "history": [],
+          "ladderIdx": null
+        }
+      },
+      "bench_press": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 72.5,
+          "currentPct": 90,
+          "sessionCount": 13,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 90,
+          "deltas": [],
+          "topHits": 18,
+          "history": [],
+          "ladderIdx": 5
+        }
+      },
+      "split_jerk|cluster15": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 80,
+          "currentPct": 82.5,
+          "sessionCount": 2,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 85,
+          "deltas": [],
+          "topHits": 0,
+          "history": [],
+          "ladderIdx": null
+        }
+      },
+      "power_clean|trad3": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 87.5,
+          "currentPct": 92.5,
+          "sessionCount": 9,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 92.5,
+          "deltas": [],
+          "topHits": 14,
+          "history": [],
+          "ladderIdx": null
+        }
+      },
+      "push_press_behind_neck|trad3": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 87.5,
+          "currentPct": 92.5,
+          "sessionCount": 7,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 92.5,
+          "deltas": [],
+          "topHits": 8,
+          "history": [],
+          "ladderIdx": null
+        }
+      },
+      "split_jerk|trad3": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 87.5,
+          "currentPct": 92.5,
+          "sessionCount": 4,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 92.5,
+          "deltas": [],
+          "topHits": 4,
+          "history": [],
+          "ladderIdx": null
+        }
+      },
+      "quarter_squat": {
+        "block": 0,
+        "step": 0,
+        "est1RM": null,
+        "lastWeight": null,
+        "updated": null,
+        "progression": {
+          "startPct": 82.5,
+          "currentPct": 82.5,
+          "sessionCount": 1,
+          "lastRPE": null,
+          "lastDelta": 0,
+          "prilepinMax": 87.5,
+          "deltas": [],
+          "topHits": 0,
+          "history": [],
+          "ladderIdx": null
+        }
+      }
+    },
+    "notes": ""
+  },
+  "configuration": {
+    "phaseWeeks": {
+      "gpp": 4,
+      "power": 4,
+      "speed": 3,
+      "conversion": 3
+    },
+    "sessionDays": 4,
+    "startDate": "2026-11-30",
+    "specHours": 10,
+    "specScheduleText": "",
+    "cond": {
+      "perWeek": 2,
+      "venue": "both",
+      "focus": "auto",
+      "metcon": "once",
+      "discrete": false,
+      "days": [
+        4,
+        5
+      ]
+    },
+    "deload": {
+      "mode": "phase",
+      "drop": 40
+    },
+    "availableCount": 142
+  },
+  "findings": {
+    "exerciseCount": 142,
+    "positionChangeProducesIdenticalDays": true,
+    "fieldDaysMatrix": [
+      {
+        "sessions": 3,
+        "field": 1,
+        "weekdays": [
+          5
+        ]
+      },
+      {
+        "sessions": 3,
+        "field": 2,
+        "weekdays": [
+          5,
+          3
+        ]
+      },
+      {
+        "sessions": 3,
+        "field": 3,
+        "weekdays": [
+          5,
+          1,
+          3
+        ]
+      },
+      {
+        "sessions": 4,
+        "field": 1,
+        "weekdays": [
+          4
+        ]
+      },
+      {
+        "sessions": 4,
+        "field": 2,
+        "weekdays": [
+          4,
+          5
+        ]
+      },
+      {
+        "sessions": 4,
+        "field": 3,
+        "weekdays": [
+          4,
+          5,
+          2
+        ]
+      },
+      {
+        "sessions": 5,
+        "field": 1,
+        "weekdays": [
+          3
+        ]
+      },
+      {
+        "sessions": 5,
+        "field": 2,
+        "weekdays": [
+          3,
+          5
+        ]
+      },
+      {
+        "sessions": 5,
+        "field": 3,
+        "weekdays": [
+          3,
+          5,
+          2
+        ]
+      }
+    ],
+    "firstWeek": [
+      {
+        "date": "2026-11-30",
+        "title": "下肢最大力量（高强度·低容量）",
+        "field": false,
+        "mainLifts": [
+          "power_clean",
+          "back_squat"
+        ],
+        "metconCount": 0,
+        "core": [
+          "侧平板"
+        ]
+      },
+      {
+        "date": "2026-12-01",
+        "title": "上肢力量 + 投掷/核心",
+        "field": false,
+        "mainLifts": [
+          "push_press_behind_neck",
+          "bench_press"
+        ],
+        "metconCount": 0,
+        "core": [
+          "空心支撑"
+        ]
+      },
+      {
+        "date": "2026-12-03",
+        "title": "专项体能日 · 有氧能力（Ae）",
+        "field": true,
+        "mainLifts": [],
+        "metconCount": 0,
+        "core": [
+          "健腹轮",
+          "平板支撑"
+        ]
+      },
+      {
+        "date": "2026-12-04",
+        "title": "专项体能日 · 有氧耐力（有氧/无氧混合）",
+        "field": true,
+        "mainLifts": [],
+        "metconCount": 0,
+        "core": [
+          "熊爬",
+          "悬垂举腿"
+        ]
+      }
+    ],
+    "field3of3": {
+      "total": 42,
+      "resistanceDays": 0
+    },
+    "overheadLiftsDespiteAvoidanceNote": 16
+  },
+  "priorBaselineChecks": {
+    "reviewSuite": "16/16 passed",
+    "buildCheck": "passed; generated artifacts match sources",
+    "note": "基线在本轮前段已执行；这些检查不代表训练处方科学性验收通过。"
+  }
+}

@@ -1,102 +1,58 @@
-/* v12 自检：展开取消 / 组次向前传播 / RPE 向前传播 / 赛前减量 */
-const fs=require('fs'),vm=require('vm'),path=require('path');
-const dir=path.join(__dirname,'..');
-const byId={};
-function stubEl(id){const el={id:id||'',style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},children:[],_html:'',textContent:'',value:'',className:'',disabled:false,addEventListener(){},appendChild(){},remove(){},querySelector(){return stubEl()},querySelectorAll(){return[]},setAttribute(){},getAttribute(){return null},focus(){},click(){}};Object.defineProperty(el,'innerHTML',{get(){return this._html},set(v){this._html=String(v)}});return el;}
-function get(s){const k=String(s);if(!byId[k])byId[k]=stubEl(k);return byId[k];}
-const store={_d:{},getItem(k){return this._d[k]===undefined?null:this._d[k]},setItem(k,v){this._d[k]=String(v)},removeItem(k){delete this._d[k]}};
-const document={querySelector:get,querySelectorAll(){return[]},createElement(){return stubEl()},addEventListener(){},body:stubEl(),documentElement:{style:{},scrollTop:0}};
-const window={addEventListener(){},scrollY:0,scrollTo(){},localStorage:store};
-const ctx={console,document,window,localStorage:store,setTimeout,clearTimeout,Date,Math,JSON,parseFloat,parseInt,isNaN,Array,Object,String,Number,Boolean,RegExp,Error};ctx.globalThis=ctx;vm.createContext(ctx);
-const code=fs.readFileSync(path.join(dir,'data.js'),'utf8')+'\n'+fs.readFileSync(path.join(dir,'app.js'),'utf8');
-const probe=`
-const stu={id:'s1',name:'测试',gender:'male',age:20,height:190,weight:85,bodyfat:12,squat:140,deadlift:180,bench:100,clean:100,pushpress:80,jerk:110,vj:60,broad:240,sprint30:4.1,agility:11.5,pullup:12,plank:150,specialty:'篮球',position:'前锋',schedule:[]};
-state.students=[stu];state.selectedId='s1';state.sessionDays=4;state.startDate='2026-01-05';
-state.phaseWeeks={gpp:2,power:2,speed:1,conversion:1};
-state.available=EXERCISES.map(function(e){return e.id});state.equip=EQUIPMENTS.map(function(e){return e.id});
-generatePlan();
-const p=currentPlan();
-const bad=[];
-
-/* 1. 展开按钮不存在 */
-const html=document.querySelector('#planPreview').innerHTML;
-if(html.indexOf('expandPlanBtn')>=0) bad.push('展开按钮仍存在');
-if(html.indexOf('plan-extra')>=0) bad.push('plan-extra 类仍存在');
-console.log('1. 展开按钮：'+(html.indexOf('expandPlanBtn')<0?'已移除 ✓':'仍存在 ✗'));
-console.log('   周数渲染：'+p.days.length+' 个训练日全部渲染');
-
-/* 2. 组次向前传播 */
-const olyDays=p.days.filter(function(d){return d.rows.some(function(r){return r.olySwitch});});
-if(olyDays.length>=2){
-  const firstOly=olyDays[0];
-  const ri=firstOly.rows.findIndex(function(r){return r.olySwitch;});
-  const liftId=firstOly.rows[ri].liftId;
-  const beforeType=firstOly.rows[ri].struct.type;
-  /* 在第一天选群聚 */
-  setOlyPreset(p.days.indexOf(firstOly), ri, 'cluster15');
-  const p2=currentPlan();
-  /* 检查后续同主项是否也变成群聚 */
-  let propCount=0;
-  for(let i=p.days.indexOf(firstOly)+1; i<p2.days.length; i++){
-    p2.days[i].rows.forEach(function(r){
-      if(r.olySwitch && r.liftId===liftId){
-        if(r.struct.type!=='cluster') bad.push('第'+i+'天后 '+r.name+' 未传播为群聚');
-        propCount++;
-      }
-    });
-  }
-  console.log('2. 组次向前传播：'+propCount+' 个后续奥举行已同步为群聚 ✓');
-  /* 验证偏好已写入学生 */
-  if(!stu.olyPref || stu.olyPref[liftId]!=='cluster15') bad.push('偏好未写入学生档案');
-  console.log('   偏好写入：'+(stu.olyPref&&stu.olyPref[liftId]?'✓':'✗'));
-}
-
-/* 3. RPE 向前传播 */
-const s2=getStudent('s1');
-const rs=getReg(s2,'back_squat');
-rs.block=0; rs.step=0; rs.est1RM=140;
-const beforeSquat=s2.squat;
-/* 模拟 RPE 调整：est1RM 从 140 升到 145 */
-rs.est1RM=145; rs.step=1; rs.block=2;
-syncStudentBaseLift(s2,'back_squat',145);
-const propCount2=propagateRPEForward(s2,'back_squat');
-console.log('3. RPE 向前传播：刷新 '+propCount2+' 个主项重量 ✓');
-if(s2.squat!==145) bad.push('学生基础 squat 未同步为 145');
-console.log('   基础值同步：squat '+beforeSquat+' → '+s2.squat+' ✓');
-
-/* 4. 赛前减量 */
-state.competitionDate='2026-02-09'; /* 转化期末尾附近 */
-generatePlan();
-const p3=currentPlan();
-const taperDays=p3.days.filter(function(d){return d.taperDay;});
-console.log('4. 赛前减量日：'+taperDays.length+' 天');
-if(taperDays.length===0) bad.push('赛前减量测试未覆盖任何训练日');
-if(taperDays.length>0){
-  const td=taperDays[0];
-  const hasStrength=td.rows.some(function(r){return r.liftId;});
-  if(hasStrength) bad.push('赛前减量日仍有力量主项');
-  console.log('   赛前减量日无力量主项：'+(hasStrength?'✗':'✓'));
-  console.log('   示例：'+td.dateStr+' '+td.title);
-}
-
-/* 5. 动作节奏 */
-const tempoDays=p3.days.filter(function(d){return d.rows.some(function(r){return r.tempo;});});
-if(tempoDays.length===0) bad.push('无任何主项标注了动作节奏');
-console.log('5. 动作节奏：'+tempoDays.length+' 天含节奏标注 ✓');
-
-/* 6. 1/4 蹲在转化期 */
-const convDays=p3.days.filter(function(d){return d.phaseKey==='conversion';});
-let hasQuarter=false;
-convDays.forEach(function(d){
-  d.rows.forEach(function(r){
-    if(r.liftId==='quarter_squat') hasQuarter=true;
-  });
+"use strict";
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { setup, json } = require("./training_fixture");
+const { harness } = require("./test_harness");
+test("all protected movements exist in the compact library and archival IDs remain importable", () => {
+  const h = setup();
+  assert.ok(h.run("TrainingEngine.CURATED.length") < 80);
+  assert.equal(h.run("TrainingEngine.CURATED.every(k=>!!getEx(k))"), true);
+  assert.equal(
+    h.run(
+      "['mid_thigh_pull','mid_thigh_jump','db_deadbug_press','weighted_pushup','barbell_squat_jump','split_quarter_squat','drop_jump','straight_knee_jump'].every(k=>TrainingEngine.CURATED.includes(k))",
+    ),
+    true,
+  );
+  h.run(
+    "state.available.push('snatch');const backup=validateState(JSON.parse(JSON.stringify(state)));",
+  );
+  assert.equal(h.run("backup.available.includes('snatch')"), true);
+  assert.equal(h.run("backup.plans[0].engineVersion"), 3);
 });
-console.log('6. 转化期 1/4 蹲：'+(hasQuarter?'出现 ✓':'未出现（可能因周数不足）'));
+test("migration clamps future config, preserves old plans and saves a raw snapshot", () => {
+  const old = setup();
+  old.run("delete state.schemaVersion;state.cond.perWeek=3;saveStateNow();");
+  const raw = old.storage.basketball_snc_workbench_v2;
+  const h = harness({ storage: { basketball_snc_workbench_v2: raw } });
+  assert.equal(h.run("state.cond.perWeek"), 1);
+  assert.equal(h.storage.basketball_snc_workbench_v2_pre_engine3, raw);
+  assert.ok(h.run("state.migrationNotices.length") > 0);
+});
+test("starting midweek never schedules earlier dates or packs three consecutive days", () => {
+  const h = setup("state.startDate='2026-12-03';");
+  const dates = json(h, "currentPlan().days.map(d=>d.dateStr)");
+  assert.ok(dates.every((d) => d >= "2026-12-03"));
+  for (let i = 2; i < dates.length; i++)
+    assert.ok((new Date(dates[i]) - new Date(dates[i - 2])) / 86400000 !== 2);
+});
+test("export contains feedback units and rules without touching the plan", () => {
+  const h = setup();
+  h.run(
+    "const before=JSON.stringify(currentPlan());const sheets=planSheets(currentPlan());",
+  );
+  assert.equal(h.run("JSON.stringify(currentPlan())===before"), true);
+  assert.ok(h.run("sheets.some(x=>x.name==='实际负荷与推进')"));
+  assert.ok(!h.run("JSON.stringify(sheets)").includes("六次后"));
+});
 
-console.log('\\n违规条数：'+bad.length);
-if(bad.length) bad.forEach(function(b){console.log('  ✗ '+b);});
-else console.log('✅ v12 全部通过');
-if(bad.length) throw new Error('v12 自检失败');
-`;
-try{vm.runInContext(code+probe,ctx,{filename:'b.js'});}catch(e){console.error('ERR',e.stack);process.exitCode=1;}
+test('training evidence panel includes the registered bibliography without unsupported missing sources',()=>{
+ const fs=require('node:fs');const path=require('node:path');const registry=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/research/training-evidence-2026-11-25.json'),'utf8'));
+ const h=setup();assert.equal(h.run('REFERENCES.length'),registry.sources.length);for(const r of registry.sources)assert.ok(h.run('JSON.stringify(REFERENCES)').includes(r.id+' · '+r.title));
+});
+
+test("generation preserves older completed and locked plans beyond the old twenty-plan cap", () => {
+ const h=setup();
+ h.run("const old=currentPlan();old.days[0].status='completed';old.days[1].status='locked';const snapshot=JSON.stringify(old);state.plans=Array.from({length:20},(_,i)=>({...JSON.parse(snapshot),id:'old-'+i}));const beforePlans=JSON.stringify(state.plans);generatePlan();");
+ assert.equal(h.run("state.plans.length"),21);
+ assert.equal(h.run("JSON.stringify(state.plans.slice(1))===beforePlans"),true);
+});

@@ -1,0 +1,47 @@
+{
+  "checkedOn": "2026-11-25",
+  "provider": "Europe PMC primary publication records",
+  "records": [
+    {
+      "id": "E16",
+      "doi": "10.3390/jfmk10030351",
+      "title": "Recovery After an Official Soccer Match: An Analysis of Markers of Muscle Damage and Oxidative Stress, and Endocrine, Neuromuscular and Perceptual Responses.",
+      "firstPublicationDate": "2025-09-13",
+      "pmid": "40981050",
+      "pmcid": "PMC12452625",
+      "verification": "Europe PMC primary publication record and abstract"
+    },
+    {
+      "id": "E17",
+      "doi": "10.1519/jsc.0000000000005508",
+      "title": "Neuromuscular and Subjective Recovery Responses to Day and Night Fixtures During Congested and Noncongested Microcycles in Professional Soccer Players.",
+      "firstPublicationDate": "2026-06-03",
+      "pmid": "42228843",
+      "pmcid": null,
+      "verification": "Europe PMC primary publication record and abstract"
+    },
+    {
+      "id": "E18",
+      "doi": "10.1186/s13102-026-02011-1",
+      "title": "Plyometric-jump training with versus without unstable load to improve physical fitness in trained young volleyball players: a randomized controlled trial.",
+      "firstPublicationDate": "2026-08-25",
+      "pmid": "43058891",
+      "pmcid": "PMC13783856",
+      "verification": "Europe PMC primary publication record and abstract"
+    },
+    {
+      "id": "E19",
+      "doi": "10.1136/bjsports-2017-098937",
+      "title": "The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial.",
+      "firstPublicationDate": "2018-06-10",
+      "pmid": "29891614",
+      "pmcid": null,
+      "verification": "Europe PMC primary publication record and abstract"
+    }
+  ],
+  "searchLimitations": [
+    "AnySearch部分精确DOI查询返回无关结果，已排除",
+    "部分期刊全文抓取失败，未声称完成全文核对",
+    "2025年排球不稳定负荷预印本已对应到2026-08-25正式RCT；使用正式版本并标注回顾性注册"
+  ]
+}

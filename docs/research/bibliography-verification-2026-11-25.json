@@ -1,0 +1,366 @@
+{
+  "checkedOn": "2026-11-25",
+  "provider": "Crossref DOI registration metadata",
+  "records": [
+    {
+      "id": "E01",
+      "doi": "10.1249/MSS.0000000000003897",
+      "title": [
+        "American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2026,
+            3,
+            5
+          ]
+        ]
+      },
+      "publishedPrint": {
+        "date-parts": [
+          [
+            2026,
+            4
+          ]
+        ]
+      },
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            3,
+            5
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1249/mss.0000000000003897"
+    },
+    {
+      "id": "E02",
+      "doi": "10.1007/s40279-024-02069-2",
+      "title": [
+        "Exploring the Dose–Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy: A Series of Meta-Regressions"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2024,
+            7,
+            6
+          ]
+        ]
+      },
+      "publishedPrint": {
+        "date-parts": [
+          [
+            2024,
+            9
+          ]
+        ]
+      },
+      "issued": {
+        "date-parts": [
+          [
+            2024,
+            7,
+            6
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1007/s40279-024-02069-2"
+    },
+    {
+      "id": "E03",
+      "doi": "10.3389/fphys.2026.1893020",
+      "title": [
+        "Effects of different velocity loss thresholds during resistance training on jump and sprint performance in trained populations: a systematic review and three-level meta-analysis"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2026,
+            10,
+            6
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            10,
+            6
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.3389/fphys.2026.1893020"
+    },
+    {
+      "id": "E04",
+      "doi": "10.1007/s40279-024-02170-6",
+      "title": [
+        "Optimizing Post-activation Performance Enhancement in Athletic Tasks: A Systematic Review with Meta-analysis for Prescription Variables and Research Methods"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2025,
+            1,
+            24
+          ]
+        ]
+      },
+      "publishedPrint": {
+        "date-parts": [
+          [
+            2025,
+            4
+          ]
+        ]
+      },
+      "issued": {
+        "date-parts": [
+          [
+            2025,
+            1,
+            24
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1007/s40279-024-02170-6"
+    },
+    {
+      "id": "E05",
+      "doi": "10.7717/peerj.21550",
+      "title": [
+        "The effects of different velocity loss thresholds on post-activation performance enhancement in basketball players"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2026,
+            7,
+            30
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            7,
+            30
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.7717/peerj.21550"
+    },
+    {
+      "id": "E06",
+      "doi": "10.1186/s13102-026-02021-z",
+      "title": [
+        "Effects of 12 weeks of French contrast training on lower-limb explosive performance in male collegiate basketball players"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2026,
+            8,
+            28
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            8,
+            28
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1186/s13102-026-02021-z"
+    },
+    {
+      "id": "E07",
+      "doi": "10.1186/s40798-026-01106-w",
+      "title": [
+        "The Effectiveness of Cluster vs. Rest-Redistribution Set Configurations to Maintain Movement Velocity During Resistance Training: A Systematic Review and Bayesian Network Meta-analysis"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2026,
+            9,
+            22
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            9,
+            22
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1186/s40798-026-01106-w"
+    },
+    {
+      "id": "E08",
+      "doi": "10.3390/jfmk10030339",
+      "title": [
+        "Changes in Sprinting and Jumping Performance During Preseason in Professional Basketball Players"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2025,
+            9,
+            5
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2025,
+            9,
+            5
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.3390/jfmk10030339"
+    },
+    {
+      "id": "E09",
+      "doi": "10.1007/s40279-021-01587-7",
+      "title": [
+        "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2021,
+            11,
+            10
+          ]
+        ]
+      },
+      "publishedPrint": {
+        "date-parts": [
+          [
+            2022,
+            3
+          ]
+        ]
+      },
+      "issued": {
+        "date-parts": [
+          [
+            2021,
+            11,
+            10
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1007/s40279-021-01587-7"
+    },
+    {
+      "id": "E10",
+      "doi": "10.1186/s40798-024-00808-3",
+      "title": [
+        "Impact of Lower-Volume Training on Physical Fitness Adaptations in Team Sports Players: A Systematic Review and Meta-analysis"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2025,
+            1,
+            20
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2025,
+            1,
+            20
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1186/s40798-024-00808-3"
+    },
+    {
+      "id": "E11",
+      "verification": "no DOI; primary organization page"
+    },
+    {
+      "id": "E12",
+      "verification": "no DOI; primary organization page"
+    },
+    {
+      "id": "E13",
+      "doi": "10.5114/biolsport.2026.161104",
+      "title": [
+        "Evidence and future directions of microdosing strategies in team sports: a systematic review"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2027
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2027
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.5114/biolsport.2026.161104"
+    },
+    {
+      "id": "E14",
+      "verification": "no DOI; primary organization page"
+    },
+    {
+      "id": "E15",
+      "doi": "10.1007/s40279-026-02569-3",
+      "title": [
+        "Individualized Amplitude–Time Models of Post-activation Performance Enhancement Using the Velocity-Loss Method in Trained Populations: A Systematic Review and Individual Participant Data Meta-analysis"
+      ],
+      "publishedOnline": {
+        "date-parts": [
+          [
+            2026,
+            11,
+            18
+          ]
+        ]
+      },
+      "publishedPrint": null,
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            11,
+            18
+          ]
+        ]
+      },
+      "URL": "https://doi.org/10.1007/s40279-026-02569-3"
+    }
+  ]
+}

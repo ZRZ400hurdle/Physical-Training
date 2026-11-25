@@ -7,6 +7,19 @@
 
 /* 动作库：[id, 名称, 类别, 标签, 动作要点, 所需器械, 降阶动作, 升阶动作] */
 const EX_RAW = [
+  ["mid_thigh_pull", "中腿拉（动态爆发拉）", "奥举爆发", "爆发,下肢,髋", "大腿中段起始，髋膝快速伸展；不是等长 IMTP", "barbell", "kb_swing", "power_clean"],
+  ["mid_thigh_jump", "中腿跳（跳耸肩）", "奥举爆发", "爆发,下肢,髋", "大腿中段起始跳耸肩，杠贴身，落地稳定", "barbell", "kb_swing", "power_clean"],
+  ["db_deadbug_press", "哑铃死虫推胸", "推类", "上肢,推,核心", "腰背稳定，推举时保持死虫姿态", "db", "dead_bug", "db_bench"],
+  ["weighted_pushup", "负重俯卧撑", "推类", "上肢,推,力量", "固定负重，躯干成直线，记录外加重量", "body", "pushup", "bench_press"],
+  ["barbell_squat_jump", "杠铃蹲跳", "奥举爆发", "爆发,下肢,蹲", "先掌握自重跳；轻杠起跳，落地稳定，输出下降即停", "barbell", "squat_jump", "mid_thigh_jump"],
+  ["split_quarter_squat", "分腿1/4蹲", "蹲类", "下肢,蹲,单侧,力量", "固定脚距和蹲深，使用本动作工作重量，不折算全蹲", "barbell,rack", "split_squat", "bulgarian_split_squat"],
+  ["drop_jump", "跌落跳（落地即弹起）", "弹跳速度", "弹跳,下肢,增强式", "低箱起步，短触地反弹；不能稳定落地则改落地练习", "box", "drop_landing", "depth_jump"],
+  ["drop_landing", "跌落落地练习", "弹跳速度", "下肢,稳定,基础", "从低箱迈下，髋膝缓冲并稳定2秒，不反弹", "box", "air_squat", "drop_jump"],
+  ["straight_knee_jump", "直膝跳", "弹跳速度", "弹跳,下肢,增强式,踝", "膝保持自然微屈，踝弹性发力，不锁膝硬落地", "body", "ankle_bounce", "pogo_jump"],
+  ["standing_calf_raise", "站姿提踵", "器械辅助", "下肢,踝,力量", "完整幅度，顶部停顿；哑铃记录每手重量", "db", "ankle_bounce", "pogo_jump"],
+  ["seated_calf_raise", "坐姿提踵", "器械辅助", "下肢,踝,力量", "屈膝坐姿，哑铃置膝上，控制离心", "db,bench", "standing_calf_raise", "pogo_jump"],
+  ["copenhagen", "哥本哈根内收肌支撑", "核心", "下肢,单侧,稳定", "短杠杆膝支撑起步，再进阶到踝支撑", "body", "side_plank", "lateral_bound"],
+
   /* ---------------- 主项 ---------------- */
   ['back_squat','杠铃背蹲','主项','主项,下肢,蹲,最大力量,力量','杠位稳定，膝盖朝脚尖，全脚掌着地，蹲至髋低于膝','barbell,rack','goblet_squat|box_squat','pause_squat|front_squat'],
   ['power_clean','高翻','主项','主项,奥举,爆发,下肢,全身','髋膝踝三关节爆发伸展，接杠时肘部快速翻转，杠贴近身体','barbell,platform','kb_swing|hang_power_clean','clean_pull|power_snatch'],
@@ -206,13 +219,13 @@ const EXERCISES = EX_RAW.map(function(r) {
 });
 
 /* ============================================================
- * 阶段定义（主项强度由自动调节阶梯给出，此处为参考区间）
+ * 阶段展示定义（实际剂量统一读取 TrainingEngine.PHASE）
  * ============================================================ */
 const PHASES = {
-  gpp:        { key:'gpp',        name:'一般储备期', short:'一般储备', color:'#4f8cff', desc:'夯实基础力量、肌肉耐力、关节稳定与有氧底座；5+10 阶梯起量，强度中高、容量最大。', intensity:[62.5,75], reps:'5+10 / 3+10', rpe:'6.5–7.5', sets:3 },
-  power:      { key:'power',      name:'最大功率期', short:'最大功率', color:'#ff6b35', desc:'发展最大力量与高功率输出，主项进入 5+5 重负荷阶梯；中高强度、中低容量。', intensity:[77.5,87.5], reps:'3–5', rpe:'8–9', sets:4 },
-  speed:      { key:'speed',      name:'速度力量期', short:'速度力量', color:'#9b6dff', desc:'把最大力量转化为快速发力：群聚组 + 增强式 + 短距离冲刺，强度高、速度优先。', intensity:[75,85], reps:'2–3（快速）', rpe:'7–8', sets:4 },
-  conversion: { key:'conversion', name:'专项转化期', short:'专项转化', color:'#12a594', desc:'将体能迁移到比赛：3+5 高强度主项、专项耐力与代谢调节，末期减量。', intensity:[80,90], reps:'3–5 / 间歇', rpe:'8–9', sets:3 }
+  gpp:        { key:'gpp',        name:'一般储备期', short:'一般储备', color:'#4f8cff', desc:'基础力量和容量为主，同时保留功率、短加速与适量跳跃。' },
+  power:      { key:'power',      name:'最大功率期', short:'最大功率', color:'#ff6b35', desc:'内容与GPP连续，增加功率质量与力量侧重，仍保留辅助容量和适量跳跃。' },
+  speed:      { key:'speed',      name:'速度力量期', short:'速度力量', color:'#9b6dff', desc:'加速和快速发力侧重；低量力量维持，辅助负荷由RIR校准。' },
+  conversion: { key:'conversion', name:'专项转化期', short:'专项转化', color:'#12a594', desc:'按项目与比赛需求调整剂量，保留力量和功率，不强制改为短幅蹲。' }
 };
 
 const PHASE_ORDER = ['gpp','power','speed','conversion'];
@@ -445,46 +458,80 @@ const HR_EXPECTED = [[5,60],[6,68],[7,76],[8,84],[9,91],[10,97]];
 
 /* 文献与实践依据 */
 const REFERENCES = [
-  { t:'Buskard A, Wood R, Mullin E, Bruneau M, Jaghab A, Thompson B. Heart Rate Determined Rest Intervals in Hypertrophy-Type Resistance Training. JEPonline, 2017;20(1):13-22.', k:'【心率决定间歇的核心证据】34 名受试者交叉试验：以「个体自身心率标记」决定组间间歇，比固定 60 s 完成显著更多次数、动作表现下降更小。证明恢复时机应按个体实时心率判定，而非固定时间或固定绝对心率值。' },
-  { t:'Piirainen JM, et al. / Polar Research Center. Polar Work-Rest Guide Whitepaper, 2023（专利 US7914418 / EP2113290）.', k:'【个体化恢复目标的工程实现】逐组自动识别该组峰值心率，由峰值推导本人的恢复心率目标；心率降到目标即提示可开始下一组。明确指出固定间歇不考虑组内强度、疲劳累积、个体恢复能力与日内波动。本工作台「实测峰值 × 0.89」即此思路。' },
-  { t:'Latella C, Teo WP, Drinkwater EJ, Kendall KL, Haff GG. The Acute Neuromuscular Responses to Cluster Set Resistance Training: A Systematic Review and Meta-Analysis. Sports Medicine, 2019;49(12):1861-1877.', k:'25 篇急性研究 meta：群聚组显著维持平均速度（SMD 0.86）、峰值速度（0.82）、平均功率（0.69）与峰值力（0.31）。15–45 s 组内间歇的作用是保住每次动作质量，不是让心率回到安静水平。' },
-  { t:'Tufano JJ, Brown LE, Haff GG. Theoretical and Practical Aspects of Different Cluster Set Structures: A Systematic Review. Journal of Strength and Conditioning Research, 2017;31(3):848-867.', k:'系统梳理基础群聚组、休息重分配（rest redistribution）、休息暂停三类结构；爆发力项目建议单次或双次 + 20–30 s 组内间歇，以速度损失 ≤10% 为终止标准。' },
-  { t:'Jukic I, Tufano JJ. Rest Redistribution Functions as a Free and Ad-Hoc Equivalent to Commonly used Velocity-Based Training Thresholds During Clean Pulls at Different Loads. Journal of Human Kinetics, 2019;68（DOI 10.2478/hukin-2019-0052；PMID 31531129）.', k:'【高翻/拉力直接证据】80–120% 高翻 1RM 下，把 3×6 传统组重分配为 9×2（组间 45 s），速度损失 10%/20% 阈值内的次数更多、速度与功率维持更好（大负荷下效应量大）。说明奥举群聚组的间歇应短、以质量为准。' },
-  { t:'Davies TB, Halaki M, Orr R, Mitchell L, Hackett DA. Effect of Cluster vs Traditional Set Resistance Training on Strength, Power, Velocity, Hypertrophy and Muscular Endurance: A Systematic Review and Meta-analysis. Sports Medicine, 2021;51(10):2209-2227.', k:'29 项长期对照 meta：群聚组与传统组在力量、功率、速度、围度、耐力适应上总体无显著差异；群聚组的价值在课内速度与疲劳管理，应作为功率/速度质量工具而非「更累」的工具。' },
-  { t:'Jukic I, Van Hooren B, Ramos AG, Helms ER, McGuigan MR, Tufano JJ. The Effects of Set Structure Manipulation on Chronic Adaptations to Resistance Training: A Systematic Review and Meta-Analysis. Sports Medicine, 2021.', k:'组结构 meta：群聚/休息重分配方案课内血乳酸更低（SMD 1.61）、RPE 更低（0.81）、速度与功率衰减更小（0.83–1.97）；支持在赛季中用它控制心血管与感知疲劳。' },
-  { t:'Jukic I, García Ramos A, Helms ER, McGuigan MR, Tufano JJ. Acute Effects of Cluster and Rest Redistribution Set Structures on Mechanical, Metabolic, and Perceptual Fatigue During and After Resistance Training: A Systematic Review and Meta-analysis. Sports Medicine, 2020;50(12):2209-2236（PMID 32901442）.', k:'32 篇研究 meta：替代组结构显著减轻速度与功率衰减（SMD 0.83–1.97）、降低血乳酸（1.61）与 RPE（0.81）；真实群聚组比单纯休息重分配更省疲劳。为「组内间歇短、心率无需降到安静水平」提供直接代谢与感知证据。' },
-  { t:'Hardee JP, Triplett NT, Utter AC, Zwetsloot KA, McBride JM. Effect of Interrepetition Rest on Power Output in the Bench Press / cluster-set protocols. Journal of Strength and Conditioning Research, 2012.', k:'40 s 次间间歇条件下速度与技术维持最佳、RPE 显著低于传统组；提示爆发力群聚组间歇落在 15–45 s 区间即可，不必等心率大幅回落。' },
-  { t:'Hultman E, Bergström J, McLennan Anderson N (1967); Harris RC, Edwards RHT, Hultman E, et al. (1976); Sahlin K, Ren JM (1989). PCr resynthesis kinetics.', k:'磷酸肌酸再合成：20–30 s 约恢复 50–70%、60 s 约 75%。因此 15–30 s 组内间歇正是 PCr 部分恢复窗口；若等心率降到 120–130 bpm（常需数分钟），训练密度与功率质量都会丢失。' },
-  { t:'Karvonen MJ, Kentala E, Mustala O (1957)；ACSM Guidelines for Exercise Testing and Prescription, 11th ed.', k:'心率储备法（HRR / Karvonen）与 %HRmax 分区：同一绝对心率对不同 HRmax/静息心率者代表完全不同的相对强度；个体化阈值必须用 %HRmax 或 %HRR 表达，不能跨人套用固定 bpm。' },
-  { t:'Cui Y, Yu X, Xu J, Wu Y. Cluster vs Traditional Sets on Maximum Strength: A Systematic Review and Meta-analysis. Frontiers in Physiology, 2025.', k:'21 项长期力量试验：总体无差异，但 4–8 周短中周期群聚组略优（SMD 0.24），>9 周传统组略优；用于功率/转化期短板块最合适。' },
-  { t:'Francis C. The Charlie Francis Training System / Speed Trap, 1990.', k:'高低负荷日分离（High-Low Approach）：高 CNS 需求内容（极速跑、大强度力量）与低 CNS 内容（有氧、恢复）分日安排，永不在同一天串联两种高强度刺激——本工作台「专项体能日独立成课」即源于此。' },
-  { t:'Issurin VB. Block Periodization: Breakthrough in Sport Training, 2008.', k:'板块周期：同一中周期内集中少量目标能力，避免多目标同日混杂导致适应互相干扰（interference effect）。' },
-  { t:'Verkhoshansky Y, Siff M. Supertraining, 6th ed, 2009.', k:'专项训练理论与共轭序列系统：力量与速度/耐力刺激按顺序分离施加，同日串联会稀释训练效应并抬升伤病风险。' },
-  { t:'Haff GG. The Triphasic Training model / concurrent training interference（Hickson, 1980；Wilson et al., JSCR 2012 meta）.', k:'同期训练干扰效应：力量与高量耐力同日训练会显著削弱力量与功率增益；安排上应分日或至少间隔 6 小时以上。' },
-  { t:'Prilepin AV. The training of weightlifters (О методике тренировки тяжелоатлетов), 1974；经典「Prilepin Chart」.', k:'用每组次数与总次数确定合理强度区间：55–65% 每组 3–6 次/总 24；70–75% 3–6 次/总 18；80–85% 2–4 次/总 15；90%+ 1–2 次/总 4。本工作台的主项强度即由组次按此表反推，再用阶梯基准封顶。' },
-  { t:'Haff GG, Nimphius S. Training Principles for Power. Strength & Conditioning Journal, 2012.', k:'功率训练原则：最大力量是爆发力的基础；需在力量与速度之间做“功率谱”上的平衡安排。' },
-  { t:'Suchomel TJ, Nimphius S, Stone MH. The Importance of Muscular Strength in Athletic Performance. Sports Medicine, 2016.', k:'最大力量水平与冲刺、跳跃、变向等专项表现高度相关，准备期应优先发展最大力量。' },
-  { t:'Bompa TO, Haff GG. Periodization: Theory and Methodology of Training, 5th ed.', k:'宏观-中观-微观周期架构；准备期高量低强度，赛前期量降强度升，比赛期维持与减量。' },
-  { t:'NSCA. Essentials of Strength Training and Conditioning, 4th ed.', k:'阻力训练负荷、组数次数、间歇与进阶的通用规范；主项优先、辅助补充。' },
-  { t:'Helms ER 等 RPE/RIR 与 %1RM 对应研究（JSCR）；Reactive Training Systems RPE 表。', k:'RPE 每偏离目标 1 级约对应 2.5%–5% 负荷变化；5+ 组次的自调节（APRE）按完成次数决定下次负荷。' },
-  { t:'Mann JB, Bryant KR, Johnstone B, et al. Effect of autoregulatory progressive resistance exercise on strength. JSCR, 2010.', k:'APRE（自动调节渐进抗阻）用每组实际完成次数决定下次重量，6 次一循环重估 1RM，与本表阶梯同源。' },
-  { t:'Foster C, et al. A new approach to monitoring exercise training. JSCR, 2001.', k:'session-RPE（sRPE）作为训练负荷监控指标，可用于量化训练单调性与疲劳。' },
-  { t:'Markovic G. Does plyometric training improve vertical jump height? A meta-analytical review. BJSM, 2007.', k:'增强式训练可显著提升纵跳（平均 4–8%）；落地质量与触地时间是关键，需渐进增加强度。' },
-  { t:'Rumpf MC, Cronin JB, Pinder SD, et al. Effect of different training methods on sprint performance. JSCR, 2016.', k:'短距离冲刺、阻力/助力跑与增强式组合对 10–30 m 加速能力最有效。' },
-  { t:'王卫星, 韩春远.《实用体能训练指南》《中国篮球体能训练指南》.', k:'篮球力量素质周期阶段：生理适应(40–65%1RM)→最大力量(70–90%1RM)→力量转换→保持/补偿。' },
-  { t:'陆鹏. 篮球专项体能训练（周期训练），北体能.', k:'一般准备期以有氧耐力与基础力量为主；赛前期减量提强度，向无氧功率与跑跳爆发力转化。' },
-  { t:'CT Yeh. 篮球年度周期化范本：从休季到决赛的完整训练蓝图.', k:'Macro/Meso/Micro 三层架构；力量 25–30%、爆发 15–20%、SAQ 15–20%、心肺体能 15–20% 的时间分配参考。' },
-  { t:'Buchheit M, Laursen PB. High-intensity interval training, solutions to the programming puzzle. Sports Medicine, 2013.', k:'不同 work:rest 比例对应不同能量系统适应；短间歇发展 VO2max，长间歇发展速度耐力。' },
-  { t:'Gamble P. Periodization of Training for Team Sports Athletes. Strength & Conditioning Journal, 2006.', k:'团队项目需在力量、速度、耐力间做并发训练管理，避免相互干扰（interference effect）。' },
-  { t:'Cormie P, McGuigan MR, Newton RU. Developing Maximal Neuromuscular Power: Part 2. Sports Medicine, 2011.', k:'爆发力/功率训练应放在课的前段、低疲劳状态下完成，组间充分恢复；速度或功率下降即停止该练习，容量让位于质量。' },
-  { t:'Davies G, Riemann BL, Manske R. Current Concepts of Plyometric Exercise. International Journal of Sports Physical Therapy, 2015.', k:'增强式与冲刺安排在力量训练之前或作为独立课；强度高、总量低，落地质量与触地时间是首要标准。' },
-  { t:'Turner A. The Science and Practice of Periodization: A Brief Review. Strength & Conditioning Journal, 2011.', k:'高低负荷日交替（high/low day）把高强度中枢负荷日与低强度容量日分开，兼顾刺激与恢复，是团队项目最常用的周内结构。' },
-  { t:'Issurin VB. Block Periodization versus Traditional Training Theory: A Review. Journal of Sports Medicine and Physical Fitness, 2008.', k:'集中单一刺激的板块安排可减少并发训练干扰；高强度体能课与最大力量课不宜叠在同一天。' },
-  { t:'Docherty D, Hodgson MJ. Effect of Postactivation Potentiation on Sprint Performance. Journal of Strength and Conditioning Research, 2005.', k:'大重量激活后可出现 4–8 分钟的功率提升窗口，是法式对比组与 PAP 复合组的生理基础。' },
-  { t:'Comyns TM, Harrison AJ, Hennessy LK, Jensen RL. The Optimal Complex Training Rest Interval for Athletes From Anaerobic Sports. JSCR, 2006.', k:'复合式（重+轻）训练的重轻间隔以 3–4 分钟为宜，间隔过短或被拉长都会削弱增强效应。' },
-  { t:'Meeusen R, et al. Prevention, Diagnosis and Treatment of the Overtraining Syndrome. European Journal of Sport Science, 2013.', k:'每 3–4 周安排 1 周减载（负荷降 40–50%）是预防过度训练、维持长期适应的标准做法。' },
-  { t:'Rippetoe M, Kilgore L. Starting Strength: Basic Barbell Training, 3rd ed, 2011.', k:'【渐进超负荷核心】线性渐进模型：开把留出递增余量，每次训练加重小幅（2.5%），当无法继续线性进步时切换组次结构或重估 1RM。本工作台「开把减5%、每次+2.5%、触顶升级组次」即源于此。' },
-  { t:'Zourdos MC, Klemp A, Dolan C, et al. Novel Resistance Training-Specific Rating of Perceived Exertion Scale Measuring Repetitions in Reserve. JSCR, 2016;29(2):267-275.', k:'RPE/RIR 与 %1RM 的量化对应：RPE 每级约 2.5% 负荷变化；用 RPE 自动调节下次训练的递增幅度（+2.5%/维持/−2.5%），让计划跟着运动员真实状态走。' },
-  { t:'Helms ER, Cronin J, Storey A, Cross MR. Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training. Strength and Conditioning Journal, 2016;38(4):42-52.', k:'RIR-based progression：完成时 RIR≥3（轻松）→ 加重；RIR 1–2（适中）→ 维持；RIR 0 或失败 → 减重或退阶。本工作台 RPE≤7→+2.5%、RPE=8→维持、RPE≥9→退2.5% 即此逻辑。' },
-  { t:'Suchomel TJ, Wagle JP, Douglas J, et al. Implementing Resistance Training-Based Adaptations to Enhance Sports Performance. Strength and Conditioning Journal, 2018.', k:'渐进超负荷是长期适应的核心驱动力：强度与容量的周期性递增必须可量化、可追踪，运动员才能"看到提升"；自动调节（RPE/RIR）让递增在真实恢复状态下微调，避免盲目加重导致过度训练。' }
+  {
+    "t": "E01 · American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews · DOI 10.1249/MSS.0000000000003897",
+    "k": "力量、肌肥大与功率目标需要不同的负荷、容量及执行要求；并非人人都需要复杂技术或练至力竭。 适用边界：不是精英篮球专属指南；不能用其一般成人结论否定竞技周期化，也不能把通用功率负荷区间直接套给所有奥举衍生动作。"
+  },
+  {
+    "t": "E02 · Exploring the Dose–Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy: A Series of Meta-Regressions · DOI 10.1007/s40279-024-02069-2",
+    "k": "力量增长与估计 RIR 的关系很小；增肌对更接近力竭的刺激更敏感。 适用边界：探索性结果且 RIR 是估计值；不能据此宣称某个精确 RIR 对所有运动员最优。"
+  },
+  {
+    "t": "E03 · Effects of different velocity loss thresholds during resistance training on jump and sprint performance in trained populations: a systematic review and three-level meta-analysis · DOI 10.3389/fphys.2026.1893020",
+    "k": "较低速度损失对部分跳跃及冲刺指标有小幅有利效应。 适用边界：证据质量低至中等，部分结局无显著差异；不支持越低越好或全动作统一阈值。"
+  },
+  {
+    "t": "E04 · Optimizing Post-activation Performance Enhancement in Athletic Tasks: A Systematic Review with Meta-analysis for Prescription Variables and Research Methods · DOI 10.1007/s40279-024-02170-6",
+    "k": "PAPE 受热身完整性、训练经历、激活方式与恢复时长影响；完整热身后额外效应可能很小。 适用边界：总体偏倚风险高、合并证据确定性低；急性表现变化不能直接等同长期训练收益。"
+  },
+  {
+    "t": "E05 · The effects of different velocity loss thresholds on post-activation performance enhancement in basketball players · DOI 10.7717/peerj.21550",
+    "k": "在完整热身后，80% 1RM、5–20% 速度损失的方案在 3/8 分钟未产生显著组平均 CMJ 表现改善；个体反应存在差异。 适用边界：19 名男子大学运动员的急性实验；相对力量未显著调节结果，不能据此把固定力量比值作为 PAPE 资格或保证有效的阈值。"
+  },
+  {
+    "t": "E06 · Effects of 12 weeks of French contrast training on lower-limb explosive performance in male collegiate basketball players · DOI 10.1186/s13102-026-02021-z",
+    "k": "在该方案下，法式对比组相对所比较的传统抗阻方案改善了若干下肢表现指标。 适用边界：单项小样本研究且试验为事后注册；不能证明优于所有合理的传统计划，也不应照搬其固定百分比。"
+  },
+  {
+    "t": "E07 · The Effectiveness of Cluster vs. Rest-Redistribution Set Configurations to Maintain Movement Velocity During Resistance Training: A Systematic Review and Bayesian Network Meta-analysis · DOI 10.1186/s40798-026-01106-w",
+    "k": "群聚及休息重分配通常比传统连续组更能维持动作速度；不同替代结构间差别可能很小。 适用边界：主要回答急性速度维持；没有验证本项目四动作专属的 1×15、固定心率系数或长期最优方案。"
+  },
+  {
+    "t": "E08 · Changes in Sprinting and Jumping Performance During Preseason in Professional Basketball Players · DOI 10.3390/jfmk10030339",
+    "k": "公开计划同时包含下肢力量、爆发力与上肢增肌，并使用不同 RIR：分别为 1–3、6–8 与 0–2。 适用边界：属于已实施的职业实践报告，不能单独证明哪种动作或 RIR 造成成绩变化；位置分组差异有限。"
+  },
+  {
+    "t": "E09 · Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis · DOI 10.1007/s40279-021-01587-7",
+    "k": "最大力量和肌肥大通常可以兼容；爆发力适应更可能受到同课并行安排影响。 适用边界：不等于所有有氧与力量都必须分日；田径场独立且不连续是用户明确要求。"
+  },
+  {
+    "t": "E10 · Impact of Lower-Volume Training on Physical Fitness Adaptations in Team Sports Players: A Systematic Review and Meta-analysis · DOI 10.1186/s40798-024-00808-3",
+    "k": "较低容量可能取得相近适应；减量中减少容量并保留质量具有实践依据。 适用边界：证据确定性很低，不能确定统一最小有效剂量或通用减量百分比，更不支持赛前 10 天全部停力量。"
+  },
+  {
+    "t": "E11 · Length, structure, and organization of in-season programs",
+    "k": "围绕比赛、旅行与专项课安排简洁的全身抗阻课；赛季内仍保留力量发展/维持机会。 适用边界：专业实践建议，不是某位现役 NBA 运动员的最新私有完整计划；页面没有清晰发表日期，不推定年份。"
+  },
+  {
+    "t": "E12 · Microdosing – Resistance Training Frequency and its Implications for Sports Performance",
+    "k": "公开篮球示例在双赛周保留短小的弹跳、力量/功率和拉类训练，并按比赛日拆分课次。 适用边界：示例不等于某球队实测完整处方；其中百分比不能直接外推给本项目运动员。"
+  },
+  {
+    "t": "E13 · Evidence and future directions of microdosing strategies in team sports: a systematic review · DOI 10.5114/biolsport.2026.161104",
+    "k": "小剂量分散训练可作为密集赛程中的一种编排选择；等总量时部分结果与传统分配相近或更好。 适用边界：定义、剂量和研究对象不统一，长期证据有限；2027 是卷期年份，文章已于 2026-11-16 在线公开。"
+  },
+  {
+    "t": "E14 · Heart Rate Determined Rest Intervals in Hypertrophy-Type Resistance Training",
+    "k": "存在以个体心率辅助休息安排的研究。 适用边界：不是动态中腿拉/高翻/颈后急推/高抓 1×15 单次群聚的验证；不能据此支持峰值心率×0.89、固定心率上限或所谓错过 PCr 恢复窗口。"
+  },
+  {
+    "t": "E15 · Individualized Amplitude–Time Models of Post-activation Performance Enhancement Using the Velocity-Loss Method in Trained Populations: A Systematic Review and Individual Participant Data Meta-analysis · DOI 10.1007/s40279-026-02569-3",
+    "k": "个体的表现—恢复时间关系不同；恢复时间、激活强度和速度损失是重要变量，组层面有利处方不能直接充当个人最优处方。 适用边界：激活方式主要为深蹲和卧推，部分力量分层估计不稳定，女性数据少；不能把模型里的力量分界硬编码成资格标准。"
+  },
+  {
+    "t": "E16 · Recovery After an Official Soccer Match: An Analysis of Markers of Muscle Damage and Oxidative Stress, and Endocrine, Neuromuscular and Perceptual Responses · DOI 10.3390/jfmk10030351",
+    "k": "恢复指标的时间进程不同，48小时后仍可能存在损伤或疲劳表现，不能按固定日期宣告完全恢复。 适用边界：小样本观测研究；不能证明每人需要相同48/72小时间隔或直接推出本工具的组数。"
+  },
+  {
+    "t": "E17 · Neuromuscular and Subjective Recovery Responses to Day and Night Fixtures During Congested and Noncongested Microcycles in Professional Soccer Players · DOI 10.1519/jsc.0000000000005508",
+    "k": "赛后神经肌肉表现与主观恢复可能下降，应联合客观与主观信息调整，不把日夜赛或密集标签当成独立的负荷公式。 适用边界：观测性结果，不能证明本工具比赛前后2/3天或单一阈值最优；女性和青少年外推有限。"
+  },
+  {
+    "t": "E18 · Plyometric-jump training with versus without unstable load to improve physical fitness in trained young volleyball players: a randomized controlled trial · DOI 10.1186/s13102-026-02011-1",
+    "k": "两种跳跃训练均改善部分摸高和平衡表现，附加不稳定负荷的额外优势有限；支持保留常规跳跃，并按能力考虑进阶。 适用边界：短周期、小样本、回顾性注册；不能把不稳定负荷或每周3次跳课设为所有排球运动员默认，也不能直接验证本工具的技术课跳次阈值。"
+  },
+  {
+    "t": "E19 · The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial · DOI 10.1136/bjsports-2017-098937",
+    "k": "渐进内收肌训练降低自报腹股沟问题，支持足球后链之外保留内收肌训练及短杠杆降阶。 适用边界：不是急性腹股沟痛的康复处方；本工具2组15–25秒等长支撑并非照搬该研究，不能宣称等效预防效果。"
+  }
 ];

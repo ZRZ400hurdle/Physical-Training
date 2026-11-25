@@ -27,7 +27,8 @@ test('RPE UI entry saves history and propagates the selected training day', () =
     $('#rpeSets').value='5';$('#rpeRepsPerSet').value='5';state.rpe.actual=9;
     calcRPE();`);
   assert.equal(h.run('state.rpeHistory.length'), 1);
-  assert.equal(h.run("progressionState(selectedStudent(),'back_squat').deltas[0]"), -2.5);
+  assert.equal(h.run("selectedStudent().trainingHistory[0].nextWeight"),95);
+  assert.equal(h.run("selectedStudent().squat"),140);
   assert.equal(h.run('JSON.parse(localStorage.getItem(STORE_KEY)).rpeHistory.length'), 1);
 });
 
@@ -37,11 +38,10 @@ test('generating B uses B progression and never mutates A', () => {
     const a=selectedStudent();
     const b=Object.assign({},a,{id:'b',name:'运动员 B',regState:{}});
     state.students.push(b);state.selectedId='b';
-    Object.assign(progressionState(a,'back_squat'),{startPct:55,currentPct:55});
-    Object.assign(progressionState(b,'back_squat'),{startPct:75,currentPct:75});
+    b.squat=160; b.regState={back_squat:{est1RM:999}};
     const beforeA=JSON.stringify(a);generatePlan();`);
   assert.equal(h.run('JSON.stringify(a)===beforeA'), true);
-  assert.equal(h.run("currentPlan().days.flatMap(d=>d.rows).find(r=>r.liftId==='back_squat').pct"), 75);
+  assert.equal(h.run("currentPlan().days.flatMap(d=>d.rows).find(r=>r.liftId==='back_squat').weight"), 115);
 });
 
 test('HTML in student fields, plan labels and AI welcome remains inert text', () => {
@@ -91,28 +91,17 @@ test('failed imports preserve both in-memory and persisted data', () => {
   assert.equal(h.run('localStorage.getItem(STORE_KEY)===before'), true);
 });
 
-test('all training days in the taper window override conditioning and deload', () => {
-  for (const sessionDays of [3,4,5]) {
-    const h = setup();
-    h.run(`state.sessionDays=${sessionDays};state.competitionDate='2026-01-30';generatePlan();
-      const taper=currentPlan().days.filter(d=>d.dateStr>='2026-01-20'&&d.dateStr<='2026-01-30');`);
-    assert.ok(h.run('taper.length') >= 4);
-    assert.equal(h.run('taper.every(d=>d.taperDay && !d.rows.some(r=>r.liftId || r.kind==="cond" || r.kind==="metcon"))'), true);
-    assert.ok(h.run('currentPlan().days.some(d=>d.dateStr<"2026-01-20"&&d.rows.some(r=>r.liftId))'));
-  }
+test('competition adjustments reduce volume without a ten-day strength ban', () => {
+ const h=setup();h.run("state.competitionDate='2026-01-30';generatePlan();");
+ assert.equal(h.run("currentPlan().days.some(d=>d.dateStr==='2026-01-30')"),false);
+ assert.ok(h.run("currentPlan().days.some(d=>d.dateStr>='2026-01-20'&&d.dateStr<'2026-01-30'&&d.rows.some(r=>r.kind==='strength'))"));
 });
 
-test('sparse RPE entries and explicit zero deltas survive save/load consistently', () => {
-  const h = setup();
-  h.run(`const s=selectedStudent(), st={type:'traditional',sets:5,reps:5,plus:0};
-    progressionPct(s,'back_squat',st,false,false,1);
-    recordProgressionRPE(s,'back_squat',3,9,100,-2.5,st,false);`);
-  assert.equal(h.run("progressionPct(s,'back_squat',st,false,false,4).pct"), 75);
-  h.run(`state=JSON.parse(JSON.stringify(state));
-    progressionState(selectedStudent(),'back_squat').deltas=[null,undefined,-2.5];`);
-  assert.equal(h.run("progressionPct(selectedStudent(),'back_squat',st,false,false,4).pct"), 75);
-  h.run("progressionState(selectedStudent(),'back_squat').deltas=[0];");
-  assert.equal(h.run("progressionPct(selectedStudent(),'back_squat',st,false,false,2).pct"), 72.5);
+test('legacy progression records survive round-trip without driving new planned loads', () => {
+ const h=setup();h.run(`selectedStudent().regState={back_squat:{block:0,step:0,est1RM:999,progression:{deltas:[0,null,-2.5],history:[]}}};
+ const before=JSON.stringify(selectedStudent().regState);generatePlan();state=validateState(JSON.parse(JSON.stringify(state)));`);
+ assert.equal(h.run('JSON.stringify(selectedStudent().regState)===before'),true);
+ assert.equal(h.run("currentPlan().days[0].rows.find(r=>r.liftId==='back_squat').weight"),102.5);
 });
 
 test('editing a student preserves Olympic preferences', () => {
@@ -129,11 +118,10 @@ test('disabled quarter squat is never substituted into a plan', () => {
   assert.ok(h.run("currentPlan().days.some(d=>d.rows.some(r=>r.liftId==='back_squat'))"));
 });
 
-test('quarter squat substitution only applies during the conversion phase', () => {
-  const h = setup();
-  h.run('state.phaseWeeks={gpp:4,power:4,speed:3,conversion:3};generatePlan();');
-  assert.equal(h.run("currentPlan().days.some(d=>d.phaseKey!=='conversion' && d.rows.some(r=>r.liftId==='quarter_squat'))"), false);
-  assert.ok(h.run("currentPlan().days.some(d=>d.phaseKey==='conversion' && d.rows.some(r=>r.liftId==='quarter_squat'))"));
+test('partial-ROM squats require explicit goals and never borrow full-squat 1RM',()=>{
+ const h=setup();h.run("selectedStudent().skills='advanced';selectedStudent().goals='1/4蹲短幅力量';generatePlan();");
+ assert.ok(h.run("currentPlan().days.some(d=>d.rows.some(r=>r.liftId==='quarter_squat'))"));
+ assert.equal(h.run("currentPlan().days.flatMap(d=>d.rows).filter(r=>r.liftId==='quarter_squat').every(r=>r.weight===null)"),true);
 });
 
 test('student deletion removes only their plans/history and persists the result', () => {
@@ -187,7 +175,7 @@ test('cloud SDK stays unloaded until sending and personal context is opt-in', as
 
 test('standalone HTML preserves source scripts and initializes successfully', () => {
   const html = fs.readFileSync(path.join(root, '篮球体能训练工作台_单文件版.html'), 'utf8');
-  for (const name of ['data.js','app.js']) assert.ok(html.includes(fs.readFileSync(path.join(root,name),'utf8')));
+  for (const name of ['data.js','training.js','app.js']) assert.ok(html.includes(fs.readFileSync(path.join(root,name),'utf8')));
   assert.doesNotThrow(() => harness({standalone:true}));
 });
 

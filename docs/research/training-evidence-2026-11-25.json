@@ -1,0 +1,357 @@
+{
+  "asOf": "2026-11-25",
+  "purpose": "训练引擎改造的证据登记；研究结论与工程默认值分开。不是对某位运动员的处方。",
+  "method": "检索并核对期刊、PubMed、专业机构原始页面；记录适用人群、研究设计、可支持的规则及不能外推的内容。并非穷尽性系统综述。",
+  "evidenceClasses": {
+    "research": "原始研究、系统综述或正式立场文件；仍需考虑人群与质量",
+    "practice": "公开专业训练实践或教材示例；不能单独证明某方案优于另一方案",
+    "productRequirement": "用户明确要求，不能伪装成研究定律",
+    "coachDefault": "用于实现的可调起点，不能称为论文验证的普适最优值"
+  },
+  "sources": [
+    {
+      "id": "E01",
+      "class": "research",
+      "title": "American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews",
+      "year": 2026,
+      "doi": "10.1249/MSS.0000000000003897",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "verified": "论文内容与 ACSM 官方发布说明",
+      "populationAndDesign": "健康成人；综述的综述及 ACSM 立场文件",
+      "finding": "力量、肌肥大与功率目标需要不同的负荷、容量及执行要求；并非人人都需要复杂技术或练至力竭。",
+      "limit": "不是精英篮球专属指南；不能用其一般成人结论否定竞技周期化，也不能把通用功率负荷区间直接套给所有奥举衍生动作。",
+      "rules": [
+        "goal_specific_prescription",
+        "separate_strength_power_hypertrophy"
+      ]
+    },
+    {
+      "id": "E02",
+      "class": "research",
+      "title": "Exploring the Dose–Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy: A Series of Meta-Regressions",
+      "year": 2024,
+      "doi": "10.1007/s40279-024-02069-2",
+      "url": "https://link.springer.com/article/10.1007/s40279-024-02069-2",
+      "verified": "出版社摘要、作者与 DOI",
+      "populationAndDesign": "抗阻训练研究的探索性多层元回归；RIR 由研究描述估计",
+      "finding": "力量增长与估计 RIR 的关系很小；增肌对更接近力竭的刺激更敏感。",
+      "limit": "探索性结果且 RIR 是估计值；不能据此宣称某个精确 RIR 对所有运动员最优。",
+      "rules": [
+        "accessory_target_RIR",
+        "no_failure_requirement_for_power",
+        "double_progression"
+      ]
+    },
+    {
+      "id": "E03",
+      "class": "research",
+      "title": "Effects of different velocity loss thresholds during resistance training on jump and sprint performance in trained populations: a systematic review and three-level meta-analysis",
+      "year": 2026,
+      "onlineDate": "2026-10-06",
+      "doi": "10.3389/fphys.2026.1893020",
+      "url": "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2026.1893020/full",
+      "verified": "出版社全文、发表日期与结论",
+      "populationAndDesign": "受过训练人群；12 项随机对照试验，三层元分析",
+      "finding": "较低速度损失对部分跳跃及冲刺指标有小幅有利效应。",
+      "limit": "证据质量低至中等，部分结局无显著差异；不支持越低越好或全动作统一阈值。",
+      "rules": [
+        "quality_first_power",
+        "optional_velocity_loss",
+        "goal_specific_stop_rules"
+      ]
+    },
+    {
+      "id": "E04",
+      "class": "research",
+      "title": "Optimizing Post-activation Performance Enhancement in Athletic Tasks: A Systematic Review with Meta-analysis for Prescription Variables and Research Methods",
+      "year": 2025,
+      "doi": "10.1007/s40279-024-02170-6",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39853660/",
+      "verified": "PubMed 完整摘要、作者、DOI",
+      "populationAndDesign": "62 项 PAPE 研究，1039 人；系统综述与元分析",
+      "finding": "PAPE 受热身完整性、训练经历、激活方式与恢复时长影响；完整热身后额外效应可能很小。",
+      "limit": "总体偏倚风险高、合并证据确定性低；急性表现变化不能直接等同长期训练收益。",
+      "rules": [
+        "individual_PAPE",
+        "no_universal_15_second_claim",
+        "PAPE_optional_not_mandatory"
+      ]
+    },
+    {
+      "id": "E05",
+      "class": "research",
+      "title": "The effects of different velocity loss thresholds on post-activation performance enhancement in basketball players",
+      "year": 2026,
+      "onlineDate": "2026-07-30",
+      "doi": "10.7717/peerj.21550",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42544330/",
+      "verified": "PubMed 完整摘要与 PMC 索引方法文本、对象、实验条件与 DOI",
+      "populationAndDesign": "19 名男子大学篮球运动员；随机交叉急性实验，80% 1RM 深蹲，比较不同速度损失与恢复时间",
+      "finding": "在完整热身后，80% 1RM、5–20% 速度损失的方案在 3/8 分钟未产生显著组平均 CMJ 表现改善；个体反应存在差异。",
+      "limit": "19 名男子大学运动员的急性实验；相对力量未显著调节结果，不能据此把固定力量比值作为 PAPE 资格或保证有效的阈值。",
+      "rules": [
+        "calibrate_PAPE_response",
+        "record_PAPE_dose_and_recovery"
+      ]
+    },
+    {
+      "id": "E06",
+      "class": "research",
+      "title": "Effects of 12 weeks of French contrast training on lower-limb explosive performance in male collegiate basketball players",
+      "year": 2026,
+      "onlineDate": "2026-08-28",
+      "doi": "10.1186/s13102-026-02021-z",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42983572/",
+      "verified": "PubMed 摘要、研究设计、动作序列、DOI 与注册说明",
+      "populationAndDesign": "40 名男子大学篮球运动员，随机分为两组，12 周、每周 2 次",
+      "finding": "在该方案下，法式对比组相对所比较的传统抗阻方案改善了若干下肢表现指标。",
+      "limit": "单项小样本研究且试验为事后注册；不能证明优于所有合理的传统计划，也不应照搬其固定百分比。",
+      "rules": [
+        "French_contrast_as_option",
+        "four_component_block",
+        "replace_and_count_volume"
+      ]
+    },
+    {
+      "id": "E07",
+      "class": "research",
+      "title": "The Effectiveness of Cluster vs. Rest-Redistribution Set Configurations to Maintain Movement Velocity During Resistance Training: A Systematic Review and Bayesian Network Meta-analysis",
+      "year": 2026,
+      "onlineDate": "2026-09-22",
+      "doi": "10.1186/s40798-026-01106-w",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42773281/",
+      "verified": "PubMed 完整摘要、作者、日期、DOI",
+      "populationAndDesign": "抗阻训练组结构的急性研究；系统综述及贝叶斯网络元分析",
+      "finding": "群聚及休息重分配通常比传统连续组更能维持动作速度；不同替代结构间差别可能很小。",
+      "limit": "主要回答急性速度维持；没有验证本项目四动作专属的 1×15、固定心率系数或长期最优方案。",
+      "rules": [
+        "cluster_quality",
+        "preserve_user_cluster15",
+        "do_not_infer_universal_cluster_dose"
+      ]
+    },
+    {
+      "id": "E08",
+      "class": "practice",
+      "title": "Changes in Sprinting and Jumping Performance During Preseason in Professional Basketball Players",
+      "year": 2025,
+      "onlineDate": "2025-09-05",
+      "doi": "10.3390/jfmk10030339",
+      "url": "https://www.mdpi.com/2411-5142/10/3/339",
+      "verified": "出版社全文，方法 2.3.3 与表 3",
+      "populationAndDesign": "106 名欧洲职业男子篮球运动员；6 周季前准实验观察，无对照组",
+      "finding": "公开计划同时包含下肢力量、爆发力与上肢增肌，并使用不同 RIR：分别为 1–3、6–8 与 0–2。",
+      "limit": "属于已实施的职业实践报告，不能单独证明哪种动作或 RIR 造成成绩变化；位置分组差异有限。",
+      "rules": [
+        "professional_practice_reference",
+        "meaningful_accessory_effort",
+        "position_not_only_input"
+      ]
+    },
+    {
+      "id": "E09",
+      "class": "research",
+      "title": "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis",
+      "year": 2022,
+      "doi": "10.1007/s40279-021-01587-7",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34757594/",
+      "verified": "期刊元数据与公开全文/摘要",
+      "populationAndDesign": "有氧与抗阻并行训练的更新系统综述及元分析",
+      "finding": "最大力量和肌肥大通常可以兼容；爆发力适应更可能受到同课并行安排影响。",
+      "limit": "不等于所有有氧与力量都必须分日；田径场独立且不连续是用户明确要求。",
+      "rules": [
+        "manage_concurrent_fatigue",
+        "field_separate_by_requirement",
+        "Met_after_priority_work"
+      ]
+    },
+    {
+      "id": "E10",
+      "class": "research",
+      "title": "Impact of Lower-Volume Training on Physical Fitness Adaptations in Team Sports Players: A Systematic Review and Meta-analysis",
+      "year": 2025,
+      "onlineDate": "2025-01-20",
+      "doi": "10.1186/s40798-024-00808-3",
+      "url": "https://link.springer.com/article/10.1186/s40798-024-00808-3",
+      "verified": "出版社摘要、关键点与结论",
+      "populationAndDesign": "团队运动；17 项研究，包含训练剂量比较及部分减量研究",
+      "finding": "较低容量可能取得相近适应；减量中减少容量并保留质量具有实践依据。",
+      "limit": "证据确定性很低，不能确定统一最小有效剂量或通用减量百分比，更不支持赛前 10 天全部停力量。",
+      "rules": [
+        "volume_first_taper",
+        "no_automatic_10_day_strength_stop",
+        "weekly_fatigue_budget"
+      ]
+    },
+    {
+      "id": "E11",
+      "class": "practice",
+      "title": "Length, structure, and organization of in-season programs",
+      "year": null,
+      "url": "https://us.humankinetics.com/blogs/excerpt/length-structure-and-organization-of-in-season-programs",
+      "verified": "Human Kinetics 官方全文；注明摘自 Strength Training for Basketball，章节作者 Nic Higgins 与 Scott Thom",
+      "populationAndDesign": "篮球赛季内编排的专业教材节选",
+      "finding": "围绕比赛、旅行与专项课安排简洁的全身抗阻课；赛季内仍保留力量发展/维持机会。",
+      "limit": "专业实践建议，不是某位现役 NBA 运动员的最新私有完整计划；页面没有清晰发表日期，不推定年份。",
+      "rules": [
+        "match_calendar_first",
+        "two_gym_days_fullbody",
+        "maintain_strength_in_season"
+      ]
+    },
+    {
+      "id": "E12",
+      "class": "practice",
+      "title": "Microdosing – Resistance Training Frequency and its Implications for Sports Performance",
+      "year": 2022,
+      "url": "https://www.nsca.com/contentassets/6aed7b59b3b14393963319e30ff16c9e/nsca-coach-9.2--final--bonder.pdf",
+      "verified": "NSCA 官方检索文本及官方文章说明；NSCA Coach 9.2",
+      "populationAndDesign": "Bonder、Shim、Waller 的专业编排示例",
+      "finding": "公开篮球示例在双赛周保留短小的弹跳、力量/功率和拉类训练，并按比赛日拆分课次。",
+      "limit": "示例不等于某球队实测完整处方；其中百分比不能直接外推给本项目运动员。",
+      "rules": [
+        "short_quality_exposures",
+        "pulling_coverage",
+        "practice_program_not_RCT"
+      ]
+    },
+    {
+      "id": "E13",
+      "class": "research",
+      "title": "Evidence and future directions of microdosing strategies in team sports: a systematic review",
+      "year": 2027,
+      "onlineDate": "2026-11-16",
+      "doi": "10.5114/biolsport.2026.161104",
+      "url": "https://www.termedia.pl/Evidence-and-future-directions-of-microdosing-strategies-in-team-sports-a-systematic-review,78,57922,0,1.html",
+      "verified": "出版社摘要、正式卷期及在线发表日期",
+      "populationAndDesign": "12 项团队运动研究，360 名运动员；系统综述，检索截至 2025 年 6 月",
+      "finding": "小剂量分散训练可作为密集赛程中的一种编排选择；等总量时部分结果与传统分配相近或更好。",
+      "limit": "定义、剂量和研究对象不统一，长期证据有限；2027 是卷期年份，文章已于 2026-11-16 在线公开。",
+      "rules": [
+        "microdosing_optional",
+        "distribute_not_invent_volume",
+        "readiness_calendar_adaptation"
+      ]
+    },
+    {
+      "id": "E14",
+      "class": "research",
+      "title": "Heart Rate Determined Rest Intervals in Hypertrophy-Type Resistance Training",
+      "year": 2017,
+      "url": "https://www.asep.org/asep/asep/JEPonlineFEBRUARY2017_Andrew_Buskard.pdf",
+      "verified": "期刊原始 PDF 的研究目的与适用训练类型",
+      "populationAndDesign": "增肌型抗阻训练，比较心率恢复标记与固定时间的组间休息",
+      "finding": "存在以个体心率辅助休息安排的研究。",
+      "limit": "不是动态中腿拉/高翻/颈后急推/高抓 1×15 单次群聚的验证；不能据此支持峰值心率×0.89、固定心率上限或所谓错过 PCr 恢复窗口。",
+      "rules": [
+        "HR_secondary_cue",
+        "retain_individual_HR_settings",
+        "no_PC_r_window_claim"
+      ]
+    },
+    {
+      "id": "E15",
+      "class": "research",
+      "title": "Individualized Amplitude–Time Models of Post-activation Performance Enhancement Using the Velocity-Loss Method in Trained Populations: A Systematic Review and Individual Participant Data Meta-analysis",
+      "year": 2026,
+      "onlineDate": "2026-11-18",
+      "doi": "10.1007/s40279-026-02569-3",
+      "url": "https://www.springermedizin.de/individualized-amplitude-time-models-of-post-activation-performa/53995756",
+      "verified": "出版社平台摘要、作者、日期、DOI，并核对 PubMed 记录",
+      "populationAndDesign": "15 项研究；其中 9 项提供 248 人的个体数据，女性仅 24 人；个体数据与研究层面元分析",
+      "finding": "个体的表现—恢复时间关系不同；恢复时间、激活强度和速度损失是重要变量，组层面有利处方不能直接充当个人最优处方。",
+      "limit": "激活方式主要为深蹲和卧推，部分力量分层估计不稳定，女性数据少；不能把模型里的力量分界硬编码成资格标准。",
+      "rules": [
+        "individual_PAPE",
+        "calibrate_recovery",
+        "no_universal_optimum"
+      ]
+    },
+    {
+      "id": "E16",
+      "title": "Recovery After an Official Soccer Match: An Analysis of Markers of Muscle Damage and Oxidative Stress, and Endocrine, Neuromuscular and Perceptual Responses",
+      "year": 2025,
+      "doi": "10.3390/jfmk10030351",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12452625/",
+      "populationAndDesign": "13名男性业余足球运动员，正式比赛前后及24/48小时重复观测",
+      "finding": "恢复指标的时间进程不同，48小时后仍可能存在损伤或疲劳表现，不能按固定日期宣告完全恢复。",
+      "limit": "小样本观测研究；不能证明每人需要相同48/72小时间隔或直接推出本工具的组数。",
+      "rules": [
+        "match_recovery",
+        "readiness_reduces_volume"
+      ],
+      "class": "research",
+      "verified": "Europe PMC 原始论文题录与摘要，2026-11-25核对；未将预印本冒充正式研究"
+    },
+    {
+      "id": "E17",
+      "title": "Neuromuscular and Subjective Recovery Responses to Day and Night Fixtures During Congested and Noncongested Microcycles in Professional Soccer Players",
+      "year": 2026,
+      "doi": "10.1519/jsc.0000000000005508",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=10.1519%2Fjsc.0000000000005508",
+      "populationAndDesign": "28名职业足球运动员，赛后40小时；赛后测量限于出场至少60分钟者；密集周期间隔3–5天",
+      "finding": "赛后神经肌肉表现与主观恢复可能下降，应联合客观与主观信息调整，不把日夜赛或密集标签当成独立的负荷公式。",
+      "limit": "观测性结果，不能证明本工具比赛前后2/3天或单一阈值最优；女性和青少年外推有限。",
+      "rules": [
+        "match_minutes",
+        "subjective_readiness",
+        "congested_microcycle"
+      ],
+      "class": "research",
+      "verified": "Europe PMC 原始论文题录与摘要，2026-11-25核对；未将预印本冒充正式研究"
+    },
+    {
+      "id": "E18",
+      "title": "Plyometric-jump training with versus without unstable load to improve physical fitness in trained young volleyball players: a randomized controlled trial",
+      "year": 2026,
+      "doi": "10.1186/s13102-026-02011-1",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13783856/",
+      "populationAndDesign": "37名训练有素的男性青少年排球运动员，4周、每周3次；不稳定外加约10%体重与无附加负荷及对照比较",
+      "finding": "两种跳跃训练均改善部分摸高和平衡表现，附加不稳定负荷的额外优势有限；支持保留常规跳跃，并按能力考虑进阶。",
+      "limit": "短周期、小样本、回顾性注册；不能把不稳定负荷或每周3次跳课设为所有排球运动员默认，也不能直接验证本工具的技术课跳次阈值。",
+      "rules": [
+        "volleyball_jump_emphasis",
+        "stable_basic_progression",
+        "no_novelty_for_its_own_sake"
+      ],
+      "class": "research",
+      "verified": "Europe PMC 原始论文题录与摘要，2026-11-25核对；未将预印本冒充正式研究"
+    },
+    {
+      "id": "E19",
+      "title": "The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial",
+      "year": 2018,
+      "doi": "10.1136/bjsports-2017-098937",
+      "url": "https://bjsm.bmj.com/content/53/3/150",
+      "populationAndDesign": "35支男性半职业足球队，三级哥本哈根内收肌动作方案，季前6–8周、赛季28周",
+      "finding": "渐进内收肌训练降低自报腹股沟问题，支持足球后链之外保留内收肌训练及短杠杆降阶。",
+      "limit": "不是急性腹股沟痛的康复处方；本工具2组15–25秒等长支撑并非照搬该研究，不能宣称等效预防效果。",
+      "rules": [
+        "football_adductor_training",
+        "regression_progression"
+      ],
+      "class": "research",
+      "verified": "Europe PMC 原始论文题录与摘要，2026-11-25核对；未将预印本冒充正式研究"
+    }
+  ],
+  "implementationAmendment": {
+    "date": "2026-11-25",
+    "sports": [
+      "basketball",
+      "football",
+      "volleyball"
+    ],
+    "fieldSessionsPerWeekMax": 1,
+    "allPhasesKeepPowerAndJumps": true,
+    "auxiliaryEffort": "typically RIR2, adjusted by recovery",
+    "engineeringDefaults": [
+      "phase percentages and rep ranges",
+      "2 or 3 day match buffer",
+      "technical jump-contact thresholds",
+      "cluster 1x15",
+      "HR peak multiplier .89",
+      "2.5% progression rounded to equipment steps"
+    ],
+    "notClaimed": "这些默认值不等同于论文验证的最优处方，也不保证生成结果等同现场教练。"
+  }
+}

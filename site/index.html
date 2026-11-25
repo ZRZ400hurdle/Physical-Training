@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>篮球体能训练工作台</title>
+<title>专项体能训练工作台</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
   <aside class="sidebar">
     <div class="logo">
       <div class="logo-mark">◉</div>
-      <h1>篮球体能训练工作台</h1>
+      <h1>专项体能训练工作台</h1>
       <p>STRENGTH &amp; CONDITIONING DESK</p>
     </div>
     <nav class="nav">
@@ -63,8 +63,8 @@
               <div style="display:flex;flex-direction:column;gap:13px">
                 <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:var(--primary-soft);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">1</div><div><b>建立学生档案</b><div class="hint">录入专项、专项训练安排与强度、体能测试数据（1RM、弹跳、速度、耐力等）。</div></div></div>
                 <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">2</div><div><b>勾选你能提供的动作</b><div class="hint">在「动作库与器械」按器械条件筛出可用动作，计划只会从你勾选的动作里生成，并标注升阶/降阶替代。</div></div></div>
-                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:#f2ecff;color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">3</div><div><b>设置周期与生成计划</b><div class="hint">选择四阶段周数、每周体能课次数，系统按文献、弱点与自动调节阶梯生成逐日计划。</div></div></div>
-                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:#e7f8f4;color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">4</div><div><b>训练后录入 RPE 与心率</b><div class="hint">选择传统组或群聚组，填写额外次数、RPE、体感与心率，系统按阶梯表决定升档/保持/退档并给出下次重量。</div></div></div>
+                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:#f2ecff;color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">3</div><div><b>设置周期与生成计划</b><div class="hint">选择四阶段周数、每周体能课次数，系统按项目、位置、能力与赛程生成逐日计划。</div></div></div>
+                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:#e7f8f4;color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">4</div><div><b>训练后录入 RPE 与心率</b><div class="hint">记录实际工作组、RPE与质量；系统更新之后的同动作负荷，保留已完成记录和实测体测。</div></div></div>
               </div>
             </div>
           </div>
@@ -74,13 +74,10 @@
               <div class="phase-timeline" id="ovTimeline"></div>
               <div id="ovPhaseDesc" style="margin-top:14px;display:flex;flex-direction:column;gap:9px"></div>
               <div class="hint" style="margin-top:14px;line-height:1.8">
-                计划生成逻辑：<b>主项走 5+ 自动调节阶梯</b>（深蹲/高翻/硬拉/卧推/颈后急推/分腿挺举，每组固定次数 + 尽可能多的额外次数，达标升档），
-                <b>辅助动作按弱点与阶段加权</b>，全部来自你勾选的动作池，并标注降阶/升阶替代；
-                每天顺序固定为：<b>速度/增强式 → 功率（奥举）→ 绝对力量 → 辅助 → 专项体能 → 核心</b>，速度类永远排在最前，神经最清醒时做。
-                每天总量控制在 <b>5–7 个动作</b>：主项 1–2 个（容量日/减载周 1 个）、辅助 2–3 个、核心+代谢合计 1–2 个；
-                <b>有田径场专项体能课的当天不再安排辅助力量</b>，跑完只留核心与拉伸。
-                最大功率/速度力量/专项转化期每两周插入一次 <b>法式对比组</b>或 <b>PAP 复合组</b>（重负荷 + 增强式交替，靠激活后增强效应提功率）。
-                另有 <b>减载周</b>（默认每阶段最后一周）：主项 −10%、组数降到 2 组、增强式减半、体能改有氧，避免练过头。
+                计划根据项目、位置、熟练度和比赛负荷安排；重量由同动作完成记录、RIR及输出质量校准。<br>抗阻日通常为：<b>速度 → 功率 → 力量 → 辅助 → Met/核心</b>；PAPE可替代首主块。专项体能独立成课，每周最多1次。
+                训练量按熟练度、项目、比赛和恢复调整；专项体能日独立排课，练后只补少量无器械核心。
+                辅助项允许与主项同模式（如深蹲后做保加利亚分腿蹲），根据总量与RIR控制负荷。
+                PAPE/法式对比由档案选择；减载保留低量力量与功率，具体剂量可以调整。
               </div>
             </div>
           </div>
@@ -141,17 +138,17 @@
                 <label class="field"><span>计划起始日期</span><input type="date" id="startDate"></label>
                 <label class="field"><span>每周专项训练时长（小时）</span><input type="number" id="specHours" min="0" max="40" step="0.5" value="10"></label>
               </div>
-              <label class="field" style="margin-top:10px"><span>比赛 / 测试日期（选填，赛前 10 天自动停大力量、进入减量）</span><input type="date" id="competitionDate"></label>
+              <label class="field" style="margin-top:10px"><span>比赛 / 测试日期（选填，比赛前后降量并保留适量力量/功率）</span><input type="date" id="competitionDate"></label>
               <label class="field"><span>专项训练安排 / 强度说明（将写入每日备注）</span><textarea id="specScheduleText" placeholder="例：周一/三/五 16:00-18:00 技战术+投篮，强度中高；周二 对抗训练，强度高；赛前一周减量。"></textarea></label>
 
               <div class="spread" style="margin:18px 0 10px"><b class="small">专项体能 / 田径场安排</b><span class="hint">直接排进上面的训练日，不再单独成页</span></div>
               <div class="grid g2">
-                <label class="field"><span>每周专项体能课</span><select id="condPerWeek"><option value="0">0 次（不排）</option><option value="1">1 次 / 周</option><option value="2" selected>2 次 / 周</option><option value="3">3 次 / 周</option></select></label>
+                <label class="field"><span>每周专项体能课</span><select id="condPerWeek"><option value="0">0 次（不排）</option><option value="1" selected>最多1次 / 周</option></select></label>
                 <label class="field"><span>场地条件</span><select id="condVenue"><option value="both">田径场 + 室内</option><option value="track">仅田径场</option><option value="indoor">仅室内（折返 / 器械）</option></select></label>
                 <label class="field"><span>能量系统侧重</span><select id="condFocus"><option value="auto">按阶段自动</option><option value="aerobic">有氧基础</option><option value="speed">磷酸原 / 最大速度</option><option value="lactate">糖酵解 / 乳酸耐受</option></select></label>
-                <label class="field"><span>代谢 / 循环训练</span><select id="condMetcon"><option value="once">每周 1 次</option><option value="each">每次体能课都加</option><option value="none">不加</option></select></label>
+                <label class="field"><span>代谢 / 循环训练</span><select id="condMetcon"><option value="once">每周 1 次</option><option value="each">每次抗阻课都加</option><option value="none">不加</option></select></label>
               </div>
-              <label class="chk" style="margin:2px 0 6px"><input type="checkbox" id="condDiscrete"><span>赛程密集：代谢课改用离散训练（早 / 午 / 晚 3 次微剂量）</span></label>
+              <label class="chk" style="margin:2px 0 6px"><input type="checkbox" id="condDiscrete"><span>Met 采用分站间歇循环（不增加额外训练日）</span></label>
               <div class="hint" id="condHint" style="line-height:1.85;margin:2px 0 4px"></div>
 
               <div class="spread" style="margin:16px 0 10px"><b class="small">周期减载 / 负荷调节</b><span class="hint">在阶段之间插入减载，避免把运动员练死</span></div>
@@ -159,18 +156,19 @@
                 <label class="field"><span>减载方式</span><select id="deloadMode">
                   <option value="phase">每阶段最后一周减载（推荐）</option>
                   <option value="auto">每 4 周插入一次减载</option>
-                  <option value="none">只在专项转化期末减量</option>
+                  <option value="none">不设固定减载（仍按比赛与疲劳减量）</option>
                 </select></label>
                 <label class="field"><span>减载幅度</span><select id="deloadDrop">
-                  <option value="30">容量/强度 −30%（温和，赛中适用）</option>
-                  <option value="40">容量/强度 −40%（标准）</option>
-                  <option value="50">容量/强度 −50%（深度恢复）</option>
+                  <option value="30">组数容量约 −30%（温和，赛中适用）</option>
+                  <option value="40">组数容量约 −40%（标准）</option>
+                  <option value="50">组数容量约 −50%（深度恢复）</option>
                 </select></label>
               </div>
               <div class="hint" id="deloadHint" style="line-height:1.85;margin:2px 0 4px"></div>
               <div class="hint" style="margin-bottom:12px;line-height:1.8">
-                主项负荷按 <b>5+ 自动调节阶梯</b> 给出：一般储备期 5+10（62.5→72.5%），最大功率/速度力量期 5+5（77.5→87.5%），专项转化期 3+5（80→90%）。
-                辅助动作只从已勾选的 <b id="poolHint">0</b> 个动作中选取。
+                GPP、功率、速度和转化期均保留功率、力量和适量跳跃；阶段改变剂量与重点。
+                辅助项使用RIR约2（RPE约8），先达到次数上限，再小幅加重；无本动作历史时先热身试重。
+                竞技动作的输出质量优先，PAPE/法式对比仅供技术已确认者选择，并替代首主块。
               </div>
               <div class="spread">
                 <div class="hint">生成依据当前学生体能数据 + 文献知识库 + 周期阶段</div>
@@ -179,7 +177,7 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-head"><h3><span class="dot"></span>诊断结果</h3><span class="hint">依据常模对比自动生成</span></div>
+            <div class="card-head"><h3><span class="dot"></span>诊断结果</h3><span class="hint">依据项目、位置、熟练度、限制和训练记录</span></div>
             <div class="card-body" id="analysisArea"><div class="empty"><div class="big">◌</div>选择学生并生成计划后显示优缺点分析</div></div>
           </div>
         </div>
@@ -187,35 +185,34 @@
         <div class="card">
           <div class="card-head">
             <h3><span class="dot"></span>群聚组心率校准 · 按运动员实际心率实时调整</h3>
-            <span class="hint">个体化 HR-determined rest｜不再用固定 120–130 bpm</span>
+            <span class="hint">心率为辅助提示，输出质量优先</span>
           </div>
           <div class="card-body">
             <div class="hint" style="line-height:1.85;margin-bottom:12px">
-              高翻等奥举群聚组（1×15）的组内间歇由<b>运动员本人当下的心率</b>决定：每次做完一个单次，等心率落到自己的恢复上限以下再做下一个，典型 15–30 秒。
-              绝对心率阈值不能跨人套用——同样的 150 bpm 对不同 HRmax 的人是完全不同的相对强度。这里用<b>实测峰值心率 × 回落系数</b>或 <b>%HRmax / %HRR</b> 推导每个人的上限；
-              大多数人约 <b>150 bpm</b>，实测峰值 185 → <b>165</b>，峰值 200 → <b>178/180</b>。依据 Buskard 2017（心率决定间歇优于固定时间）、Polar Work-Rest Guide（峰值心率推导恢复目标）、Latella 2019 / Tufano 2017 / Jukic &amp; Tufano 2019 / Davies 2021 / Jukic 2021 / Hardee 2012（群聚组 meta：15–45 s 组内间歇维持杠速与功率、掉速 ≤10%）、Harris 1976 / Sahlin &amp; Ren 1989（PCr 20–30 s 恢复约 50%）。
+              中腿拉、高翻、颈后急推、高抓可选群聚1×15（15个单次）。单次间歇从15–30秒起，根据技术、输出与恢复延长，质量下降时提前结束。
+              心率参数保留为个人辅助提示，峰值乘系数属于待教练校准的经验值，尚无证据证明它是奥举单次的统一恢复阈值。不得因心率较低就加重或缩短休息。
             </div>
             <div class="grid g4">
               <label class="field"><span>本次实测峰值心率 bpm</span><input type="number" id="hrCalPeak" min="120" max="225" step="1" placeholder="例 185 / 200"></label>
               <label class="field"><span>最大心率 HRmax bpm</span><input type="number" id="hrCalMax" min="150" max="230" step="1" placeholder="留空按 220−年龄估算"></label>
               <label class="field"><span>静息心率 bpm</span><input type="number" id="hrCalRest" min="35" max="100" step="1"></label>
               <label class="field"><span>推算方式</span><select id="hrCalMode">
-                <option value="default">默认（大多数人 ≈150）</option>
-                <option value="peak">实测峰值 × 系数（推荐）</option>
+                <option value="default">经验起点（待教练校准）</option>
+                <option value="peak">实测峰值 × 经验系数（待校准）</option>
                 <option value="hrmax">HRmax × 0.78</option>
                 <option value="manual">手动绝对上限</option>
               </select></label>
               <label class="field"><span>手动上限 bpm</span><input type="number" id="hrCalManual" min="100" max="210" step="1"></label>
               <label class="field"><span>峰值回落系数</span><input type="number" id="hrCalRatio" min="0.75" max="0.97" step="0.01"></label>
               <label class="field" style="grid-column:span 2"><span>快捷校准</span><span class="flex-wrap" style="gap:6px">
-                <button class="btn sm" data-hr="150">多数人 150</button>
-                <button class="btn sm" data-hr="165">我 165</button>
-                <button class="btn sm" data-hr="180">朋友 180</button>
+                <button class="btn sm" data-hr="150">经验值 150</button>
+                <button class="btn sm" data-hr="165">示例 165</button>
+                <button class="btn sm" data-hr="180">示例 180</button>
               </span></label>
             </div>
             <div class="hr-cal-out" id="hrCalOut"></div>
             <div class="spread" style="margin-top:10px">
-              <span class="hint">改完点保存，已生成的计划里所有群聚组的剂量、间歇与要点会立刻按新上限刷新，无需重新生成。</span>
+              <span class="hint">改完点保存，未完成且未锁定的群聚组的剂量、间歇与要点会立刻按新上限刷新，无需重新生成。</span>
               <button class="btn primary" id="hrCalApply">保存到该运动员并刷新计划</button>
             </div>
           </div>
@@ -234,44 +231,44 @@
       <section class="view" id="view-rpe">
         <div class="grid g2">
           <div class="card">
-            <div class="card-head"><h3><span class="dot"></span>录入单次训练反馈</h3><span class="hint">仅主项：深蹲 / 高翻 / 硬拉 / 卧推 / 颈后急推 / 分腿挺举</span></div>
+            <div class="card-head"><h3><span class="dot"></span>录入单次训练反馈</h3><span class="hint">主项与辅助项均可记录实际重量</span></div>
             <div class="card-body">
               <div class="grid g2">
                 <label class="field"><span>学生</span><select id="rpeStudent"></select></label>
-                <label class="field"><span>主项动作</span><select id="rpeLift"><option value="back_squat">深蹲</option><option value="power_clean">高翻</option><option value="deadlift">硬拉</option><option value="bench_press">卧推</option><option value="push_press_behind_neck">颈后急推</option><option value="split_jerk">杠铃分腿挺举</option></select></label>
+                <label class="field"><span>负重动作（含辅助）</span><select id="rpeLift"><option value="back_squat">深蹲</option><option value="power_clean">高翻</option><option value="deadlift">硬拉</option><option value="bench_press">卧推</option><option value="push_press_behind_neck">颈后急推</option><option value="split_jerk">杠铃分腿挺举</option></select></label>
               </div>
-              <label class="field" style="margin-bottom:8px"><span>关联训练日（RPE 从该日起向前传播，重算后续所有主项重量）</span><select id="rpeDay"></select></label>
+              <label class="field" style="margin-bottom:8px"><span>关联训练日（仅更新之后未完成、同动作同组次的重量）</span><select id="rpeDay"></select></label>
               <div class="grid g3">
-                <label class="field"><span>本次计划重量（kg）</span><input type="number" id="rpePlanned" step="2.5" placeholder="例如 100"></label>
-                <label class="field"><span>本次额外次数（+）</span><input type="number" id="rpeExtra" min="0" max="20" placeholder="如 8"></label>
-                <label class="field"><span>目标</span><input type="text" id="rpeExtraTarget" readonly value="目标 +10 次"></label>
+                <label class="field"><span>本次实际工作重量（见单位提示）</span><input type="number" id="rpePlanned" min="0" step="0.5" placeholder="例如 100"></label>
+                <label class="field"><span>整课RPE（选填）</span><input type="number" id="rpeSession" min="1" max="10" step="0.5"></label><input id="rpeExtra" type="hidden">
+                <label class="field"><span>目标</span><input type="text" id="rpeExtraTarget" readonly value="完成次数与RIR"></label>
               </div>
-              <div class="hint" id="rpeLiftHint" style="margin-bottom:10px">深蹲 · B1 5+10 基础容量</div>
+              <div class="hint" id="rpeLoadUnit"></div><div class="hint" id="rpeLiftHint" style="margin-bottom:10px">记录实际工作组；不会改写实测1RM</div>
 
-              <div class="spread" style="margin:14px 0 9px"><b class="small">本次组次结构</b><span class="hint">传统组 / 群聚组，可自行选择</span></div>
+              <div class="spread" style="margin:14px 0 9px"><b class="small">实际完成组次</b><span class="hint">群聚填写已完成单次数（如15组×1次）</span></div>
               <div class="grid g4">
-                <label class="field"><span>类型</span><select id="rpeStructType"><option value="traditional">传统组</option><option value="cluster">群聚组</option></select></label>
-                <label class="field"><span>组数</span><input type="number" id="rpeSets" min="1" max="12" value="4"></label>
-                <label class="field"><span>次数/组</span><input type="number" id="rpeRepsPerSet" min="1" max="30" value="5"></label>
-                <label class="field"><span>5+ 额外上限</span><input type="number" id="rpePlus" min="0" max="15" value="10"></label>
+                <label class="field"><span>记录方式（群聚按15个单次）</span><select id="rpeStructType"><option value="traditional">传统组</option></select></label>
+                <label class="field"><span>实际完成组数/单次数</span><input type="number" id="rpeSets" min="1" max="30" value="4"></label>
+                <label class="field"><span>各组最低完成次数</span><input type="number" id="rpeRepsPerSet" min="1" max="30" value="5"></label>
+                <label class="field" style="display:none"><span>5+ 额外上限</span><input type="number" id="rpePlus" min="0" max="15" value="10"></label>
               </div>
               <div class="grid g2">
-                <label class="field"><span>组内间歇 s（群聚组）</span><input type="number" id="rpeIntraRest" min="0" max="120" step="5" value="20" disabled></label>
-                <label class="field"><span>每簇分段数（群聚组）</span><input type="number" id="rpeSegments" min="1" max="8" value="3" disabled></label>
+                <label class="field" style="display:none"><span>组内间歇 s（群聚组）</span><input type="number" id="rpeIntraRest" min="0" max="120" step="5" value="20" disabled></label>
+                <label class="field" style="display:none"><span>每簇分段数（群聚组）</span><input type="number" id="rpeSegments" min="1" max="8" value="3" disabled></label>
               </div>
               <div class="grid g2">
-                <label class="field"><span>本次总次数上限（自动）</span><input type="text" id="rpeTotalReps" readonly value="20"></label>
-                <label class="field"><span>当前阶梯</span><select id="rpeBlock"><option value="0">B1 · 5+10 基础容量</option><option value="1">B2 · 3+10 强度容量</option><option value="2">B3 · 5+5 力量</option><option value="3">B4 · 3+5 最大力量</option></select></label>
+                <label class="field" style="display:none"><span>本次总次数上限（自动）</span><input type="text" id="rpeTotalReps" readonly value="20"></label>
+                <label class="field" style="display:none"><span>当前阶梯</span><select id="rpeBlock"><option value="0">B1 · 5+10 基础容量</option><option value="1">B2 · 3+10 强度容量</option><option value="2">B3 · 5+5 力量</option><option value="3">B4 · 3+5 最大力量</option></select></label>
               </div>
 
-              <div class="spread" style="margin:14px 0 9px"><b class="small">心率数据</b><span class="hint">参与档位判断</span></div>
+              <div class="spread" style="margin:14px 0 9px"><b class="small">心率数据</b><span class="hint">辅助记录，不用于换算RPE/加重</span></div>
               <div class="grid g3">
                 <label class="field"><span>本次峰值心率 bpm</span><input type="number" id="rpePeakHR" min="60" max="230" placeholder="如 178"></label>
                 <label class="field"><span>1分钟恢复心率 bpm</span><input type="number" id="rpeRecHR" min="40" max="220" placeholder="选填"></label>
                 <label class="field"><span>预估最大心率</span><input type="text" id="rpeHRmax" readonly value="—"></label>
               </div>
-              <div class="hint" id="rpeHRhint" style="margin-bottom:4px">心率按心率储备（HRR%）与 RPE 的期望值比较：偏高不升档、偏低允许升档；1 分钟恢复过慢额外保守。未填心率则只按完成次数、RPE 与体感判断。</div>
-              <label class="field" style="margin-bottom:8px"><span>目标 RPE</span></label>
+              <div class="hint" id="rpeHRhint">心率不换算力量RPE，不单独授权加重；群聚间歇结合输出、技术与教练校准的心率提示。</div><div class="grid g2"><label class="field"><span>本课强度/疲劳</span><select id="rpeIntensity"><option value="normal">符合预期</option><option value="high">超预期 / 疲劳偏高</option><option value="low">低于预期</option></select></label><label class="field"><span>动作/输出质量</span><select id="rpeQuality"><option value="unknown">未确认（功率不自动加重）</option><option value="good">技术稳定、输出保持</option><option value="poor">速度或技术明显下降</option><option value="pain">出现疼痛</option></select></label></div>
+              <label class="field" style="margin-bottom:8px"><span>关联动作目标 RPE（随计划）</span></label>
               <div class="rpe-grid" id="targetRpeBtns"></div>
               <label class="field" style="margin:16px 0 8px"><span>实际 RPE（训练后真实感受）</span></label>
               <div class="rpe-grid" id="actualRpeBtns"></div>
@@ -282,23 +279,20 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-head"><h3><span class="dot"></span>主项自动调节阶梯</h3><span class="hint">按你提供的 5+10 / 3+5 表</span></div>
+            <div class="card-head"><h3><span class="dot"></span>实际训练驱动的负荷推进</h3><span class="hint">按完成次数、RIR与输出质量</span></div>
             <div class="card-body tight" id="regTable"></div>
             <div class="card-head" style="margin-top:8px"><h3><span class="dot"></span>RPE → %1RM 参考表</h3><span class="hint">次数维度</span></div>
             <div class="card-body tight" id="rpeTable"></div>
             <div class="card-head" style="margin-top:8px"><h3><span class="dot"></span>调整规则</h3></div>
             <div class="card-body tight small" style="line-height:1.9">
-              · 每组做 <b>固定次数 + 额外次数</b>：如 5+10 表示先做 5 次，再多做至多 10 次。<br>
-              · 额外次数<b>达标</b> → 下次升一档（约 +2.5%）；差 <b>1 次</b> → 保持；差 <b>3 次以上</b> → 退一档；差 5 次以上 → 退两档。<br>
-              · 实际 RPE 高于目标 1.5 级以上再降一档；低于目标 1.5 级可再升一档（单次最多升一档）。<br>
-              · 心率修正：HRR% 高于该 RPE 期望值 → 不升档；恢复过慢（1 分钟降幅 <12 bpm）→ 额外保守。<br>
-              · 走完六次 → 按表重估 1RM（+5.3%～+7%），下一轮从 62.5% 重新开始。<br>
-              · 若 RPE ≥ 9.5 且非常吃力、或心率接近极限且恢复差，直接给疲劳预警并退档。
+              · 记录实际工作重量、完成组数、各组最低次数及RPE；哑铃按每手重量，自重动作用外加重量。<br>
+              · 辅助项先增加次数，达到上限且仍保留目标RIR后再加重；功率项还需确认技术/输出。<br>
+              · 反馈只更新之后未完成、未锁定的同动作同组次，不会改写实测1RM。出现疼痛时暂停并待教练复核。
             </div>
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h3><span class="dot"></span>调整历史</h3><button class="btn sm" id="clearRpeHistory">清空记录</button></div>
+          <div class="card-head"><h3><span class="dot"></span>调整历史</h3><button class="btn sm" id="clearRpeHistory">清空显示历史（保留完成负荷）</button></div>
           <div class="card-body tight"><div class="table-wrap"><table id="rpeHistory"><thead><tr><th>时间</th><th>学生</th><th>动作</th><th>组次</th><th>计划重量</th><th>额外次数</th><th>目标RPE</th><th>实际RPE</th><th>体感</th><th>峰值心率</th><th>档位动作</th><th>建议重量</th><th>变化</th></tr></thead><tbody></tbody></table></div></div>
         </div>
       </section>
@@ -351,7 +345,7 @@
 <div class="mask login" id="loginMask">
   <div class="login-card">
     <div class="logo-mark" style="margin:0 auto 14px">◉</div>
-    <h2>篮球体能训练工作台</h2>
+    <h2>专项体能训练工作台</h2>
     <p class="hint" style="margin-bottom:18px">填写教练信息后进入。信息只保存在本机浏览器，用于计划与导出文件的署名。</p>
     <label class="field"><span>教练姓名 *</span><input type="text" id="loginName" placeholder="例如 张教练"></label>
     <label class="field"><span>训练机构 / 球队（选填）</span><input type="text" id="loginOrg" placeholder="例如 某某篮球俱乐部"></label>
@@ -377,12 +371,12 @@
       <div class="grid g4">
         <label class="field"><span>身高 cm</span><input type="number" id="f_height" min="100" max="230"></label>
         <label class="field"><span>体重 kg</span><input type="number" id="f_weight" min="25" max="200" step="0.1"></label>
-        <label class="field"><span>专项</span><input type="text" id="f_specialty" value="篮球"></label>
+        <label class="field"><span>专项</span><select id="f_specialty"><option>篮球</option><option>足球</option><option>排球</option></select></label>
         <label class="field"><span>位置 / 角色</span><input type="text" id="f_position" placeholder="如 后卫 / 前锋 / 中锋"></label>
       </div>
       <div class="grid g4">
         <label class="field"><span>训练水平</span><select id="f_level"><option>自动</option><option>初级</option><option>中级</option><option>精英</option></select></label>
-        <label class="field" style="grid-column:span 3"><span>说明</span><input type="text" readonly value="水平影响专项体能与代谢训练的训练量（初级 0.7× / 中级 1.0× / 精英 1.25×），强度区间不变。"></label>
+        <label class="field" style="grid-column:span 3"><span>说明</span><input type="text" readonly value="水平与熟练度影响技术门槛、训练量和负荷；当日以RIR、输出及恢复校准。"></label>
       </div>
       <label class="field"><span>专项训练计划（文字描述）</span><textarea id="f_planText" placeholder="例：每周 5 次专项训练，技术 3 次、战术对抗 2 次，以快转换与外线投射为主。"></textarea></label>
 
@@ -392,6 +386,20 @@
       </div>
 
       <div class="spread" style="margin:18px 0 11px"><b class="small">体能测试数据</b><span class="hint">留空的项目不参与优缺点判定</span></div>
+      <div class="grid g3">
+        <label class="field"><span>目标/薄弱环节（含上肢、下肢、速度、功率）</span><input id="f_goals" placeholder="如下肢力量、短加速、落地"></label>
+        <label class="field"><span>限制（如肩痛、膝痛、腰痛、避免过顶）</span><input id="f_restrictions"></label>
+        <label class="field"><span>奥举与落地熟练度</span><select id="f_skills"><option value="basic">基础 / 待确认</option><option value="advanced">已由教练确认熟练</option></select></label>
+        <label class="field"><span>近期恢复</span><select id="f_readiness"><option value="normal">正常</option><option value="fatigued">疲劳 / 恢复不足</option></select></label>
+        <label class="field"><span>比赛日期（逗号分隔，可填多场）</span><input id="f_matchDates" placeholder="2026-12-06,2026-12-13"></label>
+        <label class="field"><span>预计每场比赛分钟</span><input type="number" id="f_matchMinutes" min="0" max="150"></label>
+        <label class="field"><span>每周技术课跳次（估计，可选）</span><input type="number" id="f_jumpContacts" min="0" max="3000"></label>
+        <label class="field"><span>实测力量测试日期</span><input type="date" id="f_testDate"></label>
+        <label class="field"><span>首主块方式</span><select id="f_contrastMode"><option value="none">普通速度→功率→力量</option><option value="pape">PAPE配对（熟练者）</option><option value="french">法式对比（熟练者）</option></select></label>
+        <label class="field"><span>高抓实测1RM kg（选填）</span><input type="number" id="f_snatch" min="0" step="0.5"></label>
+      </div>
+      <div id="holdInfo" class="hint"></div><label class="chk"><input type="checkbox" id="f_resumeHolds"><span>教练确认已恢复：保存时解除疼痛暂停，并重新校准负荷</span></label>
+      <div class="hint">位置示例：篮球后卫/前锋/中锋；足球门将/中场/边锋/中卫；排球主攻/副攻/接应/二传/自由人。无本动作测试时采用逐级试重与RIR定重，禁止借其他动作1RM折算。中腿拉是动态爆发拉，不是等长IMTP。</div>
       <div class="grid g4">
         <label class="field"><span>深蹲 1RM kg</span><input type="number" id="f_squat" step="0.5"></label>
         <label class="field"><span>高翻 1RM kg</span><input type="number" id="f_clean" step="0.5"></label>
@@ -400,10 +408,10 @@
         <label class="field"><span>颈后急推 1RM kg</span><input type="number" id="f_pushpress" step="0.5"></label>
         <label class="field"><span>分腿挺举 1RM kg</span><input type="number" id="f_jerk" step="0.5"></label>
         <label class="field"><span>功率动作侧重</span><select id="f_olyFocus">
-          <option value="auto">自动（按能力比率分配）</option>
+          <option value="auto">自动（按项目、位置及熟练度）</option>
           <option value="clean">侧重高翻</option>
           <option value="push">侧重颈后急推</option>
-          <option value="jerk">侧重分腿挺举</option>
+          <option value="jerk">偏好分腿挺举（仅传统）</option><option value="snatch">偏好高抓</option><option value="pull">偏好动态中腿拉</option>
         </select></label>
         <label class="field"><span>纵跳 cm</span><input type="number" id="f_vj" step="0.5"></label>
         <label class="field"><span>立定跳远 cm</span><input type="number" id="f_broad" step="1"></label>
@@ -415,19 +423,19 @@
         <label class="field"><span>静息心率 bpm</span><input type="number" id="f_hr"></label>
       </div>
 
-      <div class="spread" style="margin:18px 0 8px"><b class="small">群聚组心率调控（按运动员实际心率个体化）</b><span class="hint">依据心率决定间歇的文献，不用固定 120–130 bpm</span></div>
+      <div class="spread" style="margin:18px 0 8px"><b class="small">群聚组心率调控（按运动员实际心率个体化）</b><span class="hint">个人心率仅辅助判断，技术和输出优先</span></div>
       <div class="grid g4">
         <label class="field"><span>最大心率 HRmax bpm</span><input type="number" id="f_hrmax" min="150" max="230" placeholder="实测优先；留空按 220−年龄"></label>
         <label class="field"><span>实测群聚组峰值心率 bpm</span><input type="number" id="f_hrpeak" min="120" max="225" placeholder="训练中实测，如 185 / 200"></label>
         <label class="field"><span>恢复心率推算方式</span><select id="f_clustermode">
-          <option value="default">默认（大多数人约 150 bpm）</option>
-          <option value="peak">按实测峰值心率 × 系数（推荐）</option>
+          <option value="default">经验起点（待教练校准）</option>
+          <option value="peak">按实测峰值心率 × 经验系数（待校准）</option>
           <option value="hrmax">按最大心率 × 0.78</option>
           <option value="manual">手动填绝对心率上限</option>
         </select></label>
         <label class="field"><span>峰值回落系数（默认 0.89）</span><input type="number" id="f_clusterpct" min="0.75" max="0.97" step="0.01" value="0.89"></label>
         <label class="field"><span>手动心率上限 bpm</span><input type="number" id="f_clusterhr" min="100" max="210" value="150" placeholder="如 165 / 180"></label>
-        <label class="field" style="grid-column:span 3"><span>说明</span><input type="text" readonly value="实测峰值 170→约 151 bpm、185→约 165 bpm、200→约 178 bpm；15–30 s 组内间歇内心率本就维持在 72–90% HRmax，等降到 120–130 需数分钟、会错过 PCr 再合成窗口。"></label>
+        <label class="field" style="grid-column:span 3"><span>说明</span><input type="text" readonly value="个人心率仅辅助间歇；先保证技术和输出，必要时延长休息；不存在错过PCr窗口的截止时间。"></label>
       </div>
       <label class="field"><span>备注 / 伤病史 / 限制</span><textarea id="f_notes" placeholder="例：右膝旧伤，避免大重量深跳；肩关节活动度受限。"></textarea></label>
     </div>
@@ -445,18 +453,11 @@
     <div class="modal-head"><h3 id="structTitle">调整当日主项组次</h3><button class="x" id="closeStructModal">×</button></div>
     <div class="modal-body">
       <div class="hint" style="margin-bottom:14px;line-height:1.8">
-        对这一次训练的主项选择<b>传统组</b>或<b>群聚组</b>，并设定组数与次数，<b>保存后强度与重量按普列平表立刻重算</b>。
-        <br><b>强度标准（开把就按这个来，不从低档爬）：</b>5×5 → 77.5%、4×5 → 80%、4×4 → 82.5%、4×3 → 85%、3×3 → 87.5%、3×2 → 90%；
-        容量课 5×10 → 70%、3×10 → 72.5%。表内「普列平上限」会随你改的组数/次数实时变化。
-        <br><b>间歇：主项组间 5 分钟起（≥87.5% 用 5–6 分钟），辅助 2–3 分钟</b>；群聚组例外，每个 15–30 秒、心率降到<b>该运动员自己的恢复上限</b>以下再上。
-        <br><b>奥举（高翻 / 抓举 / 挺举 / 颈后急推）由运动员在这次训练里自己选</b>：
-        <b>群聚组 1×15</b>（15 个单次，82.5%）或 <b>传统组 3×3（87.5%）/ 3×5（82.5%）</b>，传统组组间 5–6 分钟。
-        <br><b>群聚组心率不用固定值：</b>在「群聚组心率校准」面板录入本次实测峰值心率，系统按峰值 × 0.89（或 %HRmax / %HRR）算出该运动员的恢复上限；
-        大多数人约 150 bpm，实测峰值 185 → 165、200 → 178/180。依据 Buskard 2017、Latella 2019、Tufano 2017、Jukic &amp; Tufano 2019、Davies 2021 等。
-        奥举只能做主项、不排辅助，传统组每组不超过 5 个。
+        只有中腿拉、高翻、颈后急推、高抓可以选择群聚1×15、传统3×3或3×5；分腿挺举只用传统组。
+        组次变化后需重新用技术、输出和RIR校准负荷，不能套用普列平表作为所有动作的强制上限。已完成或锁定训练不会改变。
       </div>
       <div class="table-wrap" style="max-height:52vh">
-        <table><thead><tr><th>动作</th><th style="width:104px">类型</th><th style="width:70px">组数</th><th style="width:78px">次数/组</th><th style="width:86px">5+ 上限</th><th style="width:76px">分段数</th><th style="width:88px">组内歇 s</th><th style="width:74px">总次数</th></tr></thead><tbody id="structBody"></tbody></table>
+        <table><thead><tr><th>动作</th><th style="width:104px">类型</th><th style="width:70px">组数</th><th style="width:78px">次数/组</th><th style="width:86px">说明</th><th style="width:76px">分段数</th><th style="width:88px">组内歇 s</th><th style="width:74px">总次数</th></tr></thead><tbody id="structBody"></tbody></table>
       </div>
     </div>
     <div class="modal-foot"><button class="btn" id="cancelStruct">取消</button><button class="btn primary" id="saveStruct">保存组次</button></div>
@@ -495,6 +496,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="training.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

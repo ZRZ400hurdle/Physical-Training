@@ -6,7 +6,7 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ('index.html', 'styles.css', 'data.js', 'app.js')
+SOURCE = ('index.html', 'styles.css', 'data.js', 'training.js', 'app.js')
 STANDALONE = '篮球体能训练工作台_单文件版.html'
 ARCHIVE = '篮球体能训练工作台.zip'
 
@@ -19,6 +19,8 @@ def outputs():
             '<style>\n' + files['styles.css'].decode('utf-8') + '\n</style>',
         '<script src="data.js"></script>':
             '<script>\n' + files['data.js'].decode('utf-8') + '\n</script>',
+        '<script src="training.js"></script>':
+            '<script>\n' + files['training.js'].decode('utf-8') + '\n</script>',
         '<script src="app.js"></script>':
             '<script>\n' + files['app.js'].decode('utf-8') + '\n</script>',
     }
