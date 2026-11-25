@@ -1,0 +1,11 @@
+# 本地工作记录（含对话上下文，不上传）
+.workbuddy/memory/
+
+# 部署元数据（含本机绝对路径与 appId，不上传）
+.workbuddy/applications.yaml
+.wbapp_*.genie
+
+# 系统文件
+Thumbs.db
+.DS_Store
+*.swp
