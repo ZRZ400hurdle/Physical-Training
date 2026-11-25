@@ -161,5 +161,6 @@ if(bad.length===0){
   console.log('\\n✗ 发现 '+bad.length+' 个问题：');
   bad.forEach(function(b){console.log('  - '+b);});
 }
+if(bad.length) throw new Error('自检未通过');
 `;
 vm.runInContext(probe,ctx);

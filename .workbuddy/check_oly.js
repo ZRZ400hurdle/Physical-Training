@@ -124,6 +124,7 @@ console.log('训练日总数：'+totalDays+'，含奥举日：'+olyDays+'，奥�
 console.log('违规条数：'+rules.length);
 rules.slice(0,40).forEach(function(r){ console.log('  ✗ '+r); });
 if(!rules.length) console.log('✅ 奥举规则全部通过');
+if(rules.length) throw new Error('自检未通过');
 `;
 try{
   vm.runInContext(code+checker, ctx, {filename:'bundle.js'});

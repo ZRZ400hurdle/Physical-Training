@@ -42,6 +42,7 @@ p.days.forEach(function(d){
   });
 });
 console.log('\\n间歇违规：'+bad.length+(bad.length?(' → '+bad.slice(0,5).join('；')):' ✓ 主项均 ≥5 min、辅助 2–3 min（群聚组按心率）'));
+if(bad.length) throw new Error('自检未通过');
 `;
 try{ vm.runInContext(code+probe,ctx,{filename:'sample.js'}); }
 catch(e){ console.error('ERR', e.stack); process.exit(1); }

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Rebuild/check the static deployment, standalone HTML and deterministic ZIP."""
+import argparse
+import io
+from pathlib import Path
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ('index.html', 'styles.css', 'data.js', 'app.js')
+STANDALONE = '篮球体能训练工作台_单文件版.html'
+ARCHIVE = '篮球体能训练工作台.zip'
+
+
+def outputs():
+    files = {name: (ROOT / name).read_bytes() for name in SOURCE}
+    html = files['index.html'].decode('utf-8')
+    replacements = {
+        '<link rel="stylesheet" href="styles.css">':
+            '<style>\n' + files['styles.css'].decode('utf-8') + '\n</style>',
+        '<script src="data.js"></script>':
+            '<script>\n' + files['data.js'].decode('utf-8') + '\n</script>',
+        '<script src="app.js"></script>':
+            '<script>\n' + files['app.js'].decode('utf-8') + '\n</script>',
+    }
+    for marker, content in replacements.items():
+        if html.count(marker) != 1:
+            raise ValueError('Expected exactly one source marker: ' + marker)
+        # Literal replacement preserves JavaScript $$ selectors verbatim.
+        html = html.replace(marker, content)
+    standalone = html.encode('utf-8')
+    members = {**files, '使用说明.txt': (ROOT / '使用说明.txt').read_bytes(), STANDALONE: standalone}
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, data in members.items():
+            entry = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.external_attr = 0o644 << 16
+            archive.writestr(entry, data)
+    return {**{'site/' + name: data for name, data in files.items()},
+            STANDALONE: standalone, ARCHIVE: buffer.getvalue()}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='Verify without writing files')
+    args = parser.parse_args()
+    stale = []
+    for name, data in outputs().items():
+        path = ROOT / name
+        if args.check:
+            if not path.is_file() or path.read_bytes() != data:
+                stale.append(name)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+    if stale:
+        raise SystemExit('Generated files are out of date: ' + ', '.join(stale))
+    print('All generated files match sources.' if args.check else 'Built site/, standalone HTML and ZIP.')
+
+
+if __name__ == '__main__':
+    main()

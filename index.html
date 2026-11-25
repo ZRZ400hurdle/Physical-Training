@@ -469,7 +469,7 @@
 <button class="coach-fab" id="coachFab" title="AI 教练">🏀<span>AI 教练</span></button>
 <div class="coach-panel" id="coachPanel">
   <div class="coach-head">
-    <div><b>AI 教练</b><div class="coach-sub" id="coachSub">基于你的档案、当前计划与 RPE 记录实时解答</div></div>
+    <div><b>AI 教练</b><div class="coach-sub" id="coachSub">实时解答，可选择共享个人训练数据</div></div>
     <div>
       <button class="coach-mini" id="coachNew" title="新对话">新对话</button>
       <button class="x" id="coachClose">×</button>
@@ -483,6 +483,8 @@
   </div>
   <div class="coach-msgs" id="coachMsgs"></div>
   <div class="coach-input">
+    <label class="hint" style="display:block;margin-bottom:8px"><input type="checkbox" id="coachShareContext"> 允许将当前运动员的体测、心率、训练计划与最近 RPE 记录发送给 WorkBuddy 云端 AI（不附带姓名字段）。</label>
+    <div class="hint" style="margin-bottom:8px">发送的问题会交给云端处理；默认不附带个人训练数据，请勿在问题中填写不愿分享的信息。</div>
     <textarea id="coachText" rows="2" placeholder="问 AI 教练：动作、强度、疲劳、降阶替代…"></textarea>
     <div class="coach-bar">
       <span class="coach-status" id="coachStatus"></span>
@@ -492,7 +494,6 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

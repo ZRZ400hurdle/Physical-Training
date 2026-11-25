@@ -164,6 +164,7 @@ if(!afterOk) bad.push('取消勾选三大奥举后未能自动补回');
 console.log('');
 if(!bad.length){ console.log('★ 三大必练奥举（按能力调配）自检全部通过 ✓'); }
 else { console.log('✗ 发现 '+bad.length+' 个问题：'); bad.forEach(function(b){ console.log('  - '+b); }); }
+if(bad.length) throw new Error('自检未通过');
 `;
 try{ vm.runInContext(code+checker, ctx, {filename:'bundle.js'}); }
 catch(e){ console.error('运行失败：', e && e.stack || e); process.exit(1); }

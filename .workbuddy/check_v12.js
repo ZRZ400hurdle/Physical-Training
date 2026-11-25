@@ -66,9 +66,11 @@ console.log('   基础值同步：squat '+beforeSquat+' → '+s2.squat+' ✓');
 
 /* 4. 赛前减量 */
 state.competitionDate='2026-02-09'; /* 转化期末尾附近 */
+generatePlan();
 const p3=currentPlan();
 const taperDays=p3.days.filter(function(d){return d.taperDay;});
 console.log('4. 赛前减量日：'+taperDays.length+' 天');
+if(taperDays.length===0) bad.push('赛前减量测试未覆盖任何训练日');
 if(taperDays.length>0){
   const td=taperDays[0];
   const hasStrength=td.rows.some(function(r){return r.liftId;});
@@ -95,5 +97,6 @@ console.log('6. 转化期 1/4 蹲：'+(hasQuarter?'出现 ✓':'未出现（可�
 console.log('\\n违规条数：'+bad.length);
 if(bad.length) bad.forEach(function(b){console.log('  ✗ '+b);});
 else console.log('✅ v12 全部通过');
+if(bad.length) throw new Error('v12 自检失败');
 `;
-try{vm.runInContext(code+probe,ctx,{filename:'b.js'});}catch(e){console.error('ERR',e.stack);}
+try{vm.runInContext(code+probe,ctx,{filename:'b.js'});}catch(e){console.error('ERR',e.stack);process.exitCode=1;}

@@ -64,7 +64,8 @@ state.plans=[{id:'p1',name:'测试计划',studentId:'s1',days:[{date:new Date(20
 state.currentPlanId='p1';
 const sys=coachSysPrompt();
 console.log('\\nAI 教练系统提示长度：'+sys.length+' 字符');
-console.log('含普列平规则：'+/普列平/.test(sys)+'，含体能日分离：'+/独立成课/.test(sys)+'，含运动员档案：'+/样例/.test(sys)+'，含计划：'+/背蹲/.test(sys));
-if(bad.length){process.exit(1)}else{console.log('\\n✅ 体能日独立成课 + AI 教练上下文自检通过')}
+console.log('含普列平规则：'+/普列平/.test(sys)+'，含体能日分离：'+/独立成课/.test(sys)+'，含运动员档案：'+/当前运动员档案/.test(sys)+'，含计划：'+/背蹲/.test(sys));
+if(!/当前运动员档案/.test(sys) || !/背蹲/.test(sys)) bad.push('AI 上下文缺失');
+if(bad.length){throw new Error(bad.join(';'))}else{console.log('\\n✅ 体能日独立成课 + AI 教练上下文自检通过')}
 `;
 try{vm.runInContext(code+probe,ctx,{filename:'b.js'});}catch(e){console.error(e.stack);process.exit(1);}

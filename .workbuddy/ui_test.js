@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
-const dir='C:/Users/LEGION/Desktop/篮球训练工作台';
+const dir=path.join(__dirname,'..');
 const byId={};
 function stubEl(id){const el={id:id||'',style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},children:[],_html:'',textContent:'',value:'',className:'',disabled:false,addEventListener(){},appendChild(){},remove(){},querySelector(){return stubEl()},querySelectorAll(){return[]},setAttribute(){},getAttribute(){return null},focus(){},click(){}};Object.defineProperty(el,'innerHTML',{get(){return this._html},set(v){this._html=String(v)}});return el;}
 function get(s){const k=String(s);if(!byId[k])byId[k]=stubEl(k);return byId[k];}
@@ -36,4 +36,4 @@ openStructModal(p.days.indexOf(day));
 const sh=document.querySelector('#structBody').innerHTML;
 console.log('弹窗三选项：'+['群聚 1×15','传统 3×3','传统 3×5'].every(function(t){return sh.indexOf(t)>=0}));
 `;
-try{vm.runInContext(code+probe,ctx,{filename:'b.js'});}catch(e){console.error('ERR',e.stack);}
+try{vm.runInContext(code+probe,ctx,{filename:'b.js'});}catch(e){console.error('ERR',e.stack);process.exitCode=1;}

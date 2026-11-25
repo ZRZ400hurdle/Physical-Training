@@ -9,3 +9,10 @@
 Thumbs.db
 .DS_Store
 *.swp
+
+# 本机凭据与包含运动员个人数据的导出备份
+.env
+.env.*
+!.env.example
+篮球体能工作台_备份_*.json
+__pycache__/

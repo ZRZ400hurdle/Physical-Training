@@ -81,6 +81,7 @@ Object.keys(seen).sort().forEach(function(k){
 console.log('');
 if(bad.length){ console.log('违规 '+bad.length+' 条：'); bad.slice(0,12).forEach(function(b){console.log('  ✗ '+b);}); }
 else console.log('✓ 0 违规：每个主项强度都在普列平上限内，减载周全部 = 70%');
+if(bad.length) throw new Error('自检未通过');
 `;
 try{ vm.runInContext(code+probe,ctx,{filename:'prilepin.js'}); }
 catch(e){ console.error('ERR', e.stack); process.exit(1); }
