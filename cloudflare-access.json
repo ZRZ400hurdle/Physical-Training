@@ -1,0 +1,12 @@
+{
+  "hostname": "physical-training.y6756428.workers.dev",
+  "team_domain": "yuke-physical-training.cloudflareaccess.com",
+  "hostname_application_id": "2dcb5fb6-58db-4d9e-887d-fe70bd32cd4c",
+  "identity_provider_id": "77e17b3b-f78f-42d2-a5c5-3c48f8f40e5c",
+  "allowed_emails": [
+    "y6756428@gmail.com",
+    "rz3137007@gmail.com"
+  ],
+  "worker_id": "1fe283fb0c0d45108b9464ee1e123874",
+  "worker_application_id": "f52ea4e1-2aa1-467c-9517-c94fda26f893"
+}

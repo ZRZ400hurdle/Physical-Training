@@ -7,6 +7,11 @@
 
 /* 动作库：[id, 名称, 类别, 标签, 动作要点, 所需器械, 降阶动作, 升阶动作] */
 const EX_RAW = [
+  ["weighted_step_up", "负重单腿上箱", "蹲类", "下肢,单侧,力量", "选稳固台阶；只用工作腿蹬起，缓慢下箱。哑铃按每手记录。", "db,box", "step_up|reverse_lunge", "bulgarian_split_squat"],
+  ["rack_quarter_squat", "架上1/4蹲", "蹲类", "下肢,蹲,力量", "使用安全杆固定起点，记录杆高；不借用全蹲1RM。", "barbell,rack", "quarter_squat|box_squat", ""],
+  ["high_pull", "杠铃高拉", "奥举爆发", "下肢,髋,爆发,奥举", "由髋膝伸展驱动，杠贴近身体，不做接杠。", "barbell", "mid_thigh_pull|kb_swing", "power_clean"],
+  ["assisted_pullup", "减载引体向上", "拉类", "上肢,拉,力量", "以固定器械减载，同机器按减载公斤记录。", "machine", "lat_pulldown", "pullup"],
+
   ["mid_thigh_pull", "中腿拉（动态爆发拉）", "奥举爆发", "爆发,下肢,髋", "大腿中段起始，髋膝快速伸展；不是等长 IMTP", "barbell", "kb_swing", "power_clean"],
   ["mid_thigh_jump", "中腿跳（跳耸肩）", "奥举爆发", "爆发,下肢,髋", "大腿中段起始跳耸肩，杠贴身，落地稳定", "barbell", "kb_swing", "power_clean"],
   ["db_deadbug_press", "哑铃死虫推胸", "推类", "上肢,推,核心", "腰背稳定，推举时保持死虫姿态", "db", "dead_bug", "db_bench"],
@@ -222,9 +227,9 @@ const EXERCISES = EX_RAW.map(function(r) {
  * 阶段展示定义（实际剂量统一读取 TrainingEngine.PHASE）
  * ============================================================ */
 const PHASES = {
-  gpp:        { key:'gpp',        name:'一般储备期', short:'一般储备', color:'#4f8cff', desc:'基础力量和容量为主，同时保留功率、短加速与适量跳跃。' },
-  power:      { key:'power',      name:'最大功率期', short:'最大功率', color:'#ff6b35', desc:'内容与GPP连续，增加功率质量与力量侧重，仍保留辅助容量和适量跳跃。' },
-  speed:      { key:'speed',      name:'速度力量期', short:'速度力量', color:'#9b6dff', desc:'加速和快速发力侧重；低量力量维持，辅助负荷由RIR校准。' },
+  gpp:        { key:'gpp',        name:'力量储备期', short:'一般储备', color:'#4f8cff', desc:'稳定主项积累容量；使用限定基础跳跃池，长储备再转入高强度、维持与减量。' },
+  power:      { key:'power',      name:'最大功率期（力量速度）', short:'最大功率', color:'#ff6b35', desc:'功率前置，蹲类由5×5过渡到3×3；增加专项跳跃变化。' },
+  speed:      { key:'speed',      name:'速度力量期', short:'速度力量', color:'#9b6dff', desc:'三种增强式与举重衍生项前置；短幅蹲、箱蹲与单腿后链辅助分工。' },
   conversion: { key:'conversion', name:'专项转化期', short:'专项转化', color:'#12a594', desc:'按项目与比赛需求调整剂量，保留力量和功率，不强制改为短幅蹲。' }
 };
 
@@ -484,7 +489,7 @@ const REFERENCES = [
   },
   {
     "t": "E07 · The Effectiveness of Cluster vs. Rest-Redistribution Set Configurations to Maintain Movement Velocity During Resistance Training: A Systematic Review and Bayesian Network Meta-analysis · DOI 10.1186/s40798-026-01106-w",
-    "k": "群聚及休息重分配通常比传统连续组更能维持动作速度；不同替代结构间差别可能很小。 适用边界：主要回答急性速度维持；没有验证本项目四动作专属的 1×15、固定心率系数或长期最优方案。"
+    "k": "群聚及休息重分配通常比传统连续组更能维持动作速度；不同替代结构间差别可能很小。 适用边界：主要回答急性速度维持；没有验证本项目三个动作专属的 1×15、固定心率系数或长期最优方案。"
   },
   {
     "t": "E08 · Changes in Sprinting and Jumping Performance During Preseason in Professional Basketball Players · DOI 10.3390/jfmk10030339",
@@ -512,7 +517,7 @@ const REFERENCES = [
   },
   {
     "t": "E14 · Heart Rate Determined Rest Intervals in Hypertrophy-Type Resistance Training",
-    "k": "存在以个体心率辅助休息安排的研究。 适用边界：不是动态中腿拉/高翻/颈后急推/高抓 1×15 单次群聚的验证；不能据此支持峰值心率×0.89、固定心率上限或所谓错过 PCr 恢复窗口。"
+    "k": "存在以个体心率辅助休息安排的研究。 适用边界：不是动态中腿拉/高翻/颈后急推 1×15 单次群聚的验证；不能据此支持峰值心率×0.89、固定心率上限或所谓错过 PCr 恢复窗口。"
   },
   {
     "t": "E15 · Individualized Amplitude–Time Models of Post-activation Performance Enhancement Using the Velocity-Loss Method in Trained Populations: A Systematic Review and Individual Participant Data Meta-analysis · DOI 10.1007/s40279-026-02569-3",

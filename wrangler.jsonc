@@ -1,0 +1,23 @@
+{
+  "name": "physical-training",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-11-25",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ],
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://crshquvrlhcmcewhguli.supabase.co"
+  },
+  "triggers": {
+    "crons": [
+      "0 12 * * 4"
+    ]
+  }
+}

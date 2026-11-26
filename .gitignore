@@ -16,3 +16,5 @@ Thumbs.db
 !.env.example
 篮球体能工作台_备份_*.json
 __pycache__/
+.wrangler/
+node_modules/

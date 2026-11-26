@@ -1,0 +1,25 @@
+{
+  "project_name": "Physical-Training",
+  "project_ref": "crshquvrlhcmcewhguli",
+  "url": "https://crshquvrlhcmcewhguli.supabase.co",
+  "region": "ap-northeast-1",
+  "plan": "free",
+  "workspace_id": "7b1e7100-0000-4000-8000-000000000001",
+  "schema_version": 1,
+  "members": {
+    "y6756428@gmail.com": {"role": "owner"},
+    "rz3137007@gmail.com": {"role": "editor"}
+  },
+  "cloudflare_worker": "physical-training",
+  "secret_binding": "SUPABASE_SECRET_KEY",
+  "verified_date": "2026-11-26",
+  "verification": {
+    "rls_table_count": 17,
+    "all_rls": true,
+    "anonymous_rpc_allowed": false,
+    "authenticated_rpc_allowed": false,
+    "service_rpc_allowed": true,
+    "live_access_backend_connection": true,
+    "frontend_sync_implemented": false
+  }
+}

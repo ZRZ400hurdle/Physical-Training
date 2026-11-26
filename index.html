@@ -127,7 +127,8 @@
               <div class="phase-timeline" id="builderTimeline"></div>
               <div class="flex-wrap" id="weekPresets" style="margin:2px 0 10px">
                 <span class="hint">快捷周期：</span>
-                <button class="btn sm" data-weeks="12">12 周</button>
+                <button class="btn sm" data-weeks="reserve">12 周力量储备（参考表）</button>
+                <button class="btn sm" data-weeks="12">12 周完整周期</button>
                 <button class="btn sm" data-weeks="16">16 周</button>
                 <button class="btn sm" data-weeks="20">20 周</button>
                 <button class="btn sm" data-weeks="24">24 周</button>
@@ -139,7 +140,7 @@
                 <label class="field"><span>每周专项训练时长（小时）</span><input type="number" id="specHours" min="0" max="40" step="0.5" value="10"></label>
               </div>
               <label class="field" style="margin-top:10px"><span>比赛 / 测试日期（选填，比赛前后降量并保留适量力量/功率）</span><input type="date" id="competitionDate"></label>
-              <label class="field"><span>专项训练安排 / 强度说明（将写入每日备注）</span><textarea id="specScheduleText" placeholder="例：周一/三/五 16:00-18:00 技战术+投篮，强度中高；周二 对抗训练，强度高；赛前一周减量。"></textarea></label>
+              <label class="field"><span>专项训练安排 / 强度说明（计划备注；实际排课读取运动员档案的星期表）</span><textarea id="specScheduleText" placeholder="例：周一/三/五 16:00-18:00 技战术+投篮，强度中高；周二 对抗训练，强度高；赛前一周减量。"></textarea></label>
 
               <div class="spread" style="margin:18px 0 10px"><b class="small">专项体能 / 田径场安排</b><span class="hint">直接排进上面的训练日，不再单独成页</span></div>
               <div class="grid g2">
@@ -189,7 +190,7 @@
           </div>
           <div class="card-body">
             <div class="hint" style="line-height:1.85;margin-bottom:12px">
-              中腿拉、高翻、颈后急推、高抓可选群聚1×15（15个单次）。单次间歇从15–30秒起，根据技术、输出与恢复延长，质量下降时提前结束。
+              中腿拉、高翻、颈后急推可选群聚1×15（15个单次）。单次间歇从15–30秒起，根据技术、输出与恢复延长，质量下降时提前结束。
               心率参数保留为个人辅助提示，峰值乘系数属于待教练校准的经验值，尚无证据证明它是奥举单次的统一恢复阈值。不得因心率较低就加重或缩短休息。
             </div>
             <div class="grid g4">
@@ -267,7 +268,14 @@
                 <label class="field"><span>1分钟恢复心率 bpm</span><input type="number" id="rpeRecHR" min="40" max="220" placeholder="选填"></label>
                 <label class="field"><span>预估最大心率</span><input type="text" id="rpeHRmax" readonly value="—"></label>
               </div>
-              <div class="hint" id="rpeHRhint">心率不换算力量RPE，不单独授权加重；群聚间歇结合输出、技术与教练校准的心率提示。</div><div class="grid g2"><label class="field"><span>本课强度/疲劳</span><select id="rpeIntensity"><option value="normal">符合预期</option><option value="high">超预期 / 疲劳偏高</option><option value="low">低于预期</option></select></label><label class="field"><span>动作/输出质量</span><select id="rpeQuality"><option value="unknown">未确认（功率不自动加重）</option><option value="good">技术稳定、输出保持</option><option value="poor">速度或技术明显下降</option><option value="pain">出现疼痛</option></select></label></div>
+              <div class="hint" id="rpeHRhint">心率不换算力量RPE，不单独授权加重；群聚间歇结合输出、技术与教练校准的心率提示。</div><div class="grid g2"><label class="field"><span>本课强度/疲劳</span><select id="rpeIntensity"><option value="normal">符合预期</option><option value="high">超预期 / 疲劳偏高</option><option value="low">低于预期</option></select></label><label class="field"><span>动作 / 输出质量</span><select id="rpeQuality"><option value="unknown">未确认（功率不自动加重）</option><option value="good">技术稳定、输出保持</option><option value="poor">速度或技术明显下降</option><option value="pain">出现疼痛</option></select></label></div>
+              <div class="grid g3" style="margin-top:10px"><label class="field"><span>首组RIR（选填）</span><input type="number" id="rpeFirstRir" min="0" max="10" step="0.5" placeholder="如 2"></label></div>
+              <div id="rpePowerFields" hidden>
+                <div class="grid g2">
+                  <label class="field"><span>同动作／同协议最佳功率 (W)</span><input type="number" id="rpeBestPower" min="1" step="any" placeholder="留空不执行加重"></label>
+                  <label class="field"><span>本课最低有效功率 (W)</span><input type="number" id="rpeOutputPower" min="1" step="any" placeholder="与最佳功率口径一致"></label>
+                </div><p class="hint">两项均填且功率损失≤5%，还需确认组次完成与技术稳定。无可比实测数据，保持重量。</p>
+              </div>
               <label class="field" style="margin-bottom:8px"><span>关联动作目标 RPE（随计划）</span></label>
               <div class="rpe-grid" id="targetRpeBtns"></div>
               <label class="field" style="margin:16px 0 8px"><span>实际 RPE（训练后真实感受）</span></label>
@@ -395,7 +403,11 @@
         <label class="field"><span>预计每场比赛分钟</span><input type="number" id="f_matchMinutes" min="0" max="150"></label>
         <label class="field"><span>每周技术课跳次（估计，可选）</span><input type="number" id="f_jumpContacts" min="0" max="3000"></label>
         <label class="field"><span>实测力量测试日期</span><input type="date" id="f_testDate"></label>
-        <label class="field"><span>首主块方式</span><select id="f_contrastMode"><option value="none">普通速度→功率→力量</option><option value="pape">PAPE配对（熟练者）</option><option value="french">法式对比（熟练者）</option></select></label>
+        <label class="field"><span>首主块方式（旧计划记录）</span><select id="f_contrastMode" disabled><option value="none">新版按阶段分课</option><option value="pape">PAPE配对（旧设置）</option><option value="french">法式对比（旧设置）</option></select></label>
+        <label class="field"><span>优先补强部位</span><select id="f_weakness"><option value="">自动（结合目标、项目和位置）</option><option value="squat">蹲力 / 股四</option><option value="posterior">后链 / 腘绳</option><option value="unilateral">单腿 / 左右差</option><option value="ankle">踝 / 落地制动</option><option value="adductor">内收肌</option><option value="push">上肢推力</option><option value="pull">上肢拉力 / 肩胛</option><option value="core">躯干抗旋 / 稳定</option></select></label>
+        <label class="field"><span>最大功率期主蹲变式</span><select id="f_squatVariant"><option value="back">背蹲</option><option value="box">箱蹲</option></select></label>
+        <label class="field"><span>箱蹲实测1RM kg（选填）</span><input type="number" id="f_boxSquat" min="0" step="0.5"></label>
+        <label class="field"><span>中腿拉实测1RM kg（选填）</span><input type="number" id="f_midThighPull" min="0" step="0.5"></label>
         <label class="field"><span>高抓实测1RM kg（选填）</span><input type="number" id="f_snatch" min="0" step="0.5"></label>
       </div>
       <div id="holdInfo" class="hint"></div><label class="chk"><input type="checkbox" id="f_resumeHolds"><span>教练确认已恢复：保存时解除疼痛暂停，并重新校准负荷</span></label>
@@ -453,7 +465,7 @@
     <div class="modal-head"><h3 id="structTitle">调整当日主项组次</h3><button class="x" id="closeStructModal">×</button></div>
     <div class="modal-body">
       <div class="hint" style="margin-bottom:14px;line-height:1.8">
-        只有中腿拉、高翻、颈后急推、高抓可以选择群聚1×15、传统3×3或3×5；分腿挺举只用传统组。
+        只有中腿拉、高翻、颈后急推可选群聚1×15、传统3×3或3×5。选择群聚后，未来同动作只显示预览；新课开始仍默认传统。
         组次变化后需重新用技术、输出和RIR校准负荷，不能套用普列平表作为所有动作的强制上限。已完成或锁定训练不会改变。
       </div>
       <div class="table-wrap" style="max-height:52vh">
@@ -497,6 +509,7 @@
 
 <script src="data.js"></script>
 <script src="training.js"></script>
+<script src="cloud-sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

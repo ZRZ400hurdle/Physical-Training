@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const load = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const { TrainingEngine: engine, EXERCISES: exercises, EQUIPMENTS: equipment } = vm.runInNewContext(
+  load('data.js') + '\n' + load('training.js') + '\n({TrainingEngine, EXERCISES, EQUIPMENTS})',
+);
+const defaultAthlete = {
+  id: 'fixture', specialty: '篮球', position: '后卫', years: 5, skills: 'advanced', readiness: 'normal',
+  squat: 200, clean: 100, bench: 100, boxSquat: 160, midThighPull: 120, pushpress: 80, testDate: '2026-11-20',
+};
+const full = { gpp: 4, power: 4, speed: 5, conversion: 2 };
+const make = (overrides = {}, config = {}) => {
+  const s = { ...defaultAthlete, ...overrides };
+  const p = engine.generate(s, {
+    startDate: '2026-11-30', phaseWeeks: full, sessionDays: 5,
+    equip: Array.from(equipment, (e) => e.id), available: engine.CURATED,
+    deload: { mode: 'none' }, ...config,
+  });
+  return [s, Object.assign(p, { id: 'fixture-plan' })];
+};
+const days = (p, phase, type = 'lower') => p.days.filter((d) => d.phaseKey === phase && d.sessionType === type);
+const row = (day, id) => day.rows.find((r) => r.exerciseId === id);
+const locate = (p, day, id) => [p.days.indexOf(day), day.rows.indexOf(row(day, id))];
+const copy = (obj) => JSON.parse(JSON.stringify(obj));
+const completed = (r, extras = {}) => ({
+  weight: r.weight, sets: r.struct.type === 'cluster' ? 15 : r.struct.sets, reps: r.struct.reps, rpe: 7, quality: true, ...extras,
+});
+const reserve = ['jump_rope', 'pogo_jump', 'bounds', 'drop_jump'];
+
+test('all curated ids are real; 12-week workbook calendar splits five distinct sessions', () => {
+  assert.ok(engine.CURATED.every((id) => exercises.some((e) => e.id === id)));
+  const [, p] = make({}, { reference: true, phaseWeeks: { gpp: 12 }, deload: { mode: 'phase', drop: 50 } });
+  assert.equal(p.days.length, 60);
+  assert.equal(p.calendar.length, 12);
+  assert.deepEqual(copy(p.days.slice(0, 5).map((d) => [d.weekday, d.sessionType])), [
+    ['周一','elastic'], ['周二','push'], ['周三','core'], ['周四','pull'], ['周六','lower'],
+  ]);
+  assert.match(p.calendar[0].days[4].label, /篮球专项/);
+  assert.equal(p.calendar[0].days[6].label, '完全休息');
+  assert.match(days(p, 'gpp', 'push')[0].title, /A 绝对/);
+  assert.match(days(p, 'gpp', 'push')[1].title, /B 爆发/);
+  const lower = days(p, 'gpp');
+  assert.equal(lower[5].drop, .20);
+  assert.equal(lower[11].drop, .50);
+  assert.equal(row(lower[6], 'back_squat').dose, '5×3');
+  assert.equal(row(lower[6], 'back_squat').plannedPct, 80);
+  assert.equal(row(lower[8], 'back_squat').plannedPct, 85);
+  assert.equal(row(lower[9], 'back_squat').dose, '3×3');
+  assert.ok(p.days.every((d) => d.phaseKey === 'gpp'));
+});
+
+test('reserve anchor dose, ordering, four basic jumps only, rotated by week', () => {
+  const [, p] = make();
+  const d = days(p, 'gpp')[0];
+  assert.deepEqual(copy(d.rows.slice(2, 7).map((r) => [r.liftId, r.dose])), [
+    ['power_clean', '3×3'], ['back_squat','5×10'], ['front_squat','5×5'],
+    ['bulgarian_split_squat','4×8/侧'], ['rdl','4×8'],
+  ]);
+  for (const id of ['front_squat', 'bulgarian_split_squat', 'rdl']) assert.match(row(d, id).intensity, /首组留1–2次/);
+  for (const type of ['lower', 'elastic']) {
+    const signatures = days(p, 'gpp', type).map((d) => {
+      const jumps = d.rows.filter((r) => r.kind === 'plyometric');
+      assert.equal(jumps.length, 2);
+      assert.ok(jumps.every((r) => reserve.includes(r.exerciseId) && r.dose.startsWith('4×')));
+      return jumps.map((r) => r.exerciseId).join(',');
+    });
+    assert.ok(new Set(signatures).size >= 3);
+  }
+});
+
+test('max power/loading and speed-strength recipes use exercise-specific tests', () => {
+  const [, p] = make({ squatVariant: 'box' });
+  const [a,b,c,d] = days(p, 'power');
+  assert.deepEqual([a,b,c,d].map((x) => row(x,'box_squat').plannedPct), [77.5,80,85,87.5]);
+  assert.equal(row(a, 'box_squat').weight, 125);
+  assert.equal(row(c, 'box_squat').dose, '3×3');
+  assert.equal(row(a, 'rack_quarter_squat').dose, '5×5');
+  assert.equal(row(a, 'weighted_step_up').dose, '4×6–8/侧');
+  assert.equal(row(a, 'power_clean').plannedPct, 75);
+  const speed = days(p, 'speed');
+  const v = new Set();
+  for (const day of speed) {
+    assert.equal(day.rows.filter((r) => r.kind === 'plyometric').length, 3);
+    const deriv = day.rows[3];
+    assert.equal(deriv.dose, '3×5');
+    assert.notEqual(deriv.liftId, 'power_clean');
+    v.add(deriv.liftId);
+    assert.equal(day.rows[4].liftId, 'power_clean');
+    assert.equal(row(day, 'quarter_squat').dose, '4×8');
+    assert.equal(row(day, 'box_squat').dose, '5×5');
+    assert.equal(row(day, 'bulgarian_split_squat').dose, '4×8/侧');
+    assert.equal(row(day, 'rdl').dose, '4×8');
+  }
+  assert.ok(v.size >= 4);
+  const [, noTest] = make({ squatVariant: 'box', boxSquat: null });
+  assert.equal(row(days(noTest,'power')[0],'box_squat').weight, null);
+});
+
+test('squat +2.5 percentage points is conditional and rounds off same lift 1RM', () => {
+  const [s, p] = make();
+  const [a,b,c] = days(p, 'gpp');
+  const q = row(a, 'back_squat');
+  assert.equal(q.weight, 125);
+  assert.equal(row(b, 'back_squat').plannedPct, 65);
+  assert.equal(row(b, 'back_squat').weight, null);
+  const h = engine.feedback(s,p,...locate(p,a,'back_squat'),completed(q));
+  assert.equal(h.nextPct, 65);
+  assert.equal(h.nextWeight, 130);
+  assert.equal(row(b, 'back_squat').weight, 130);
+  assert.equal(row(c, 'back_squat').weight, 130);
+  assert.equal(row(c, 'back_squat').plannedPct, 67.5);
+  const low = engine.feedback(s,p,...locate(p,b,'back_squat'),completed(row(b,'back_squat'),{ reps: 8 }));
+  assert.ok(low.nextWeight < 130);
+  assert.equal(s.squat, 200);
+  assert.equal(q.weight, 125);
+});
+
+test('group eligibility and preview sequencing are scoped to same lift and plan', () => {
+  const [s,p] = make({ olyPref: { power_clean: 'cluster15' } });
+  const [a,b,c,d] = days(p,'gpp');
+  d.status = 'locked';
+  assert.equal(row(a,'power_clean').struct.type, 'traditional');
+  const original = copy(row(d,'power_clean'));
+  assert.ok(engine.chooseMode(s,p,...locate(p,a,'power_clean'),'cluster15') > 1);
+  assert.equal(row(a,'power_clean').dose, '1×15（15个单次）');
+  assert.equal(row(a,'power_clean').plannedPct, 80);
+  assert.equal(row(b,'power_clean').plannedPct, 82.5);
+  assert.equal(row(b,'power_clean').modeSource, 'preview');
+  assert.equal(row(days(p,'power')[0],'power_clean').plannedPct, 80);
+  assert.equal(row(days(p,'speed')[0],'power_clean').plannedPct, 75);
+  assert.equal(row(days(p,'conversion')[0],'power_clean').plannedPct, 75);
+  assert.deepEqual(copy(row(d,'power_clean')), original);
+  assert.equal(row(days(p,'gpp','push')[1],'push_press_behind_neck').struct.type, 'traditional');
+  const snatch = days(p,'speed')[0];
+  assert.equal(engine.chooseMode(s,p,...locate(p,snatch,'power_snatch'),'cluster15'), 0);
+  assert.throws(() => engine.feedback(s,p,...locate(p,b,'power_clean'),completed(row(b,'power_clean'),{ weight:80 })), /确认组次/);
+  const first = engine.feedback(s,p,...locate(p,a,'power_clean'),completed(row(a,'power_clean')));
+  assert.equal(first.nextWeight, 82.5);
+  assert.equal(row(b,'power_clean').weight, 82.5);
+  assert.ok(engine.startSession(s,p,p.days.indexOf(b)));
+  assert.equal(row(b,'power_clean').struct.type, 'traditional');
+  assert.equal(row(c,'power_clean').struct.type, 'cluster');
+  assert.ok(engine.chooseMode(s,p,...locate(p,c,'power_clean'),'trad5'));
+  assert.equal(row(c,'power_clean').dose, '3×5');
+  assert.equal(row(days(p,'power')[0],'power_clean').struct.type, 'traditional');
+  assert.equal(s.olyPref.power_clean, 'cluster15'); // historical preferences are not rewritten
+  assert.equal(row(engine.generate(s, { ...p.config, startDate: '2027-01-04', phaseWeeks: full, sessionDays: 5, equip: equipment.map(e=>e.id), available: engine.CURATED }).days.find(d=>d.sessionType==='lower'),'power_clean').struct.type, 'traditional');
+});
+
+test('power requires measured loss ≤5% to progress, not just operator quality flag', () => {
+  for (const [powerResult, expected] of [[{},75],[{bestPower: 1000,outputPower: 950},77.5],[{bestPower:1000,outputPower:949},72.5]]) {
+    const [s,p] = make();
+    const d = days(p,'speed')[0];
+    engine.chooseMode(s,p,...locate(p,d,'power_clean'),'cluster15');
+    const clean = row(d,'power_clean');
+    const h = engine.feedback(s,p,...locate(p,d,'power_clean'),completed(clean,powerResult));
+    assert.equal(h.nextWeight, expected);
+  }
+  const [s,p] = make({ olyFocus:'pull' });
+  const d = days(p,'speed')[0];
+  const where = locate(p,d,'mid_thigh_pull');
+  engine.chooseMode(s,p,...where,'cluster15');
+  const r = row(d,'mid_thigh_pull');
+  assert.equal(r.weight,90);
+  assert.throws(() => engine.feedback(s,p,...where,completed(r,{ bestPower:900,outputPower:920 })),/最佳|最高功率/);
+  assert.throws(() => engine.feedback(s,p,...where,completed(r,{ sets:16 })),/单次/);
+  assert.equal(r.status,'planned');
+});
+
+test('weakness is individualized, no cross-region lifting, unknown max and restrictions stay respected', () => {
+  const [,p] = make({ weakness:'posterior', pullup:2 });
+  const [a] = days(p,'gpp');
+  assert.equal(row(a,'nordic_curl').group, '弱项补强 · 后链/腘绳');
+  assert.ok(row(days(p,'gpp','pull')[0],'assisted_pullup'));
+  for (const day of p.days) {
+    for (const r of day.rows.filter((r) => r.liftId)) {
+      const ex = exercises.find((e) => e.id === r.liftId);
+      assert.ok(!(['lower','elastic'].includes(day.sessionType) && ex.tags.includes('上肢')));
+      assert.ok(!(['push','pull'].includes(day.sessionType) && ex.tags.includes('下肢')));
+    }
+  }
+  const [,restricted] = make({ skills:'basic', restrictions:'膝痛，避免跳', schedule:[{ day:'周六', content:'不可训练' }], matchDates:'2026-12-04' });
+  assert.ok(restricted.days.every((d)=>d.weekday!=='周六'&&d.weekday!=='周日'&&d.dateStr!=='2026-12-04'));
+  assert.ok(restricted.days.flatMap((d)=>d.rows).every((r)=>r.kind!=='plyometric'&&!r.olySwitch));
+});
+
+test('partial start, deload, and pain do not create unearned increases or revise history', () => {
+  const [s,p] = make({}, { startDate:'2026-12-01', deload:{mode:'phase',drop:40} });
+  assert.ok(p.days.every((d)=>d.dateStr>='2026-12-01'));
+  const [a,b,c,d] = days(p,'gpp');
+  assert.equal(row(a,'back_squat').plannedPct,62.5);
+  assert.equal(row(d,'back_squat').plannedPct,row(c,'back_squat').plannedPct);
+  const n = engine.feedback(s,p,...locate(p,a,'back_squat'),completed(row(a,'back_squat'),{pain:true}));
+  assert.equal(n.nextWeight,0);
+  assert.deepEqual(copy(s.exerciseHolds),['back_squat']);
+  assert.equal(row(b,'back_squat').status,'locked');
+  assert.equal(row(a,'back_squat').status,'completed');
+});
