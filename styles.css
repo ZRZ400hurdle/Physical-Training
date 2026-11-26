@@ -347,3 +347,8 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 .model-setup>summary .hint{font-weight:400}
 .model-setup-body{padding-top:12px}
 .model-setup-body input{width:100%}
+/* 调用消耗表 */
+.usage-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.usage-table th,.usage-table td{border-bottom:1px solid var(--line,#e5e7eb);padding:5px 6px;text-align:left;white-space:nowrap}
+.usage-table th{color:var(--muted,#666);font-weight:600}
+.cache-hit{color:var(--green,#1e8f4e);font-size:11px}

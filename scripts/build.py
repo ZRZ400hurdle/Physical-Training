@@ -13,6 +13,7 @@ PLANNER_MODULES = (
     'planner/planner-tools.js',
     'planner/planner-prompt.js',
     'planner/planner-orchestrator.js',
+    'planner/planner-preset.js',
     'planner/planner-cloud.js',
     'planner/planner-bridge.js',
 )
@@ -41,6 +42,8 @@ def _inline(html, files):
             '<script>\n' + files['planner/planner-prompt.js'].decode('utf-8') + '\n</script>',
         '<script src="planner/planner-orchestrator.js"></script>':
             '<script>\n' + files['planner/planner-orchestrator.js'].decode('utf-8') + '\n</script>',
+        '<script src="planner/planner-preset.js"></script>':
+            '<script>\n' + files['planner/planner-preset.js'].decode('utf-8') + '\n</script>',
         '<script src="planner/planner-cloud.js"></script>':
             '<script>\n' + files['planner/planner-cloud.js'].decode('utf-8') + '\n</script>',
         '<script src="planner/planner-bridge.js"></script>':

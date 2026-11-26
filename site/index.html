@@ -171,28 +171,33 @@
                 竞技动作的输出质量优先，PAPE/法式对比仅供技术已确认者选择，并替代首主块。
               </div>
               <details class="model-setup" id="modelSetup">
-                <summary>AI 模型设置 <span class="hint" id="modelModeHint">当前：内置云模型</span></summary>
+                <summary>AI 模型设置 <span class="hint" id="modelModeHint">当前：硅基流动 DeepSeek V4.1 Flash</span></summary>
                 <div class="model-setup-body">
                   <div class="hint" style="line-height:1.8;margin-bottom:10px">
-                    默认用内置云模型；若已限流，可填自己的大模型接口（OpenAI 兼容，如 DeepSeek）。
-                    密钥只保存在本浏览器，不上传任何服务器；浏览器直连需该 API 支持跨域（CORS）。
+                    默认使用固定预设：硅基流动 · DeepSeek V4.1 Flash（deepseek-ai/DeepSeek-V4.1-Flash），
+                    已关闭深度思考、限制输出长度、只返回 JSON。模型 ID 与密钥写在 planner/preset 配置，
+                    系统提示词与工具说明固定不变以利用上下文缓存；动作库与文献按需取数，不整包塞入。
+                    如需临时改用其它 OpenAI 兼容接口，可在下方覆盖（仅存本浏览器）。
                   </div>
                   <div class="grid g2">
-                    <label class="field"><span>接口地址（含 /v1）</span><input type="text" id="modelBaseUrl" placeholder="https://api.deepseek.com/v1"></label>
-                    <label class="field"><span>模型名称</span><input type="text" id="modelId" placeholder="deepseek-chat"></label>
+                    <label class="field"><span>接口地址（含 /v1）</span><input type="text" id="modelBaseUrl" placeholder="https://api.siliconflow.cn/v1"></label>
+                    <label class="field"><span>模型名称</span><input type="text" id="modelId" placeholder="deepseek-ai/DeepSeek-V4.1-Flash"></label>
                   </div>
-                  <label class="field"><span>API Key</span><input type="password" id="modelApiKey" placeholder="sk-..." autocomplete="off"></label>
+                  <label class="field"><span>API Key（留空表示用固定预设的密钥）</span><input type="password" id="modelApiKey" placeholder="留空用预设" autocomplete="off"></label>
                   <div class="flex-wrap" style="margin-top:10px">
                     <button class="btn sm" id="testModelBtn">测试连接</button>
-                    <button class="btn sm primary" id="saveModelBtn">保存并使用自带模型</button>
-                    <button class="btn sm" id="clearModelBtn">恢复内置模型</button>
+                    <button class="btn sm primary" id="saveModelBtn">保存覆盖配置</button>
+                    <button class="btn sm" id="clearModelBtn">恢复固定预设</button>
                     <span class="hint" id="modelTestResult"></span>
                   </div>
+                  <div class="spread" style="margin-top:14px"><b class="small">调用消耗（token / 估算费用）</b><span class="hint" id="quotaHint"></span></div>
+                  <div id="usageLog"></div>
+                  <div class="hint" id="modelCostNote" style="margin-top:6px;line-height:1.7"></div>
                 </div>
               </details>
 
               <div class="spread">
-                <div class="hint">生成依据当前学生体能数据 + 文献知识库 + 周期阶段</div>
+                <div class="hint" id="quotaHint2">生成依据当前学生体能数据 + 文献知识库 + 周期阶段</div>
                 <button class="btn primary lg" id="genPlanBtn">生成逐日计划</button>
               </div>
             </div>
@@ -523,6 +528,7 @@
 <script src="planner/planner-tools.js"></script>
 <script src="planner/planner-prompt.js"></script>
 <script src="planner/planner-orchestrator.js"></script>
+<script src="planner/planner-preset.js"></script>
 <script src="planner/planner-cloud.js"></script>
 <script src="planner/planner-bridge.js"></script>
 <script src="app.js"></script>

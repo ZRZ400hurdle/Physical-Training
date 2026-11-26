@@ -686,16 +686,19 @@ function generatePlanSync(){
 function renderModelSetup(){
  const hint=$('#modelModeHint');if(!hint||typeof PlannerCloud==='undefined')return;
  const cfg=PlannerCloud.customConfig();
- hint.textContent=cfg?('当前：自带模型 '+(cfg.label||cfg.modelId)):'当前：内置云模型';
+ hint.textContent=cfg?('当前：'+(cfg.label||cfg.modelId)+(cfg.overridden?'（本机覆盖）':'（固定预设）')):'当前：内置云模型';
  if($('#modelBaseUrl'))$('#modelBaseUrl').value=cfg?cfg.baseUrl:'';
  if($('#modelId'))$('#modelId').value=cfg?cfg.modelId:'';
- if($('#modelApiKey'))$('#modelApiKey').value='';
+ if($('#modelApiKey'))$('#modelApiKey').value=''; // 不回显密钥
 }
 function readModelForm(){
+ const preset=(typeof PlannerPreset!=='undefined'&&PlannerPreset&&PlannerPreset.PRESET)?PlannerPreset.PRESET:null;
+ let apiKey=($('#modelApiKey')||{}).value||'';
+ if(!apiKey&&preset)apiKey=preset.apiKey; // 留空 = 用固定预设密钥
  return {
-  baseUrl:($('#modelBaseUrl')||{}).value||'',
-  apiKey:($('#modelApiKey')||{}).value||'',
-  modelId:($('#modelId')||{}).value||''
+  baseUrl:($('#modelBaseUrl')||{}).value||(preset?preset.baseUrl:''),
+  apiKey:apiKey,
+  modelId:($('#modelId')||{}).value||(preset?preset.modelId:'')
  };
 }
 function modelMsg(text,isErr){
@@ -713,7 +716,7 @@ if($('#saveModelBtn'))$('#saveModelBtn').addEventListener('click',function(){
 });
 if($('#clearModelBtn'))$('#clearModelBtn').addEventListener('click',function(){
  if(typeof PlannerCloud==='undefined')return;
- PlannerCloud.clearCustomConfig();renderModelSetup();modelMsg('已恢复内置云模型');
+ PlannerCloud.clearCustomConfig();renderModelSetup();modelMsg('已恢复固定预设（硅基流动 DeepSeek V4.1 Flash）');
 });
 if($('#testModelBtn'))$('#testModelBtn').addEventListener('click',async function(){
  const c=readModelForm();
@@ -721,12 +724,53 @@ if($('#testModelBtn'))$('#testModelBtn').addEventListener('click',async function
  if(typeof PlannerCloud==='undefined'){modelMsg('模型模块未加载，请刷新页面',true);return;}
  const btn=this,old=btn.textContent;btn.disabled=true;btn.textContent='测试中…';modelMsg('正在连接…');
  try{
-  await PlannerCloud.testCustom(c);
-  modelMsg('连接成功，可保存并使用');
+  const r=await PlannerCloud.testCustom(c);
+  const u=r&&r.usage;
+  const tail=u?(' · 测试 token：输入 '+(u.prompt_tokens||0)+' / 输出 '+(u.completion_tokens||0)+
+   ' / 缓存 '+(((u.prompt_tokens_details&&u.prompt_tokens_details.cached_tokens)||u.prompt_cache_hit_tokens)||0)):'';
+  modelMsg('连接成功（模型 '+((r&&r.model)||c.modelId)+'）'+tail);
+  renderUsageLog();
  }catch(e){
-  modelMsg('连接失败：'+((e&&e.message)||e),true);
+  modelMsg(((e&&e.message)||'连接失败'),true);
  }finally{btn.disabled=false;btn.textContent=old;}
 });
+
+/* 每日生成限额：每个用户每天最多 N 次（N 来自固定预设，默认 3） */
+const GEN_QUOTA_STORE='planner_gen_quota_v1';
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function quotaState(){
+ const limit=(typeof PlannerPreset!=='undefined'&&PlannerPreset&&PlannerPreset.PRESET)?(PlannerPreset.PRESET.dailyLimit||3):3;
+ let q={};try{q=JSON.parse(localStorage.getItem(GEN_QUOTA_STORE)||'{}')||{};}catch(e){}
+ if(q.date!==todayKey())q={date:todayKey(),used:0};
+ return {date:q.date,used:q.used||0,limit:limit,left:Math.max(0,limit-(q.used||0))};
+}
+function quotaConsume(){
+ const q=quotaState();q.used=q.used+1;
+ try{localStorage.setItem(GEN_QUOTA_STORE,JSON.stringify({date:todayKey(),used:q.used}));}catch(e){}
+ return q;
+}
+function renderQuota(){
+ const el=$('#quotaHint');if(!el)return;
+ const q=quotaState();
+ el.textContent='今日 '+q.used+'/'+q.limit+' 次'+(q.left===0?' · 已达上限，次日 00:00 恢复':' · 剩余 '+q.left+' 次');
+}
+/* 调用消耗明细：token + 估算费用（来自平台 usage，不编造价格） */
+function renderUsageLog(){
+ const el=$('#usageLog');if(!el||typeof PlannerCloud==='undefined')return;
+ const note=$('#modelCostNote');
+ if(note){
+  const p=(typeof PlannerPreset!=='undefined'&&PlannerPreset&&PlannerPreset.PRESET)?PlannerPreset.PRESET.pricePerMillion:null;
+  note.textContent=(p&&p.input!=null&&p.output!=null)?'估算费用按每百万 token 单价计算，仅供估算，以平台账单为准。':'未配置官方单价：费用显示"按平台账单为准"（不编造价格）。token 数来自平台真实 usage。';
+ }
+ const rows=PlannerCloud.getUsageLog();
+ if(!rows.length){el.innerHTML='<div class="hint">尚无调用记录。测试连接或生成计划后显示 token 与费用。</div>';return;}
+ el.innerHTML='<table class="usage-table"><thead><tr><th>时间</th><th>阶段</th><th>输入</th><th>输出</th><th>缓存</th><th>合计</th><th>估算费用</th></tr></thead><tbody>'+
+  rows.slice(0,10).map(function(r){
+   const cost=r.cost==null?'按平台账单为准':'¥'+r.cost.toFixed(6);
+   const cached=r.cached?' <span class="cache-hit">命中</span>':'';
+   return '<tr><td>'+esc(r.at)+'</td><td>'+esc(r.stage||'—')+'</td><td>'+r.input+'</td><td>'+r.output+'</td><td>'+r.cached+cached+'</td><td>'+r.total+'</td><td>'+cost+'</td></tr>';
+  }).join('')+'</tbody></table>';
+}
 
 /* 唯一的生成入口：点击「生成逐日计划」直接调用 AI 大模型写计划。
    规则引擎只负责日历、校验与结构适配；失败不回退成规则计划冒充 AI 结果。 */
@@ -741,6 +785,11 @@ async function generatePlan(){
  const usingCustom=typeof PlannerCloud!=='undefined'&&!!PlannerCloud.customConfig();
  const wait=Math.ceil((genCooldownUntil-Date.now())/1000);
  if(wait>0&&!usingCustom){toast('AI 生成触发限流，请 '+wait+' 秒后再试','err');return;}
+ const q=quotaState();
+ if(q.left<=0){
+  toast('今日已达 '+q.limit+' 次生成上限，次日 00:00 自动恢复','err');
+  renderQuota();return;
+ }
  const s=selectedStudent();if(!s){toast('请先选择运动员','err');return;}
  if(totalWeeks()<=0){toast('请设置周期周数','err');return;}
  if(!state.available.length){toast('动作池为空','err');return;}
@@ -771,6 +820,7 @@ async function generatePlan(){
   plan.days.forEach(function(d){syncClusterHR(d,s);});
   state.plans.unshift(plan);state.currentPlanId=plan.id;
   if(!saveStateNow()){state=JSON.parse(before);renderPlan();return;}
+  quotaConsume();renderQuota();renderUsageLog();
   renderAnalysis();renderPlan();renderOverview();renderStudents();fillRpeDays();
   const reviewCount=(plan.warnings||[]).length;
   toast('AI 已生成 '+plan.days.length+' 个训练日'+(reviewCount?'，'+reviewCount+' 项待复核':''),'ok');
@@ -1290,7 +1340,7 @@ function init(){
   renderPhaseConfig(); renderTimelines(); renderOverview(); renderStudents();
   fillRpeStudents(); buildRpeButtons(); syncRpeStruct(); renderRpeTable(); renderRpeHistory();
   renderEquip(); renderLibrary(); renderCondConfig(); bindCondInputs(); renderRefs(); renderPlan();
-  renderModelSetup();
+  renderModelSetup(); renderQuota(); renderUsageLog();
   renderRegTable();
   if(!state.coach.name) showLogin();
   else if(!state.students.length) setTimeout(function(){ toast('先从「学生档案」新建学生开始'); },700);

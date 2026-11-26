@@ -55,10 +55,10 @@ test('错误分类：自带模型 401/402/404/429 给出针对性提示', () => 
   const mk = (status, msg) => ({ source: 'custom', status, message: msg });
   assert.match(C.errText(mk(401, 'invalid key')), /API Key 无效/);
   assert.match(C.errText(mk(403, 'no permission')), /API Key 无效/);
-  assert.match(C.errText(mk(402, 'quota')), /额度不足/);
-  assert.match(C.errText(mk(404, 'not found')), /接口地址或模型名不对/);
+  assert.match(C.errText(mk(402, 'quota')), /余额不足|额度不足/);
+  assert.match(C.errText(mk(404, 'not found')), /接口地址不匹配|模型名称不存在/);
   assert.match(C.errText(mk(429, 'rate limit')), /限流/);
-  assert.match(C.errText({ source: 'custom', status: 500, message: 'boom' }), /自带模型调用失败/);
+  assert.match(C.errText({ source: 'custom', status: 500, message: 'boom' }), /模型服务返回错误/);
 });
 
 test('SSE 流式解析：分片 tool_calls 归并后与内置通道一致', async () => {

@@ -45,27 +45,39 @@
     var state = {
       cloud: null, modelId: null, model: null, ready: false, sdkPromise: null,
       signedIn: false, user: null, session: null,
-      custom: null // 自带模型配置：{ baseUrl, apiKey, modelId, label }；非空时完全走自带通道
+      custom: null, // 实际生效配置：预设或用户覆盖；非空时完全走自带通道
+      lastUsage: null, // 最近一次调用的 token 明细
+      usageLog: [] // 本机调用记录（token / 费用 / 时间）
     };
 
-    /* ---------- 自带模型（BYOK）：配置只存本机，不上传任何服务器 ---------- */
+    /* ---------- 模型配置：固定预设（硅基流动），本机可覆盖 ---------- */
     var CUSTOM_STORE = 'planner_custom_model_v1';
+    var USAGE_STORE = 'planner_usage_log_v1';
     function readStorage() {
       try { return window.localStorage; } catch (e) { return null; }
     }
+    function presetConfig() {
+      if (typeof PlannerPreset === 'undefined' || !PlannerPreset || !PlannerPreset.PRESET) return null;
+      return PlannerPreset.asCustomConfig();
+    }
     function customConfig() {
+      // 用户手动覆盖优先；没有覆盖就用固定预设（硅基流动 DeepSeek V4.1 Flash）
       var ls = readStorage();
-      if (!ls) return null;
-      try {
-        var c = JSON.parse(ls.getItem(CUSTOM_STORE) || 'null');
-        if (!c || !c.baseUrl || !c.apiKey || !c.modelId) return null;
-        return {
-          baseUrl: String(c.baseUrl).replace(/\/+$/, ''),
-          apiKey: String(c.apiKey),
-          modelId: String(c.modelId),
-          label: c.label ? String(c.label) : ''
-        };
-      } catch (e) { return null; }
+      if (ls) {
+        try {
+          var c = JSON.parse(ls.getItem(CUSTOM_STORE) || 'null');
+          if (c && c.baseUrl && c.apiKey && c.modelId) {
+            return {
+              baseUrl: String(c.baseUrl).replace(/\/+$/, ''),
+              apiKey: String(c.apiKey),
+              modelId: String(c.modelId),
+              label: c.label ? String(c.label) : '',
+              overridden: true
+            };
+          }
+        } catch (e) { /* 覆盖值损坏则回退预设 */ }
+      }
+      return presetConfig();
     }
     function setCustomConfig(cfg) {
       var ls = readStorage();
@@ -88,13 +100,58 @@
       var ls = readStorage();
       if (ls) ls.removeItem(CUSTOM_STORE);
       resetRuntime();
-      state.custom = null;
+      state.custom = presetConfig(); // 恢复固定预设，不回退到 WorkBuddy 内置模型
     }
     function resetRuntime() {
       state.ready = false; state.modelId = null; state.model = null; state.sdkPromise = null;
     }
     function initFromStorage() {
       state.custom = customConfig();
+      state.usageLog = readUsageLog();
+    }
+
+    /* ---------- 调用记录与费用估算（token 明细来自平台 usage，费用不编造） ---------- */
+    function readUsageLog() {
+      var ls = readStorage();
+      if (!ls) return [];
+      try { return JSON.parse(ls.getItem(USAGE_STORE) || '[]') || []; }
+      catch (e) { return []; }
+    }
+    function writeUsageLog(rows) {
+      var ls = readStorage();
+      if (!ls) return;
+      try { ls.setItem(USAGE_STORE, JSON.stringify(rows.slice(0, 60))); } catch (e) { /* ignore */ }
+    }
+    function estimateCost(usage) {
+      var p = (typeof PlannerPreset !== 'undefined' && PlannerPreset && PlannerPreset.PRESET)
+        ? PlannerPreset.PRESET.pricePerMillion : null;
+      if (!p || p.input == null || p.output == null) return null; // 官方价格未确认，不编造
+      var u = usage || {};
+      var cached = (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) ||
+        u.prompt_cache_hit_tokens || 0;
+      var input = Math.max(0, (u.prompt_tokens || 0) - cached);
+      var output = u.completion_tokens || 0;
+      return (input * p.input + cached * (p.cached == null ? p.input : p.cached) + output * p.output) / 1e6;
+    }
+    function recordUsage(usage, meta) {
+      var u = usage || {};
+      var cached = (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) ||
+        u.prompt_cache_hit_tokens || 0;
+      var row = {
+        at: new Date().toLocaleString('zh-CN'),
+        model: (meta && meta.model) || state.modelId,
+        stage: (meta && meta.stage) || '',
+        input: (u.prompt_tokens || 0) - cached,
+        output: u.completion_tokens || 0,
+        cached: cached,
+        total: u.total_tokens || ((u.prompt_tokens || 0) + (u.completion_tokens || 0)),
+        cost: estimateCost(u),
+        ok: meta && meta.ok !== false
+      };
+      state.lastUsage = row;
+      state.usageLog.unshift(row);
+      writeUsageLog(state.usageLog);
+      return row;
     }
     initFromStorage();
 
@@ -163,16 +220,28 @@
       if (!cfg) throw new Error('请先配置自带模型');
       var messages = opts.messages || [];
       var controller = opts.signal || (typeof AbortController !== 'undefined' ? new AbortController() : null);
+      var gen = (typeof PlannerPreset !== 'undefined' && PlannerPreset && PlannerPreset.PRESET)
+        ? PlannerPreset.PRESET.generation : {};
+      // 固定参数：关闭深度思考 + max_tokens 上限 + 低随机性；不随请求改措辞，利于缓存
       var body = {
         model: state.modelId,
         messages: messages,
         stream: true,
-        temperature: opts.temperature === undefined ? 0.4 : opts.temperature
+        temperature: gen.temperature === undefined ? 0.3 : gen.temperature
       };
-      if (opts.tools && opts.tools.length) {
+      if (gen.enable_thinking !== undefined) body.enable_thinking = gen.enable_thinking;
+      if (gen.thinking_budget !== undefined) body.thinking_budget = gen.thinking_budget;
+      if (gen.max_tokens) body.max_tokens = gen.max_tokens;
+      var hasTools = !!(opts.tools && opts.tools.length);
+      if (hasTools) {
         body.tools = opts.tools;
         body.tool_choice = opts.tool_choice || 'auto';
+      } else if (gen.forceJsonMode && gen.response_format) {
+        // 只在无 tools 的轮次叠加 JSON 模式，避免与 function calling 冲突
+        body.response_format = gen.response_format;
       }
+      // 流式请求带 usage（含缓存命中 token）
+      body.stream_options = { include_usage: true };
       var resp;
       try {
         resp = await fetch(completionsUrl(cfg.baseUrl), {
@@ -194,6 +263,7 @@
         var err = new Error(detail || ('HTTP ' + resp.status));
         err.status = resp.status;
         err.source = 'custom';
+        err.body = detail;
         throw err;
       }
       if (!resp.body || typeof resp.body.getReader !== 'function') {
@@ -242,22 +312,37 @@
           return { id: t.id, type: 'function', function: { name: t.name, arguments: JSON.stringify(t.args) } };
         }) : undefined
       };
+      if (usage) recordUsage(usage, { model: state.modelId, stage: opts.stage || '', ok: true });
       return {
         content: content, reasoning: reasoning, toolCalls: toolCalls,
         assistantMessage: assistantMessage, usage: usage, finishReason: finishReason
       };
     }
 
-    /* 自带模型连通性测试：发一条最小请求验证地址/key/模型名 */
+    /* 最小测试请求：不含任何运动员隐私，验证鉴权/模型名/接口/JSON 解析 */
     async function testCustom(cfg) {
       var c = cfg || customConfig();
       if (!c || !c.baseUrl || !c.apiKey || !c.modelId) throw new Error('请填写接口地址、API Key 与模型名称');
+      var gen = (typeof PlannerPreset !== 'undefined' && PlannerPreset && PlannerPreset.PRESET)
+        ? PlannerPreset.PRESET.generation : {};
+      var body = {
+        model: c.modelId,
+        messages: [
+          { role: 'system', content: '只输出合法 JSON，格式：{"ok":true}。不要输出其它文字。' },
+          { role: 'user', content: 'ping' }
+        ],
+        stream: false,
+        max_tokens: 64,
+        temperature: gen.temperature === undefined ? 0.3 : gen.temperature,
+        response_format: { type: 'json_object' }
+      };
+      if (gen.enable_thinking !== undefined) body.enable_thinking = gen.enable_thinking;
       var resp;
       try {
         resp = await fetch(completionsUrl(c.baseUrl), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.apiKey },
-          body: JSON.stringify({ model: c.modelId, messages: [{ role: 'user', content: 'ping' }], stream: false, max_tokens: 1 })
+          body: JSON.stringify(body)
         });
       } catch (e) {
         throw new Error('连接失败（浏览器直连需 API 支持跨域）：' + ((e && e.message) || e));
@@ -267,15 +352,26 @@
         var err = new Error(text.slice(0, 300) || ('HTTP ' + resp.status));
         err.status = resp.status;
         err.source = 'custom';
+        err.body = text.slice(0, 300);
         throw err;
       }
+      var j;
       try {
-        var j = JSON.parse(text);
+        j = JSON.parse(text);
         if (!j.choices || !j.choices.length) throw new Error('响应中无 choices');
+        var msg = j.choices[0].message || {};
+        var raw = msg.content || '';
+        // 验证 JSON 解析：模型返回的文本必须能被解析（允许 ```json 包裹）
+        var cleaned = String(raw).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        var parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed !== 'object') throw new Error('返回 JSON 不是对象');
       } catch (e) {
-        throw new Error('响应不是有效的 OpenAI 兼容格式：' + ((e && e.message) || e));
+        var je = new Error('返回格式错误：' + ((e && e.message) || e) + '（原始片段：' + String(text).slice(0, 160) + '）');
+        je.source = 'custom'; je.parseFailed = true;
+        throw je;
       }
-      return true;
+      if (j.usage) recordUsage(j.usage, { model: c.modelId, stage: 'test', ok: true });
+      return { ok: true, usage: j.usage || null, model: j.model || c.modelId };
     }
 
     async function restoreAuth(cloud) {
@@ -342,12 +438,20 @@
       var code = errorCode(err);
       var status = errorStatus(err);
       if (err && err.source === 'custom') {
-        if (status === 401 || status === 403) return '自带模型 API Key 无效或无权限，请检查密钥与模型权限。';
-        if (status === 402) return '自带模型账户额度不足，请到对应平台充值。';
-        if (status === 404) return '接口地址或模型名不对，请检查接口地址（一般需含 /v1）与模型名称。';
-        if (isRateLimitError(err)) return '自带模型触发限流，请稍后再试或换用其他模型。';
-        if (isQuotaError(err)) return '自带模型额度不足，请检查对应平台账户。';
-        return '自带模型调用失败：' + (errorText(err) || '未知错误');
+        var body = String(err.body || errorText(err) || '');
+        if (status === 401 || status === 403 || /invalid token|鉴权|authentication|unauthorized/i.test(body))
+          return '鉴权失败：API Key 无效或已过期，请检查硅基流动密钥。';
+        if (status === 402 || /balance is insufficient|insufficient balance|余额不足/i.test(body))
+          return '账户余额不足：硅基流动账户余额不足，请先充值后重试（原数据已保留）。';
+        if (status === 404 && /model|模型/i.test(body))
+          return '模型名称不存在：请核对模型 ID 是否与硅基流动控制台一致。';
+        if (status === 404 || /404 page not found/i.test(body))
+          return '接口地址不匹配：请确认 Base URL 为 https://api.siliconflow.cn/v1。';
+        if (status === 400 && /model/i.test(body))
+          return '模型名称或参数不被接受：' + body.slice(0, 160);
+        if (isRateLimitError(err)) return '触发平台限流（TPM/RPM），请稍后再试。';
+        if (isQuotaError(err)) return '平台额度不足，请检查硅基流动账户。';
+        return '模型服务返回错误：' + (body || ('HTTP ' + status) || '未知错误');
       }
       if (code.indexOf('auth_') === 0) return '当前环境未授权调用 AI 规划（请在已发布的在线网页中打开）。';
       if (isQuotaError(err)) return '模型额度已用完，请到云端控制台查看或重置额度后再生成。';
@@ -502,7 +606,10 @@
       isRateLimitError: isRateLimitError, isQuotaError: isQuotaError,
       completionsUrl: completionsUrl, customConfig: customConfig,
       setCustomConfig: setCustomConfig, clearCustomConfig: clearCustomConfig,
-      testCustom: testCustom, resetRuntime: resetRuntime,
+      presetConfig: presetConfig, testCustom: testCustom, resetRuntime: resetRuntime,
+      recordUsage: recordUsage, estimateCost: estimateCost,
+      getUsageLog: function () { return state.usageLog.slice(); },
+      getLastUsage: function () { return state.lastUsage; },
       ensure: ensure, signIn: signIn, signOut: signOut, errText: errText,
       llmChat: llmChat, dbReady: dbReady, saveJob: saveJob, listJobs: listJobs, saveArtifact: saveArtifact
     };

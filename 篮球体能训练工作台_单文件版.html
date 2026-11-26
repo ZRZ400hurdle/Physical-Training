@@ -354,6 +354,11 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 .model-setup>summary .hint{font-weight:400}
 .model-setup-body{padding-top:12px}
 .model-setup-body input{width:100%}
+/* 调用消耗表 */
+.usage-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.usage-table th,.usage-table td{border-bottom:1px solid var(--line,#e5e7eb);padding:5px 6px;text-align:left;white-space:nowrap}
+.usage-table th{color:var(--muted,#666);font-weight:600}
+.cache-hit{color:var(--green,#1e8f4e);font-size:11px}
 
 </style>
 </head>
@@ -522,28 +527,33 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
                 竞技动作的输出质量优先，PAPE/法式对比仅供技术已确认者选择，并替代首主块。
               </div>
               <details class="model-setup" id="modelSetup">
-                <summary>AI 模型设置 <span class="hint" id="modelModeHint">当前：内置云模型</span></summary>
+                <summary>AI 模型设置 <span class="hint" id="modelModeHint">当前：硅基流动 DeepSeek V4.1 Flash</span></summary>
                 <div class="model-setup-body">
                   <div class="hint" style="line-height:1.8;margin-bottom:10px">
-                    默认用内置云模型；若已限流，可填自己的大模型接口（OpenAI 兼容，如 DeepSeek）。
-                    密钥只保存在本浏览器，不上传任何服务器；浏览器直连需该 API 支持跨域（CORS）。
+                    默认使用固定预设：硅基流动 · DeepSeek V4.1 Flash（deepseek-ai/DeepSeek-V4.1-Flash），
+                    已关闭深度思考、限制输出长度、只返回 JSON。模型 ID 与密钥写在 planner/preset 配置，
+                    系统提示词与工具说明固定不变以利用上下文缓存；动作库与文献按需取数，不整包塞入。
+                    如需临时改用其它 OpenAI 兼容接口，可在下方覆盖（仅存本浏览器）。
                   </div>
                   <div class="grid g2">
-                    <label class="field"><span>接口地址（含 /v1）</span><input type="text" id="modelBaseUrl" placeholder="https://api.deepseek.com/v1"></label>
-                    <label class="field"><span>模型名称</span><input type="text" id="modelId" placeholder="deepseek-chat"></label>
+                    <label class="field"><span>接口地址（含 /v1）</span><input type="text" id="modelBaseUrl" placeholder="https://api.siliconflow.cn/v1"></label>
+                    <label class="field"><span>模型名称</span><input type="text" id="modelId" placeholder="deepseek-ai/DeepSeek-V4.1-Flash"></label>
                   </div>
-                  <label class="field"><span>API Key</span><input type="password" id="modelApiKey" placeholder="sk-..." autocomplete="off"></label>
+                  <label class="field"><span>API Key（留空表示用固定预设的密钥）</span><input type="password" id="modelApiKey" placeholder="留空用预设" autocomplete="off"></label>
                   <div class="flex-wrap" style="margin-top:10px">
                     <button class="btn sm" id="testModelBtn">测试连接</button>
-                    <button class="btn sm primary" id="saveModelBtn">保存并使用自带模型</button>
-                    <button class="btn sm" id="clearModelBtn">恢复内置模型</button>
+                    <button class="btn sm primary" id="saveModelBtn">保存覆盖配置</button>
+                    <button class="btn sm" id="clearModelBtn">恢复固定预设</button>
                     <span class="hint" id="modelTestResult"></span>
                   </div>
+                  <div class="spread" style="margin-top:14px"><b class="small">调用消耗（token / 估算费用）</b><span class="hint" id="quotaHint"></span></div>
+                  <div id="usageLog"></div>
+                  <div class="hint" id="modelCostNote" style="margin-top:6px;line-height:1.7"></div>
                 </div>
               </details>
 
               <div class="spread">
-                <div class="hint">生成依据当前学生体能数据 + 文献知识库 + 周期阶段</div>
+                <div class="hint" id="quotaHint2">生成依据当前学生体能数据 + 文献知识库 + 周期阶段</div>
                 <button class="btn primary lg" id="genPlanBtn">生成逐日计划</button>
               </div>
             </div>
@@ -4001,6 +4011,71 @@ const TrainingEngine = (function () {
 </script>
 <script>
 /* =====================================================================
+ * planner-preset.js — 固定模型预设（硅基流动 · DeepSeek V4.1 Flash）
+ * ---------------------------------------------------------------------
+ * ★ API Key 就在这里（唯一位置）：apiKey 字段。
+ * 安全提醒：本文件会被 scripts/build.py 打包进 site/ 与单文件版，并随 Git
+ * 提交到私有仓库。协作助手可见此 Key。请勿把仓库转为公开，也不要把单文件版
+ * 发给不受信任的人。若要轮换 Key，只改这里和 localStorage 的覆盖值。
+ *
+ * 调用契约固定，不随每次请求改措辞，以便命中平台上下文缓存：
+ *   - baseUrl / modelId / apiKey 固定；
+ *   - generation 里的关闭思考、max_tokens、JSON 输出固定；
+ *   - 系统提示词在 planner-prompt.js，工具说明在 planner-tools.js，均固定。
+ * ===================================================================== */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PlannerPreset = api;
+})(typeof window !== 'undefined' ? window : globalThis, function () {
+  'use strict';
+
+  var PRESET = {
+    provider: 'siliconflow',
+    label: '硅基流动 · DeepSeek V4.1 Flash',
+    baseUrl: 'https://api.siliconflow.cn/v1',
+    /* 平台模型列表返回的原文 ID，按原文保存，不改名、不拼接、不替换 */
+    modelId: 'deepseek-ai/DeepSeek-V4.1-Flash',
+    apiKey: 'sk-unuohwlqwrbfrcwugeanhcwopvtpqveutdzvcpixumuebbbt',
+
+    generation: {
+      /* 关闭深度思考：硅基流动用 enable_thinking（不是 thinking） */
+      enable_thinking: false,
+      /* 输出上限：给计划 JSON 留足空间，但不顶到窗口上界 */
+      max_tokens: 8192,
+      temperature: 0.3,
+      /* 要求只返回 JSON。注意：带 tools 的轮次不叠加 response_format
+         （部分兼容实现会冲突），由固定系统提示词强约束 + 程序侧解析保证。 */
+      forceJsonMode: true,
+      response_format: { type: 'json_object' }
+    },
+
+    /* 估算费用用：每百万 token 单价。未从官方价目确认前留 null，
+       界面显示"按平台账单为准"，不编造价格；填了即自动计算。 */
+    pricePerMillion: { input: null, output: null, cached: null },
+
+    /* 每个用户每天最多生成次数（设备维度，见 协作说明） */
+    dailyLimit: 3
+  };
+
+  return {
+    VERSION: 'planner-preset-1.0.0',
+    PRESET: PRESET,
+    /* 返回可直接用于 BYOK 通道的配置对象 */
+    asCustomConfig: function () {
+      return {
+        baseUrl: PRESET.baseUrl,
+        apiKey: PRESET.apiKey,
+        modelId: PRESET.modelId,
+        label: PRESET.label
+      };
+    }
+  };
+});
+
+</script>
+<script>
+/* =====================================================================
  * planner-cloud.js — 云服务桥接（仅浏览器）
  * 职责：加载固定版本 SDK、初始化唯一的 cloud 客户端、封装带 function calling 的
  * 流式模型调用、任务与草稿的云端持久化（登录后）。
@@ -4047,27 +4122,39 @@ const TrainingEngine = (function () {
     var state = {
       cloud: null, modelId: null, model: null, ready: false, sdkPromise: null,
       signedIn: false, user: null, session: null,
-      custom: null // 自带模型配置：{ baseUrl, apiKey, modelId, label }；非空时完全走自带通道
+      custom: null, // 实际生效配置：预设或用户覆盖；非空时完全走自带通道
+      lastUsage: null, // 最近一次调用的 token 明细
+      usageLog: [] // 本机调用记录（token / 费用 / 时间）
     };
 
-    /* ---------- 自带模型（BYOK）：配置只存本机，不上传任何服务器 ---------- */
+    /* ---------- 模型配置：固定预设（硅基流动），本机可覆盖 ---------- */
     var CUSTOM_STORE = 'planner_custom_model_v1';
+    var USAGE_STORE = 'planner_usage_log_v1';
     function readStorage() {
       try { return window.localStorage; } catch (e) { return null; }
     }
+    function presetConfig() {
+      if (typeof PlannerPreset === 'undefined' || !PlannerPreset || !PlannerPreset.PRESET) return null;
+      return PlannerPreset.asCustomConfig();
+    }
     function customConfig() {
+      // 用户手动覆盖优先；没有覆盖就用固定预设（硅基流动 DeepSeek V4.1 Flash）
       var ls = readStorage();
-      if (!ls) return null;
-      try {
-        var c = JSON.parse(ls.getItem(CUSTOM_STORE) || 'null');
-        if (!c || !c.baseUrl || !c.apiKey || !c.modelId) return null;
-        return {
-          baseUrl: String(c.baseUrl).replace(/\/+$/, ''),
-          apiKey: String(c.apiKey),
-          modelId: String(c.modelId),
-          label: c.label ? String(c.label) : ''
-        };
-      } catch (e) { return null; }
+      if (ls) {
+        try {
+          var c = JSON.parse(ls.getItem(CUSTOM_STORE) || 'null');
+          if (c && c.baseUrl && c.apiKey && c.modelId) {
+            return {
+              baseUrl: String(c.baseUrl).replace(/\/+$/, ''),
+              apiKey: String(c.apiKey),
+              modelId: String(c.modelId),
+              label: c.label ? String(c.label) : '',
+              overridden: true
+            };
+          }
+        } catch (e) { /* 覆盖值损坏则回退预设 */ }
+      }
+      return presetConfig();
     }
     function setCustomConfig(cfg) {
       var ls = readStorage();
@@ -4090,13 +4177,58 @@ const TrainingEngine = (function () {
       var ls = readStorage();
       if (ls) ls.removeItem(CUSTOM_STORE);
       resetRuntime();
-      state.custom = null;
+      state.custom = presetConfig(); // 恢复固定预设，不回退到 WorkBuddy 内置模型
     }
     function resetRuntime() {
       state.ready = false; state.modelId = null; state.model = null; state.sdkPromise = null;
     }
     function initFromStorage() {
       state.custom = customConfig();
+      state.usageLog = readUsageLog();
+    }
+
+    /* ---------- 调用记录与费用估算（token 明细来自平台 usage，费用不编造） ---------- */
+    function readUsageLog() {
+      var ls = readStorage();
+      if (!ls) return [];
+      try { return JSON.parse(ls.getItem(USAGE_STORE) || '[]') || []; }
+      catch (e) { return []; }
+    }
+    function writeUsageLog(rows) {
+      var ls = readStorage();
+      if (!ls) return;
+      try { ls.setItem(USAGE_STORE, JSON.stringify(rows.slice(0, 60))); } catch (e) { /* ignore */ }
+    }
+    function estimateCost(usage) {
+      var p = (typeof PlannerPreset !== 'undefined' && PlannerPreset && PlannerPreset.PRESET)
+        ? PlannerPreset.PRESET.pricePerMillion : null;
+      if (!p || p.input == null || p.output == null) return null; // 官方价格未确认，不编造
+      var u = usage || {};
+      var cached = (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) ||
+        u.prompt_cache_hit_tokens || 0;
+      var input = Math.max(0, (u.prompt_tokens || 0) - cached);
+      var output = u.completion_tokens || 0;
+      return (input * p.input + cached * (p.cached == null ? p.input : p.cached) + output * p.output) / 1e6;
+    }
+    function recordUsage(usage, meta) {
+      var u = usage || {};
+      var cached = (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) ||
+        u.prompt_cache_hit_tokens || 0;
+      var row = {
+        at: new Date().toLocaleString('zh-CN'),
+        model: (meta && meta.model) || state.modelId,
+        stage: (meta && meta.stage) || '',
+        input: (u.prompt_tokens || 0) - cached,
+        output: u.completion_tokens || 0,
+        cached: cached,
+        total: u.total_tokens || ((u.prompt_tokens || 0) + (u.completion_tokens || 0)),
+        cost: estimateCost(u),
+        ok: meta && meta.ok !== false
+      };
+      state.lastUsage = row;
+      state.usageLog.unshift(row);
+      writeUsageLog(state.usageLog);
+      return row;
     }
     initFromStorage();
 
@@ -4165,16 +4297,28 @@ const TrainingEngine = (function () {
       if (!cfg) throw new Error('请先配置自带模型');
       var messages = opts.messages || [];
       var controller = opts.signal || (typeof AbortController !== 'undefined' ? new AbortController() : null);
+      var gen = (typeof PlannerPreset !== 'undefined' && PlannerPreset && PlannerPreset.PRESET)
+        ? PlannerPreset.PRESET.generation : {};
+      // 固定参数：关闭深度思考 + max_tokens 上限 + 低随机性；不随请求改措辞，利于缓存
       var body = {
         model: state.modelId,
         messages: messages,
         stream: true,
-        temperature: opts.temperature === undefined ? 0.4 : opts.temperature
+        temperature: gen.temperature === undefined ? 0.3 : gen.temperature
       };
-      if (opts.tools && opts.tools.length) {
+      if (gen.enable_thinking !== undefined) body.enable_thinking = gen.enable_thinking;
+      if (gen.thinking_budget !== undefined) body.thinking_budget = gen.thinking_budget;
+      if (gen.max_tokens) body.max_tokens = gen.max_tokens;
+      var hasTools = !!(opts.tools && opts.tools.length);
+      if (hasTools) {
         body.tools = opts.tools;
         body.tool_choice = opts.tool_choice || 'auto';
+      } else if (gen.forceJsonMode && gen.response_format) {
+        // 只在无 tools 的轮次叠加 JSON 模式，避免与 function calling 冲突
+        body.response_format = gen.response_format;
       }
+      // 流式请求带 usage（含缓存命中 token）
+      body.stream_options = { include_usage: true };
       var resp;
       try {
         resp = await fetch(completionsUrl(cfg.baseUrl), {
@@ -4196,6 +4340,7 @@ const TrainingEngine = (function () {
         var err = new Error(detail || ('HTTP ' + resp.status));
         err.status = resp.status;
         err.source = 'custom';
+        err.body = detail;
         throw err;
       }
       if (!resp.body || typeof resp.body.getReader !== 'function') {
@@ -4244,22 +4389,37 @@ const TrainingEngine = (function () {
           return { id: t.id, type: 'function', function: { name: t.name, arguments: JSON.stringify(t.args) } };
         }) : undefined
       };
+      if (usage) recordUsage(usage, { model: state.modelId, stage: opts.stage || '', ok: true });
       return {
         content: content, reasoning: reasoning, toolCalls: toolCalls,
         assistantMessage: assistantMessage, usage: usage, finishReason: finishReason
       };
     }
 
-    /* 自带模型连通性测试：发一条最小请求验证地址/key/模型名 */
+    /* 最小测试请求：不含任何运动员隐私，验证鉴权/模型名/接口/JSON 解析 */
     async function testCustom(cfg) {
       var c = cfg || customConfig();
       if (!c || !c.baseUrl || !c.apiKey || !c.modelId) throw new Error('请填写接口地址、API Key 与模型名称');
+      var gen = (typeof PlannerPreset !== 'undefined' && PlannerPreset && PlannerPreset.PRESET)
+        ? PlannerPreset.PRESET.generation : {};
+      var body = {
+        model: c.modelId,
+        messages: [
+          { role: 'system', content: '只输出合法 JSON，格式：{"ok":true}。不要输出其它文字。' },
+          { role: 'user', content: 'ping' }
+        ],
+        stream: false,
+        max_tokens: 64,
+        temperature: gen.temperature === undefined ? 0.3 : gen.temperature,
+        response_format: { type: 'json_object' }
+      };
+      if (gen.enable_thinking !== undefined) body.enable_thinking = gen.enable_thinking;
       var resp;
       try {
         resp = await fetch(completionsUrl(c.baseUrl), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.apiKey },
-          body: JSON.stringify({ model: c.modelId, messages: [{ role: 'user', content: 'ping' }], stream: false, max_tokens: 1 })
+          body: JSON.stringify(body)
         });
       } catch (e) {
         throw new Error('连接失败（浏览器直连需 API 支持跨域）：' + ((e && e.message) || e));
@@ -4269,15 +4429,26 @@ const TrainingEngine = (function () {
         var err = new Error(text.slice(0, 300) || ('HTTP ' + resp.status));
         err.status = resp.status;
         err.source = 'custom';
+        err.body = text.slice(0, 300);
         throw err;
       }
+      var j;
       try {
-        var j = JSON.parse(text);
+        j = JSON.parse(text);
         if (!j.choices || !j.choices.length) throw new Error('响应中无 choices');
+        var msg = j.choices[0].message || {};
+        var raw = msg.content || '';
+        // 验证 JSON 解析：模型返回的文本必须能被解析（允许 ```json 包裹）
+        var cleaned = String(raw).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        var parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed !== 'object') throw new Error('返回 JSON 不是对象');
       } catch (e) {
-        throw new Error('响应不是有效的 OpenAI 兼容格式：' + ((e && e.message) || e));
+        var je = new Error('返回格式错误：' + ((e && e.message) || e) + '（原始片段：' + String(text).slice(0, 160) + '）');
+        je.source = 'custom'; je.parseFailed = true;
+        throw je;
       }
-      return true;
+      if (j.usage) recordUsage(j.usage, { model: c.modelId, stage: 'test', ok: true });
+      return { ok: true, usage: j.usage || null, model: j.model || c.modelId };
     }
 
     async function restoreAuth(cloud) {
@@ -4344,12 +4515,20 @@ const TrainingEngine = (function () {
       var code = errorCode(err);
       var status = errorStatus(err);
       if (err && err.source === 'custom') {
-        if (status === 401 || status === 403) return '自带模型 API Key 无效或无权限，请检查密钥与模型权限。';
-        if (status === 402) return '自带模型账户额度不足，请到对应平台充值。';
-        if (status === 404) return '接口地址或模型名不对，请检查接口地址（一般需含 /v1）与模型名称。';
-        if (isRateLimitError(err)) return '自带模型触发限流，请稍后再试或换用其他模型。';
-        if (isQuotaError(err)) return '自带模型额度不足，请检查对应平台账户。';
-        return '自带模型调用失败：' + (errorText(err) || '未知错误');
+        var body = String(err.body || errorText(err) || '');
+        if (status === 401 || status === 403 || /invalid token|鉴权|authentication|unauthorized/i.test(body))
+          return '鉴权失败：API Key 无效或已过期，请检查硅基流动密钥。';
+        if (status === 402 || /balance is insufficient|insufficient balance|余额不足/i.test(body))
+          return '账户余额不足：硅基流动账户余额不足，请先充值后重试（原数据已保留）。';
+        if (status === 404 && /model|模型/i.test(body))
+          return '模型名称不存在：请核对模型 ID 是否与硅基流动控制台一致。';
+        if (status === 404 || /404 page not found/i.test(body))
+          return '接口地址不匹配：请确认 Base URL 为 https://api.siliconflow.cn/v1。';
+        if (status === 400 && /model/i.test(body))
+          return '模型名称或参数不被接受：' + body.slice(0, 160);
+        if (isRateLimitError(err)) return '触发平台限流（TPM/RPM），请稍后再试。';
+        if (isQuotaError(err)) return '平台额度不足，请检查硅基流动账户。';
+        return '模型服务返回错误：' + (body || ('HTTP ' + status) || '未知错误');
       }
       if (code.indexOf('auth_') === 0) return '当前环境未授权调用 AI 规划（请在已发布的在线网页中打开）。';
       if (isQuotaError(err)) return '模型额度已用完，请到云端控制台查看或重置额度后再生成。';
@@ -4504,7 +4683,10 @@ const TrainingEngine = (function () {
       isRateLimitError: isRateLimitError, isQuotaError: isQuotaError,
       completionsUrl: completionsUrl, customConfig: customConfig,
       setCustomConfig: setCustomConfig, clearCustomConfig: clearCustomConfig,
-      testCustom: testCustom, resetRuntime: resetRuntime,
+      presetConfig: presetConfig, testCustom: testCustom, resetRuntime: resetRuntime,
+      recordUsage: recordUsage, estimateCost: estimateCost,
+      getUsageLog: function () { return state.usageLog.slice(); },
+      getLastUsage: function () { return state.lastUsage; },
       ensure: ensure, signIn: signIn, signOut: signOut, errText: errText,
       llmChat: llmChat, dbReady: dbReady, saveJob: saveJob, listJobs: listJobs, saveArtifact: saveArtifact
     };
@@ -5730,16 +5912,19 @@ function generatePlanSync(){
 function renderModelSetup(){
  const hint=$('#modelModeHint');if(!hint||typeof PlannerCloud==='undefined')return;
  const cfg=PlannerCloud.customConfig();
- hint.textContent=cfg?('当前：自带模型 '+(cfg.label||cfg.modelId)):'当前：内置云模型';
+ hint.textContent=cfg?('当前：'+(cfg.label||cfg.modelId)+(cfg.overridden?'（本机覆盖）':'（固定预设）')):'当前：内置云模型';
  if($('#modelBaseUrl'))$('#modelBaseUrl').value=cfg?cfg.baseUrl:'';
  if($('#modelId'))$('#modelId').value=cfg?cfg.modelId:'';
- if($('#modelApiKey'))$('#modelApiKey').value='';
+ if($('#modelApiKey'))$('#modelApiKey').value=''; // 不回显密钥
 }
 function readModelForm(){
+ const preset=(typeof PlannerPreset!=='undefined'&&PlannerPreset&&PlannerPreset.PRESET)?PlannerPreset.PRESET:null;
+ let apiKey=($('#modelApiKey')||{}).value||'';
+ if(!apiKey&&preset)apiKey=preset.apiKey; // 留空 = 用固定预设密钥
  return {
-  baseUrl:($('#modelBaseUrl')||{}).value||'',
-  apiKey:($('#modelApiKey')||{}).value||'',
-  modelId:($('#modelId')||{}).value||''
+  baseUrl:($('#modelBaseUrl')||{}).value||(preset?preset.baseUrl:''),
+  apiKey:apiKey,
+  modelId:($('#modelId')||{}).value||(preset?preset.modelId:'')
  };
 }
 function modelMsg(text,isErr){
@@ -5757,7 +5942,7 @@ if($('#saveModelBtn'))$('#saveModelBtn').addEventListener('click',function(){
 });
 if($('#clearModelBtn'))$('#clearModelBtn').addEventListener('click',function(){
  if(typeof PlannerCloud==='undefined')return;
- PlannerCloud.clearCustomConfig();renderModelSetup();modelMsg('已恢复内置云模型');
+ PlannerCloud.clearCustomConfig();renderModelSetup();modelMsg('已恢复固定预设（硅基流动 DeepSeek V4.1 Flash）');
 });
 if($('#testModelBtn'))$('#testModelBtn').addEventListener('click',async function(){
  const c=readModelForm();
@@ -5765,12 +5950,53 @@ if($('#testModelBtn'))$('#testModelBtn').addEventListener('click',async function
  if(typeof PlannerCloud==='undefined'){modelMsg('模型模块未加载，请刷新页面',true);return;}
  const btn=this,old=btn.textContent;btn.disabled=true;btn.textContent='测试中…';modelMsg('正在连接…');
  try{
-  await PlannerCloud.testCustom(c);
-  modelMsg('连接成功，可保存并使用');
+  const r=await PlannerCloud.testCustom(c);
+  const u=r&&r.usage;
+  const tail=u?(' · 测试 token：输入 '+(u.prompt_tokens||0)+' / 输出 '+(u.completion_tokens||0)+
+   ' / 缓存 '+(((u.prompt_tokens_details&&u.prompt_tokens_details.cached_tokens)||u.prompt_cache_hit_tokens)||0)):'';
+  modelMsg('连接成功（模型 '+((r&&r.model)||c.modelId)+'）'+tail);
+  renderUsageLog();
  }catch(e){
-  modelMsg('连接失败：'+((e&&e.message)||e),true);
+  modelMsg(((e&&e.message)||'连接失败'),true);
  }finally{btn.disabled=false;btn.textContent=old;}
 });
+
+/* 每日生成限额：每个用户每天最多 N 次（N 来自固定预设，默认 3） */
+const GEN_QUOTA_STORE='planner_gen_quota_v1';
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function quotaState(){
+ const limit=(typeof PlannerPreset!=='undefined'&&PlannerPreset&&PlannerPreset.PRESET)?(PlannerPreset.PRESET.dailyLimit||3):3;
+ let q={};try{q=JSON.parse(localStorage.getItem(GEN_QUOTA_STORE)||'{}')||{};}catch(e){}
+ if(q.date!==todayKey())q={date:todayKey(),used:0};
+ return {date:q.date,used:q.used||0,limit:limit,left:Math.max(0,limit-(q.used||0))};
+}
+function quotaConsume(){
+ const q=quotaState();q.used=q.used+1;
+ try{localStorage.setItem(GEN_QUOTA_STORE,JSON.stringify({date:todayKey(),used:q.used}));}catch(e){}
+ return q;
+}
+function renderQuota(){
+ const el=$('#quotaHint');if(!el)return;
+ const q=quotaState();
+ el.textContent='今日 '+q.used+'/'+q.limit+' 次'+(q.left===0?' · 已达上限，次日 00:00 恢复':' · 剩余 '+q.left+' 次');
+}
+/* 调用消耗明细：token + 估算费用（来自平台 usage，不编造价格） */
+function renderUsageLog(){
+ const el=$('#usageLog');if(!el||typeof PlannerCloud==='undefined')return;
+ const note=$('#modelCostNote');
+ if(note){
+  const p=(typeof PlannerPreset!=='undefined'&&PlannerPreset&&PlannerPreset.PRESET)?PlannerPreset.PRESET.pricePerMillion:null;
+  note.textContent=(p&&p.input!=null&&p.output!=null)?'估算费用按每百万 token 单价计算，仅供估算，以平台账单为准。':'未配置官方单价：费用显示"按平台账单为准"（不编造价格）。token 数来自平台真实 usage。';
+ }
+ const rows=PlannerCloud.getUsageLog();
+ if(!rows.length){el.innerHTML='<div class="hint">尚无调用记录。测试连接或生成计划后显示 token 与费用。</div>';return;}
+ el.innerHTML='<table class="usage-table"><thead><tr><th>时间</th><th>阶段</th><th>输入</th><th>输出</th><th>缓存</th><th>合计</th><th>估算费用</th></tr></thead><tbody>'+
+  rows.slice(0,10).map(function(r){
+   const cost=r.cost==null?'按平台账单为准':'¥'+r.cost.toFixed(6);
+   const cached=r.cached?' <span class="cache-hit">命中</span>':'';
+   return '<tr><td>'+esc(r.at)+'</td><td>'+esc(r.stage||'—')+'</td><td>'+r.input+'</td><td>'+r.output+'</td><td>'+r.cached+cached+'</td><td>'+r.total+'</td><td>'+cost+'</td></tr>';
+  }).join('')+'</tbody></table>';
+}
 
 /* 唯一的生成入口：点击「生成逐日计划」直接调用 AI 大模型写计划。
    规则引擎只负责日历、校验与结构适配；失败不回退成规则计划冒充 AI 结果。 */
@@ -5785,6 +6011,11 @@ async function generatePlan(){
  const usingCustom=typeof PlannerCloud!=='undefined'&&!!PlannerCloud.customConfig();
  const wait=Math.ceil((genCooldownUntil-Date.now())/1000);
  if(wait>0&&!usingCustom){toast('AI 生成触发限流，请 '+wait+' 秒后再试','err');return;}
+ const q=quotaState();
+ if(q.left<=0){
+  toast('今日已达 '+q.limit+' 次生成上限，次日 00:00 自动恢复','err');
+  renderQuota();return;
+ }
  const s=selectedStudent();if(!s){toast('请先选择运动员','err');return;}
  if(totalWeeks()<=0){toast('请设置周期周数','err');return;}
  if(!state.available.length){toast('动作池为空','err');return;}
@@ -5815,6 +6046,7 @@ async function generatePlan(){
   plan.days.forEach(function(d){syncClusterHR(d,s);});
   state.plans.unshift(plan);state.currentPlanId=plan.id;
   if(!saveStateNow()){state=JSON.parse(before);renderPlan();return;}
+  quotaConsume();renderQuota();renderUsageLog();
   renderAnalysis();renderPlan();renderOverview();renderStudents();fillRpeDays();
   const reviewCount=(plan.warnings||[]).length;
   toast('AI 已生成 '+plan.days.length+' 个训练日'+(reviewCount?'，'+reviewCount+' 项待复核':''),'ok');
@@ -6334,7 +6566,7 @@ function init(){
   renderPhaseConfig(); renderTimelines(); renderOverview(); renderStudents();
   fillRpeStudents(); buildRpeButtons(); syncRpeStruct(); renderRpeTable(); renderRpeHistory();
   renderEquip(); renderLibrary(); renderCondConfig(); bindCondInputs(); renderRefs(); renderPlan();
-  renderModelSetup();
+  renderModelSetup(); renderQuota(); renderUsageLog();
   renderRegTable();
   if(!state.coach.name) showLogin();
   else if(!state.students.length) setTimeout(function(){ toast('先从「学生档案」新建学生开始'); },700);
