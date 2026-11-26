@@ -36,6 +36,19 @@
 
 本地验证命令：`node --test worker/index.test.mjs`、`python3 -m py_compile scripts/configure-supabase.py scripts/deploy-cloudflare.py`。部署前后运行 `scripts/deploy-cloudflare.py` 会检查白名单；代理环境中可为 Cloudflare 管理 API 设置 `NO_PROXY=api.cloudflare.com`。
 
-## 功能边界
+## 当前上线实现（2026-11-26）
 
-此处是数据库基础配置。跨设备读写、离线队列、数据迁移、计划分支合并及自动备份尚未实现，当前网页不会因此自动同步。
+新增迁移 `202611260002_online_state_backup.sql` 已在线执行，私有表总数 19。共享训练数据存于 `training.app_state`；现有规范化业务表保留给后续版本。当前是带版本校验的共享文档方案，不是设计文档中完整的结构化第一版。
+
+- 同一云端共享文档，两成员读写；新库不导入旧数据。
+- 事务内版本比较、幂等回执、成员复核与审计；过期版本明确冲突，不自动覆盖。
+- 浏览器持久待上传队列；响应丢失后重试原 request_id；每浏览器一写入标签页。
+- 打开读取最新云端版本；后台每 30 秒检查新版本并提示载入。网络中断时保存本机待传修改，重连后重试；首次打开仍需能连接数据库。
+- 每周四 12:00 UTC 服务端导出所有 training 表到坚果云，上传后读回校验；维护者有手动备份入口。
+- `service_role` 只获限定 RPC 的执行权限，无私有表直接权限；公开客户端无 RPC 权限。
+
+验证命令：`node --test worker/*.test.* scripts/training.test.mjs`、`python3 scripts/build.py --check`。17 项通过。旧 `.workbuddy/check_review.js` 仍有 5 项在 `64e78f4` 上已存在的失败，详见恢复回执。CAS、幂等性、越权拒绝与完整备份使用 PGlite 测试。
+
+尚未实现：按业务实体分页/增量同步、计划分支与合并 UI、自动字段合并、Storage 附件备份。单个共享文档 API 上限 10 MB，前端缓存还受浏览器配额限制；未来数据增长应按设计拆分结构化实体。
+
+恢复方式及备份运行记录见 `恢复与备份.md`。

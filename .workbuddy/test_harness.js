@@ -38,7 +38,9 @@ function harness(options = {}) {
   const context = vm.createContext({
     console, document, localStorage, TextEncoder, TextDecoder, AbortController,
     Blob, URL, Date, confirm() { return true; },
-    location: { reload() {} },
+    location: options.location || { reload() {} },
+    navigator: options.navigator || {}, fetch: options.fetch, crypto: globalThis.crypto, AbortSignal,
+    setInterval() { return 0; },
     FileReader: class {
       readAsText(file) { this.result = file.content; this.onload(); }
     },
@@ -51,7 +53,7 @@ function harness(options = {}) {
     const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
     scripts.forEach((match) => vm.runInContext(match[1], context));
   } else {
-    for (const name of ['data.js', 'training.js', 'app.js']) {
+    for (const name of ['data.js', 'training.js', 'cloud-sync.js', 'app.js']) {
       vm.runInContext(fs.readFileSync(path.join(root, name), 'utf8'), context, { filename: name });
     }
   }

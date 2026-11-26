@@ -3,7 +3,7 @@
 访问地址：https://physical-training.y6756428.workers.dev
 
 前端使用 Cloudflare Workers Static Assets 托管，部署目录为 `site/`。
-静态资源只上传五个前端文件；另部署 `worker/index.mjs` 处理 `/api/*`。不上传本机工作记录、凭据文件、备份、ZIP 或研究文档。
+静态资源只上传六个前端文件；另部署 `worker/index.mjs` 处理 `/api/*`。不上传本机工作记录、凭据文件、备份、ZIP 或研究文档。
 
 ## 登录与权限
 
@@ -54,18 +54,19 @@ HTTPS_PROXY=http://127.0.0.1:7890 NO_PROXY=api.cloudflare.com python3 scripts/de
 
 免费项目 `crshquvrlhcmcewhguli` 位于东京。`SUPABASE_URL` 在 Wrangler 配置中，服务端密钥 `SUPABASE_SECRET_KEY` 仅保存在 Cloudflare Secrets。
 
-`/api/me` 校验 Access JWT 后调用 Supabase 的服务端专用成员上下文 RPC。已使用维护者现有登录会话验证 `database_connected: true`；此接口只验证身份与连接，不提供训练数据写入。后端单元测试：`node --test worker/index.test.mjs`。
+`/api/me` 校验 Access JWT 并检查成员身份。`/api/state` 提供共享文档读写，写入检查同源 Origin、版本号与幂等键。`/api/backups` 仅 owner 可查看结果或触发备份；定时备份不依赖用户登录。
 
-部署后检查包含 `/api/me`，共七条路径的匿名和伪造身份请求（14 次）。不要在客户端代码或普通环境变量中放入服务端密钥。数据库验收记录见 `supabase/README.md`。
+生产版从全新空工作空间开始；不自动导入旧浏览器数据。线上网页共用云端数据，本地 HTML 继续独立存储。修改先保存本机队列，服务器确认后显示“已同步”。另一设备有新版本时提示点击载入；同时修改同一版本会明确阻止覆盖，可导出本机副本后重新载入云端。每个浏览器同时仅允许一个写入标签页。
 
-## 数据与功能边界
+当前采用共享整包文档的过渡方案，上限为 10 MB；保留现有前端 1,000 计划等校验限制。尚未交付结构化业务增量同步、自动字段合并或训练计划分支 UI。教练姓名等旧 state 字段当前也随整包共享，后续再拆分个人偏好。完整设计文档是后续目标，不能视为全部已发布功能。
 
-现有训练数据仍保存在当前浏览器的 localStorage，部署前端不会增加账号间或设备间的数据同步。
-原网址或本地文件的数据需要先导出备份，再在此网址导入。
-应用内的教练姓名界面与 Cloudflare Access 登录是独立功能。
-AI 教练继续调用现有 WorkBuddy 云服务；新域名能否调用取决于该服务的域名授权，尚未完成真实 AI 对话验收。
+每周四 12:00 UTC（北京时间周四 20:00；洛杉矶冬令时周四 04:00、夏令时 05:00），Cloudflare Cron 导出数据库的 19 张私有表、gzip 压缩并上传坚果云 `Physical-Training/`。备份包含建表脚本，无数据库或 WebDAV 密钥。上传后重新 GET 并校验 SHA-256，再写 manifest 和数据库成功记录。失败记录错误码并由 Cloudflare 标记执行失败；维护者可用页面右下角按钮重试。备份无自动删除策略，避免误删恢复点。
 
-验证码收信和登录后的实际页面操作需要由白名单邮箱持有人完成；自动化检查不代收验证码。
+`SUPABASE_SECRET_KEY`、`WEBDAV_USERNAME`、`WEBDAV_PASSWORD` 均为 Cloudflare Secrets，不进入静态资源。WebDAV 使用 HTTPS Basic Authentication，固定目的地址并拒绝跳转。
+
+恢复步骤见 `supabase/恢复与备份.md`。该备份覆盖应用数据库，不包含 Supabase 账户设置、Auth 用户或未来 Storage 附件。免费 Supabase 仍可能因低活跃而暂停；暂停期间不能读写或备份，需管理者先恢复项目。
+
+AI 教练沿用指定基线中的现有 WorkBuddy 服务；此次未验收真实 AI 对话。
 
 ## 首次部署记录
 

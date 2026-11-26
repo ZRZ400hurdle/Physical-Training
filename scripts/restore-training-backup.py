@@ -16,7 +16,7 @@ def restore_sql(backup):
     if set(tables) != TABLES or any(not isinstance(rows, list) for rows in tables.values()):
         raise ValueError('Missing or unexpected tables')
     # Execute reviewed repository migrations, never executable text supplied inside a backup.
-    sql = '-- RESTORE ONLY INTO A NEW EMPTY DATABASE; existing schema causes an error.\n'
+    sql = '-- RESTORE ONLY INTO A NEW EMPTY DATABASE; existing schema causes an error.\nset standard_conforming_strings=on;\n'
     sql += '\n'.join(p.read_text() for p in sorted((ROOT / 'supabase/migrations').glob('*.sql')))
     sql += '''\nbegin;
 do $$ declare c record; begin

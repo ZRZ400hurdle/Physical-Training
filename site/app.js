@@ -1391,6 +1391,14 @@ function showSyncConflict(){
  };
 }
 async function startSharedWorkspace(){
+ const labels={
+  storageFootnote:'两人共享云端数据 · 支持导出 Excel',
+  storageSummary:'已登录的两位成员共用一套训练数据；修改以左下角同步状态为准',
+  backupPurpose:'每周自动备份 · 支持手工导出',
+  backupGuide:'学生档案、计划、动作池和 RPE 记录在云端共享。换设备后用获准邮箱登录即可读取；另一端有更新时点击同步状态载入。每周四北京时间 20:00 自动备份到坚果云，维护者也可手动触发。导入备份会替换两人共享的数据。',
+  loginIntro:'填写用于计划与导出署名的教练信息。当前版本两人共用这份资料。',
+  loginTip:'网站访问权限由邮箱登录控制；这里填写的是训练资料署名。训练数据会保存到共享云端工作空间。'
+ };Object.keys(labels).forEach(function(id){const el=$('#'+id);if(el)el.textContent=labels[id];});
  const blocker=document.createElement('div');blocker.className='cloud-blocker';blocker.id='cloudLoading';
  blocker.innerHTML='<div class="cloud-card"><h2>正在打开共享训练数据</h2><p id="cloudLoadingMessage">正在连接云端…</p><button id="cloudRetry" hidden>重试连接</button></div>';
  document.body.appendChild(blocker);
@@ -1439,7 +1447,7 @@ async function showBackupControl(){
   const me=await response.json();if(me.role!=='owner')return;
   const button=document.createElement('button');button.id='cloudBackupNow';button.className='cloud-backup';button.textContent='备份到坚果云';
   const status=await fetch('/api/backups',{redirect:'error'});
-  if(status.ok){const history=await status.json();const last=history.find(function(x){return x.success;});if(last)button.title='最近成功备份：'+new Date(last.created_at).toLocaleString();}
+  if(status.ok){const history=await status.json();const last=history.find(function(x){return x.success;});if(last)button.title='最近成功备份：'+new Date(last.created_at).toLocaleString();if(history[0]&&!history[0].success)button.textContent='最近备份失败 · 点击重试';}
   button.onclick=async function(){
    button.disabled=true;button.textContent='正在备份并校验…';
    try{

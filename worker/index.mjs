@@ -90,7 +90,7 @@ export default {
         if(new TextEncoder().encode(raw).length > 10000000) return json({error:'state_too_large'},413);
         let body;
         try {body=JSON.parse(raw);}catch{return json({error:'invalid_json'},400);}
-        if(!Number.isSafeInteger(body.revision) || body.revision<0 || !/^[a-f0-9-]{36}$/i.test(body.request_id)
+        if(!body || typeof body!=='object' || !Number.isSafeInteger(body.revision) || body.revision<0 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.request_id)
             || !body.state || body.state.schemaVersion!==3 || !Array.isArray(body.state.students) || !Array.isArray(body.state.plans)) return json({error:'invalid_state'},400);
         const result=await rpc(env,'training_state_write',{p_actor_email:email,p_expected_revision:body.revision,p_request_id:body.request_id,p_state:body.state});
         return json(result,result.conflict ? 409 : 200);
@@ -105,6 +105,12 @@ export default {
     }
   },
   async scheduled(controller,env,ctx) {
-    ctx.waitUntil(runBackup(env).then(result=>console.log('backup_verified',result.filename,result.sha256)));
+    ctx.waitUntil((async()=>{
+      const history=await rpc(env,'training_backup_status',{p_actor_email:'y6756428@gmail.com'});
+      const last=history.find(row=>row.success);
+      // Skip repeated deliveries following a recent successful backup.
+      if(last && Date.now()-Date.parse(last.created_at)<6*86400000)return;
+      const result=await runBackup(env);console.log('backup_verified',result.filename,result.sha256);
+    })());
   },
 };

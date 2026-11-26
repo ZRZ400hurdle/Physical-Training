@@ -350,7 +350,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 
 .cloud-blocker{position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,.88);display:flex;align-items:center;justify-content:center;padding:24px}.cloud-card{background:#fff;color:#1e293b;border-radius:16px;padding:28px;max-width:520px;line-height:1.7}.cloud-card button{padding:10px 16px;cursor:pointer}.cloud-status{position:fixed;bottom:12px;left:12px;z-index:10001;border:1px solid #2563eb;background:#eff6ff;color:#1e40af;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px}
 
-.cloud-backup{position:fixed;bottom:12px;right:12px;z-index:10001;border:1px solid #64748b;background:#fff;color:#334155;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px}
+.cloud-backup{position:fixed;bottom:82px;right:12px;z-index:10001;border:1px solid #64748b;background:#fff;color:#334155;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px}
 
 /* Split-plan calendar and per-session group selection. */
 .week-preview { margin: 10px 0 18px; }
@@ -358,6 +358,8 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 .week-preview table { min-width: 880px; }
 .week-preview td { min-width: 90px; }
 .oly-chip[aria-pressed="true"] { border-color: #ff8658; background: #ff865820; font-weight: 650; }
+
+@media print{.cloud-status,.cloud-backup,.cloud-blocker{display:none!important}}
 
 </style>
 </head>
@@ -382,7 +384,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
       <div class="coach-box"><div class="hint">当前教练</div><b id="coachName">教练</b><div class="hint" id="coachOrg">个人训练工作室</div>
         <button class="btn sm ghost" id="switchCoach" style="padding-left:0;margin-top:4px">切换 / 修改</button>
       </div>
-      数据保存在本机浏览器<br>无需联网 · 支持导出 Excel
+      <span id="storageFootnote">数据保存在本机浏览器<br>无需联网 · 支持导出 Excel</span>
     </div>
   </aside>
 
@@ -403,7 +405,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 
       <!-- ---------- 概览 ---------- -->
       <section class="view active" id="view-overview">
-        <div class="coach-strip"><span>教练：<b id="ovCoach">教练</b></span><span class="hint">数据保存在本机浏览器；换设备请用「备份 / 导入」</span></div>
+        <div class="coach-strip"><span>教练：<b id="ovCoach">教练</b></span><span class="hint" id="storageSummary">数据保存在本机浏览器；换设备请用「备份 / 导入」</span></div>
         <div class="grid g4" id="ovStats">
           <div class="stat"><div class="label">在册学生</div><div class="value" id="stStudents">0<span class="unit">人</span></div><div class="foot">点击左侧建立档案</div></div>
           <div class="stat"><div class="label">可用动作池</div><div class="value" id="stExercises">0<span class="unit">个</span></div><div class="foot">教练勾选后才会进入计划</div></div>
@@ -444,7 +446,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
         </div>
 
         <div class="card">
-          <div class="card-head"><h3><span class="dot"></span>数据备份与交接</h3><span class="hint">换电脑 / 打包发给同事时使用</span></div>
+          <div class="card-head"><h3><span class="dot"></span>数据备份与交接</h3><span class="hint" id="backupPurpose">换电脑 / 打包发给同事时使用</span></div>
           <div class="card-body">
             <div class="flex-wrap">
               <button class="btn primary" id="backupBtn">备份全部数据（.json）</button>
@@ -452,7 +454,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
               <input type="file" id="importFile" accept=".json,application/json" style="display:none">
               <button class="btn" id="exportAllBtn2">导出 Excel 报告</button>
             </div>
-            <div class="hint" style="margin-top:12px;line-height:1.9">
+            <div class="hint" id="backupGuide" style="margin-top:12px;line-height:1.9">
               学生档案、计划、动作池与 RPE 记录保存在<b>当前浏览器</b>里，不写在文件中。把文件夹打包发给别人，对方可以正常使用，但看到的是空白工作台；
               若要把你的学生数据一起交出去，请先点<b>备份全部数据</b>，对方打开工作台后点<b>导入备份</b>即可完整恢复。
             </div>
@@ -709,14 +711,14 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
   <div class="login-card">
     <div class="logo-mark" style="margin:0 auto 14px">◉</div>
     <h2>专项体能训练工作台</h2>
-    <p class="hint" style="margin-bottom:18px">填写教练信息后进入。信息只保存在本机浏览器，用于计划与导出文件的署名。</p>
+    <p class="hint" id="loginIntro" style="margin-bottom:18px">填写教练信息后进入。信息只保存在本机浏览器，用于计划与导出文件的署名。</p>
     <label class="field"><span>教练姓名 *</span><input type="text" id="loginName" placeholder="例如 张教练"></label>
     <label class="field"><span>训练机构 / 球队（选填）</span><input type="text" id="loginOrg" placeholder="例如 某某篮球俱乐部"></label>
     <div class="flex" style="margin-top:6px">
       <button class="btn primary lg" id="loginEnter" style="flex:1">进入工作台</button>
       <button class="btn" id="loginSkip">直接进入</button>
     </div>
-    <div class="hint" style="margin-top:16px;line-height:1.8">提示：这是本机教练档案，不是联网账号。每个浏览器 / 每台设备的数据相互独立，交接数据请用「备份 / 导入」。</div>
+    <div class="hint" id="loginTip" style="margin-top:16px;line-height:1.8">提示：这是本机教练档案，不是联网账号。每个浏览器 / 每台设备的数据相互独立，交接数据请用「备份 / 导入」。</div>
   </div>
 </div>
 
@@ -3816,6 +3818,14 @@ function showSyncConflict(){
  };
 }
 async function startSharedWorkspace(){
+ const labels={
+  storageFootnote:'两人共享云端数据 · 支持导出 Excel',
+  storageSummary:'已登录的两位成员共用一套训练数据；修改以左下角同步状态为准',
+  backupPurpose:'每周自动备份 · 支持手工导出',
+  backupGuide:'学生档案、计划、动作池和 RPE 记录在云端共享。换设备后用获准邮箱登录即可读取；另一端有更新时点击同步状态载入。每周四北京时间 20:00 自动备份到坚果云，维护者也可手动触发。导入备份会替换两人共享的数据。',
+  loginIntro:'填写用于计划与导出署名的教练信息。当前版本两人共用这份资料。',
+  loginTip:'网站访问权限由邮箱登录控制；这里填写的是训练资料署名。训练数据会保存到共享云端工作空间。'
+ };Object.keys(labels).forEach(function(id){const el=$('#'+id);if(el)el.textContent=labels[id];});
  const blocker=document.createElement('div');blocker.className='cloud-blocker';blocker.id='cloudLoading';
  blocker.innerHTML='<div class="cloud-card"><h2>正在打开共享训练数据</h2><p id="cloudLoadingMessage">正在连接云端…</p><button id="cloudRetry" hidden>重试连接</button></div>';
  document.body.appendChild(blocker);
@@ -3864,7 +3874,7 @@ async function showBackupControl(){
   const me=await response.json();if(me.role!=='owner')return;
   const button=document.createElement('button');button.id='cloudBackupNow';button.className='cloud-backup';button.textContent='备份到坚果云';
   const status=await fetch('/api/backups',{redirect:'error'});
-  if(status.ok){const history=await status.json();const last=history.find(function(x){return x.success;});if(last)button.title='最近成功备份：'+new Date(last.created_at).toLocaleString();}
+  if(status.ok){const history=await status.json();const last=history.find(function(x){return x.success;});if(last)button.title='最近成功备份：'+new Date(last.created_at).toLocaleString();if(history[0]&&!history[0].success)button.textContent='最近备份失败 · 点击重试';}
   button.onclick=async function(){
    button.disabled=true;button.textContent='正在备份并校验…';
    try{
