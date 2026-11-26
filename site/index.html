@@ -168,7 +168,7 @@
               <div class="hint" id="deloadHint" style="line-height:1.85;margin:2px 0 4px"></div>
               <div class="hint" style="margin-bottom:12px;line-height:1.8">
                 GPP、功率、速度和转化期均保留功率、力量和适量跳跃；阶段改变剂量与重点。
-                辅助项使用RIR约2（RPE约8），先达到次数上限，再小幅加重；无本动作历史时先热身试重。
+                辅助项先给首组重量和目标RPE；缺本动作数据时用相关主项估算或轻量起步，先达到次数上限再加重。
                 竞技动作的输出质量优先，PAPE/法式对比仅供技术已确认者选择，并替代首主块。
               </div>
               <div class="spread">
@@ -238,7 +238,7 @@
                 <label class="field"><span>学生</span><select id="rpeStudent"></select></label>
                 <label class="field"><span>负重动作（含辅助）</span><select id="rpeLift"><option value="back_squat">深蹲</option><option value="power_clean">高翻</option><option value="deadlift">硬拉</option><option value="bench_press">卧推</option><option value="push_press_behind_neck">颈后急推</option><option value="split_jerk">杠铃分腿挺举</option></select></label>
               </div>
-              <label class="field" style="margin-bottom:8px"><span>关联训练日（仅更新之后未完成、同动作同组次的重量）</span><select id="rpeDay"></select></label>
+              <label class="field" style="margin-bottom:8px"><span>关联训练日（只调整之后未完成的同动作负荷）</span><select id="rpeDay"></select></label>
               <div class="grid g3">
                 <label class="field"><span>本次实际工作重量（见单位提示）</span><input type="number" id="rpePlanned" min="0" step="0.5" placeholder="例如 100"></label>
                 <label class="field"><span>整课RPE（选填）</span><input type="number" id="rpeSession" min="1" max="10" step="0.5"></label><input id="rpeExtra" type="hidden">
@@ -280,6 +280,7 @@
               <div class="rpe-grid" id="targetRpeBtns"></div>
               <label class="field" style="margin:16px 0 8px"><span>实际 RPE（训练后真实感受）</span></label>
               <div class="rpe-grid" id="actualRpeBtns"></div>
+              <label class="field"><span>实际 RPE 数值（可填半分）</span><input type="number" id="rpeActual" min="1" max="10" step="0.5" placeholder="例如 7.5"></label>
               <label class="field" style="margin:16px 0 8px"><span>整体体感</span></label>
               <div class="feel-grid" id="feelBtns"></div>
               <div style="margin-top:20px" class="flex"><button class="btn primary lg" id="rpeCalcBtn">计算下次训练重量</button><button class="btn" id="rpeResetBtn">重置</button></div>
@@ -413,7 +414,7 @@
       <label class="field"><span>本动作工作重量（用于给辅项和未测1RM的主项预排首组）</span><textarea id="f_liftCalibrations" rows="3" placeholder="每行一项，例如：保加利亚分腿蹲, 20, 8, 2"></textarea></label>
       <div class="hint">格式：动作名（与动作库一致）或ID, 重量kg, 每组次数, 首组RIR。哑铃按每手重量；负重引体请填下方专用测试栏；减载引体按减载kg。例：bulgarian_split_squat, 20, 8, 2；RDL可写 rdl。</div>
       <div id="holdInfo" class="hint"></div><label class="chk"><input type="checkbox" id="f_resumeHolds"><span>教练确认已恢复：保存时解除疼痛暂停，并重新校准负荷</span></label>
-      <div class="hint">位置示例：篮球后卫/前锋/中锋；足球门将/中场/边锋/中卫；排球主攻/副攻/接应/二传/自由人。无本动作测试时采用逐级试重与RIR定重，禁止借其他动作1RM折算。中腿拉是动态爆发拉，不是等长IMTP。</div>
+      <div class="hint">位置示例：篮球后卫/前锋/中锋；足球门将/中场/边锋/中卫；排球主攻/副攻/接应/二传/自由人。无本动作数据时可由相关主项推算起始e1RM（不是实测），用首课完成质量和RPE校准。中腿拉是动态爆发拉，不是等长IMTP。</div>
       <div class="grid g4">
         <label class="field"><span>深蹲 1RM kg</span><input type="number" id="f_squat" step="0.5"></label>
         <label class="field"><span>高翻 1RM kg</span><input type="number" id="f_clean" step="0.5"></label>

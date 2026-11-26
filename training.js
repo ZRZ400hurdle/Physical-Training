@@ -1,8 +1,8 @@
 /* Pure training policy. Evidence identifiers refer to docs/research/. No DOM or storage. */
 "use strict";
 const TrainingEngine = (function () {
-  const VERSION = 5;
-  const currentPolicy = (plan) => [4, VERSION].includes(plan?.engineVersion);
+  const VERSION = 6;
+  const currentPolicy = (plan) => [4, 5, VERSION].includes(plan?.engineVersion);
   const NEW_DEFAULTS = ["weighted_pullup", "rocket_push", "explosive_landmine_press", "tuck_jump"];
   const DUAL = [
     "mid_thigh_pull",
@@ -302,8 +302,8 @@ const TrainingEngine = (function () {
       ? "kg/手"
       : ["weighted_pushup", "weighted_pullup"].includes(id)
         ? "kg外加"
-        : id === "explosive_landmine_press" ? "kg杠端加片"
-        : id === "assisted_pullup" ? "kg减载" : ["pullup", "nordic_curl", "copenhagen", "pushup"].includes(id)
+        : ["landmine_press", "explosive_landmine_press"].includes(id) ? "kg杠端加片"
+        : id === "assisted_pullup" ? "kg减载" : ["pullup", "nordic_curl", "copenhagen", "pushup", "inverted_row", "step_up"].includes(id)
           ? "自重/外加kg"
           : "kg总重";
   }
@@ -595,7 +595,7 @@ const TrainingEngine = (function () {
     const reset = (s.exerciseResets || {})[row.liftId];
     const recorded = (s.trainingHistory || []).filter((h) => h.exerciseId === row.liftId && h.unit === row.unit
       && h.date < context.date && !h.pain && !h.deload && h.mode !== "cluster15" && h.quality !== false
-      && h.rpe <= 8 && n(h.weight) != null && h.weight >= 0 && h.reps > 0 && (!reset || h.time > reset))
+      && !h.impaired && h.rpe <= 8 && n(h.weight) != null && h.weight >= 0 && h.reps > 0 && (!reset || h.time > reset))
       .sort((a, b) => b.date.localeCompare(a.date) || String(b.time).localeCompare(String(a.time)))[0];
     const input = (s.liftCalibrations || {})[row.liftId];
     if (input && (!reset || input.time > reset) && (!recorded || String(input.time) > String(recorded.time))) {
@@ -603,7 +603,146 @@ const TrainingEngine = (function () {
     }
     return recorded ? { ...recorded, rir: recorded.firstRir ?? 10 - recorded.rpe, source: "同动作完成记录 " + recorded.date } : null;
   }
-  function loadFor(s, row, context) {
+  // Coach priors for a first working set, not population norms or measured maxes.
+  // Each ratio is direct, one hop only, on the destination's displayed equipment unit.
+  const LOAD_PRIORS = {
+    back_squat: [["front_squat", 1.05], ["box_squat", .90], ["deadlift", .68]],
+    deadlift: [["back_squat", .95], ["rdl", 1.08]],
+    bench_press: [["incline_bench", 1.05], ["ohp", 1.40]],
+    ohp: [["bench_press", .53], ["push_press_behind_neck", .62]],
+    box_squat: [["back_squat", .85]], front_squat: [["back_squat", .75], ["box_squat", .72]],
+    rack_quarter_squat: [["back_squat", .88], ["box_squat", .85]], quarter_squat: [["back_squat", .80], ["box_squat", .78]],
+    split_quarter_squat: [["back_squat", .34]], goblet_squat: [["back_squat", .25], ["deadlift", .18]],
+    bulgarian_split_squat: [["back_squat", .155], ["front_squat", .185]], weighted_step_up: [["back_squat", .115], ["front_squat", .14]],
+    reverse_lunge: [["back_squat", .125]], walking_lunge: [["back_squat", .12]], split_squat: [["back_squat", .13]],
+    rdl: [["deadlift", .65], ["back_squat", .55]], single_leg_rdl: [["rdl", .22], ["deadlift", .14], ["back_squat", .14]],
+    hip_thrust: [["deadlift", .74], ["back_squat", .65]], kb_deadlift: [["deadlift", .24], ["back_squat", .23]],
+    leg_curl: [["deadlift", .20], ["back_squat", .20]], standing_calf_raise: [["back_squat", .14]], seated_calf_raise: [["back_squat", .12]],
+    incline_bench: [["bench_press", .77], ["ohp", 1.15]], db_bench: [["bench_press", .36], ["ohp", .49]],
+    db_deadbug_press: [["bench_press", .15], ["ohp", .20]], weighted_pushup: [["bench_press", .13]],
+    landmine_press: [["ohp", .40], ["bench_press", .21]], explosive_landmine_press: [["ohp", .36], ["bench_press", .18]],
+    power_clean: [["hang_power_clean", .93], ["power_snatch", 1.06], ["back_squat", .42], ["deadlift", .36]],
+    power_snatch: [["power_clean", .64], ["back_squat", .30]], hang_power_clean: [["power_clean", .82], ["back_squat", .36]],
+    mid_thigh_pull: [["power_clean", 1.0], ["deadlift", .62], ["back_squat", .60]], clean_pull: [["power_clean", .95], ["deadlift", .55]],
+    high_pull: [["power_clean", .74], ["deadlift", .40]], mid_thigh_jump: [["power_clean", .35], ["back_squat", .20]],
+    barbell_squat_jump: [["back_squat", .27]], kb_swing: [["deadlift", .16], ["back_squat", .15], ["power_clean", .20]],
+    db_snatch: [["power_snatch", .35], ["power_clean", .19], ["deadlift", .10]],
+    push_press_behind_neck: [["push_press", .86], ["ohp", .96], ["bench_press", .47]],
+    push_press: [["push_press_behind_neck", .88], ["ohp", .96], ["bench_press", .49]],
+    rocket_push: [["push_press_behind_neck", .75], ["ohp", .70], ["bench_press", .38]],
+    split_jerk: [["push_press_behind_neck", .89], ["ohp", 1.0], ["power_clean", .66], ["bench_press", .50]],
+    lat_pulldown: [["pull-system", .72], ["barbell_row", .73]], barbell_row: [["pull-system", .68], ["db_row", 1.75]],
+    db_row: [["barbell_row", .37], ["pull-system", .30]], face_pull: [["pull-system", .14], ["lat_pulldown", .22]],
+    pallof_press: [["lat_pulldown", .15], ["bench_press", .10]],
+  };
+  const BODY_LOAD = new Set(["pullup", "pushup", "nordic_curl", "copenhagen", "step_up", "inverted_row", "dead_bug", "side_plank", "plank", "bear_crawl"]);
+  const LIGHT_BARS = new Set(["power_clean", "hang_power_clean", "power_snatch", "split_jerk", "push_press", "push_press_behind_neck", "rocket_push", "barbell_squat_jump", "mid_thigh_jump"]);
+  const increment = (id, u) => ex(id)?.equip.includes("mb") || u === "kg/手" ? 1 : 2.5;
+  const pctForReps = (reps, target) => Math.min(.88, 30 / (30 + reps + (10 - target)));
+  function directEstimate(s, id, context) {
+    const test = measured(s, id);
+    if (test) return { value: test, method: "measured", basis: "本动作实测1RM" };
+    const ref = calibration(s, { liftId: id, unit: unit(id) }, context);
+    if (!ref || !(ref.weight > 0) || ref.reps > 10 || ref.rir > 4 || unit(id) === "kg减载" || BODY_LOAD.has(id) || ex(id)?.equip.includes("mb")) return null;
+    return { value: ref.weight * (1 + (ref.reps + (ref.rir ?? 2)) / 30), method: "same", basis: ref.source + "估算e1RM" };
+  }
+  function pullSystem(s) {
+    const bw = n(s.weight), reps = n(s.pullupLoadReps), load = n(s.pullupLoad), bodyReps = n(s.pullup);
+    if (!(bw > 0)) return null;
+    if (load > 0 && reps >= 1 && reps <= 10 && (!s.exerciseResets?.weighted_pullup || measuredPullIsCurrent(s)) && !(s.exerciseHolds || []).includes("weighted_pullup"))
+      return { value: (bw + load) * (1 + reps / 30), label: "负重引体总负荷" };
+    if (bodyReps >= 3 && !(s.exerciseHolds || []).includes("pullup")) return { value: bw * (1 + Math.min(10, bodyReps) / 30), label: "自重引体总负荷" };
+    return null;
+  }
+  function estimate(s, id, context) {
+    const own = directEstimate(s, id, context);
+    if (own) return own;
+    for (const [source, ratio] of LOAD_PRIORS[id] || []) {
+      if ((s.exerciseHolds || []).includes(source)) continue;
+      const anchor = source === "pull-system" ? pullSystem(s) : directEstimate(s, source, context);
+      if (anchor) return { value: anchor.value * ratio, method: "related", basis: "由" + (anchor.label || ex(source).name) + "推算e1RM", anchorId: source };
+    }
+    return null;
+  }
+  function lightStart(s, id, target) {
+    const equip = ex(id)?.equip || [], bw = n(s.weight), level = profile(s).level;
+    if (BODY_LOAD.has(id) || id === "weighted_pushup" || id === "weighted_pullup") return [0, "自重起步"];
+    if (id === "assisted_pullup") return [bw > 0 ? Math.max(5, round(bw * ((n(s.pullup) || 0) < 2 ? .55 : .35), 2.5)) : 25, "保守减载起点；做不够就增加减载"];
+    if (id === "lat_pulldown" && bw > 0) return [Math.max(5, round(bw * .22)), "无拉力测试，按体重轻量起步；器械刻度只用于同机比较"];
+    if (equip.includes("mb")) return [2, "轻药球起步"];
+    if (id === "landmine_press" || id === "explosive_landmine_press") return [0, "空地雷杠（0 kg杠端加片）"];
+    if (equip.includes("db")) return [level > 0 && target >= 7 ? 5 : 3, "轻哑铃起步"];
+    if (equip.includes("kb")) return [level > 0 ? 8 : 4, "轻壶铃起步"];
+    if (equip.includes("barbell")) return [LIGHT_BARS.has(id) || level === 0 ? 10 : 20, "训练杠起步；用相同或更轻的训练杠验证"];
+    return [id === "face_pull" || id === "pallof_press" ? 5 : 10, "器械轻量起步；同机使用最接近的低一档"];
+  }
+  function formatLoad(id, kg, u) {
+    if (kg === 0 && ["landmine_press", "explosive_landmine_press"].includes(id)) return "空地雷杠（0 kg杠端加片）";
+    if (kg === 0 && (BODY_LOAD.has(id) || u === "kg外加")) return "自重（0 kg外加）";
+    return kg + " " + u;
+  }
+  function accessoryHistory(s, row, context) {
+    if (!["aux", "core"].includes(row.kind) || row.policy.openingWeight != null) return null;
+    const reset = s.exerciseResets?.[row.liftId];
+    return (s.trainingHistory || []).filter((h) => h.exerciseId === row.liftId && h.unit === row.unit && h.date < context.date
+      && !h.pain && !h.deload && n(h.nextWeight) != null && (!reset || h.time > reset))
+      .sort((a, b) => b.date.localeCompare(a.date) || String(b.time).localeCompare(String(a.time)))[0];
+  }
+  function plannedLoad(s, row, context, keepForecast) {
+    const id = row.liftId, q = row.policy, power = row.kind === "power", step = increment(id, row.unit);
+    const ref = calibration(s, row, context), e = estimate(s, id, context), h = compareHistory(s, row, context);
+    const carry = accessoryHistory(s, row, context);
+    const level = profile(s).level;
+    const provisional = !e || e.method === "related";
+    const targetRpe = context.drop ? 6 : power ? (row.struct.type === "cluster" ? 8 : 7) : q.openingWeight == null && provisional && (!e || level === 0) ? 7 : 8;
+    const nominal = q.start == null ? null : Math.min(q.cap, q.start + (q.index || 0) * 2.5);
+    const asKg = (pct) => Math.max(step, round(e.value * pct / 100, step));
+    const baseline = lightStart(s, id, targetRpe);
+    let kg, basis;
+    if (q.openingWeight != null) { kg = q.openingWeight; basis = q.openingSource; }
+    else if (e && nominal != null) { kg = asKg(nominal); basis = e.basis; }
+    else if (e?.method === "measured" || e?.method === "related" && !ref) {
+      const fraction = power ? .60 : pctForReps(row.repMin, targetRpe);
+      kg = asKg(fraction * 100);
+      basis = e.basis;
+    } else if (ref) {
+      const ratio = Math.min(1, (30 + ref.reps + (ref.rir ?? 2)) / (30 + row.repMin + 10 - targetRpe));
+      kg = row.unit === "kg减载" ? ref.weight + (ratio < 1 ? step : 0)
+        : ratio === 1 ? ref.weight : Math.min(ref.weight, Math.max(ref.weight > 0 ? Math.min(step, ref.weight) : 0, round(ref.weight * ratio, step)));
+      basis = ref.source;
+    } else [kg, basis] = baseline;
+    const scale = (v) => !context.drop ? v : row.unit === "kg减载" ? v + step : Math.max(v > 0 ? Math.min(step, v) : 0, round(v * .9, step));
+    const use = carry && (!h || carry.date > h.date || carry.date === h.date && carry.time > h.time) ? carry : h;
+    let pct = null, current = kg;
+    if (use) {
+      if (use === h && nominal != null && e && h.nextPct != null && !h.impaired && (e.method === "measured" || Math.abs((h.rmAtFeedback ?? e.value) - e.value) < .001)) {
+        pct = Math.min(q.gate ? q.cap : nominal, h.nextPct);
+        current = asKg(pct);
+      } else {
+        current = use.nextWeight;
+        if (use !== h && row.repMin > (use.nextReps || use.reps)) current = row.unit === "kg减载" ? current + step : Math.max(0, Math.min(current, round(current * (30 + (use.nextReps || use.reps)) / (30 + row.repMin), step)));
+      }
+    } else if (e && nominal != null && basis === e.basis) {
+      pct = q.gate ? q.start : nominal;
+      if (power && e.method !== "measured") {
+        const cap = e.method === "same" ? ref.weight / e.value * 100 : q.gate ? 65 : 75;
+        pct = Math.min(pct, cap);
+      }
+      current = asKg(pct);
+    }
+    const plannedWeight = keepForecast && row.plannedWeight != null ? row.plannedWeight : scale(kg), weight = scale(current);
+    const loadEstimate = keepForecast ? row.loadEstimate : e && q.openingWeight == null ? { ...e, value: Math.round(e.value * 10) / 10 } : null;
+    const forecastSource = keepForecast && row.plannedSource ? row.plannedSource : basis;
+    const target = nominal != null && loadEstimate ? "目标 " + pctLabel(nominal) + (loadEstimate.method === "measured" ? " 实测1RM · " : " e1RM · ") : "";
+    const cue = (provisional && !use ? "；估算或轻量起点，首组按目标RPE和动作质量校准" : "") + (q.gate ? "；加重前须确认技术和功率损失≤5%" : power ? "；输出或技术变差即停" : "");
+    return { weight, plannedWeight, rm: e && q.openingWeight == null ? e.value : null, loadEstimate, plannedPct: nominal, workingPct: pct,
+      source: use ? "同动作反馈 " + use.date : basis, plannedSource: forecastSource,
+      intensity: target + "计划首组 " + formatLoad(id, plannedWeight, row.unit) + (weight !== plannedWeight ? " · 当前首组 " + formatLoad(id, weight, row.unit) : "")
+        + " · 目标RPE " + targetRpe + (power && weight !== plannedWeight ? "（未获许可不追目标）" : "") + (q.fixedRir && targetRpe === 8 ? "；首组留1–2次，后组不力竭" : "") + cue,
+      targetRpe, loadCue: context.drop ? "；减量课不推进" : "" };
+  }
+  function loadFor(s, row, context, keepForecast) {
+    if (context.loadModel === VERSION) return plannedLoad(s, row, context, keepForecast);
     const q = row.policy, test = measured(s, row.liftId), h = compareHistory(s, row, context);
     const step = row.unit === "kg/手" ? 1 : 2.5;
     const reference = calibration(s, row, context);
@@ -647,10 +786,10 @@ const TrainingEngine = (function () {
     const reps = row.repMax > row.repMin ? row.repMin + "–" + row.repMax : st.reps;
     return st.sets + "×" + reps + (row.perSide ? "/侧" : "");
   }
-  function applyLoad(s, row, context) {
-    Object.assign(row, loadFor(s, row, context));
+  function applyLoad(s, row, context, keepForecast = false) {
+    Object.assign(row, loadFor(s, row, context, keepForecast));
     if (row.repMax > row.repMin && row.weight != null && !context.drop) {
-      const h = compareHistory(s, row, context);
+      const h = compareHistory(s, row, context) || (context.loadModel === VERSION ? accessoryHistory(s, row, context) : null);
       if (h && h.nextReps != null) row.intensity += " · 目标每组" + Math.max(row.repMin, Math.min(row.repMax, h.nextReps)) + "次";
     }
     row.dose = repDose(row);
@@ -670,7 +809,9 @@ const TrainingEngine = (function () {
     return applyLoad(s, row, context);
   }
   function simple(id, kind, group, dose, intensity, rest, note) {
-    return { exerciseId: id, name: ex(id).name, kind, group, g: group, dose, intensity, rest, note: note || ex(id).cues, status: "planned" };
+    const device = id === "rowing" ? "低阻力档" : id === "air_bike" ? "风阻随踩踏速度变化" : id === "jump_rope" ? "轻绳" : "自重";
+    return { exerciseId: id, name: ex(id).name, kind, group, g: group, dose, plannedWeight: 0, weight: 0, unit: "kg外加",
+      intensity: device + " · 0 kg外加 · " + intensity, rest, note: note || ex(id).cues, status: "planned", plannedSource: "无额外负重" };
   }
   function auditPullVolume(rows, bodyMass, totalRM) {
     if (!(bodyMass > 0) || !(totalRM > 0)) return;
@@ -705,7 +846,7 @@ const TrainingEngine = (function () {
       p.ready !== "normal" || (heavySpecial && type !== "core") ? .30 : 0,
       type === "elastic" && (jumpLoad >= 160 || c.specHours >= 14) ? .30 : 0,
       p.level === 0 && (type === "lower" || type === "elastic") ? .25 : 0);
-    const context = { phase, week: w, date, drop };
+    const context = { phase, week: w, date, drop, loadModel: VERSION };
     const rows = [], warnings = [];
     const available = (ids) => ids.filter((id) => !rows.some((r) => r.exerciseId === id) && allowed(id, s, c));
     const add = (ids, group, kind, sets, reps, policy, opts) => {
@@ -729,7 +870,8 @@ const TrainingEngine = (function () {
     };
     const core = (ids, group, dose) => {
       const id = available(ids)[0];
-      if (id) rows.push(simple(id, "core", group, dose, "保持稳定，不力竭", "≥2 min"));
+      if (id === "pallof_press") add([id], group, "core", Number(dose.split("×")[0]), 6, rir("anti-rotation", false), { perSide: true, max: 8 });
+      else if (id) rows.push(simple(id, "core", group, dose, "保持稳定，不力竭", "≥2 min"));
     };
     const dip = Math.max(1, Math.round(3 * (1 - drop)));
     const supplement = (keys, fallback, sets = 3) => {
@@ -784,7 +926,7 @@ const TrainingEngine = (function () {
         const pullIds = ["power_snatch", "high_pull", "mid_thigh_pull", "clean_pull", "hang_power_clean", "split_jerk", "mid_thigh_jump"];
         const choice = { snatch: "power_snatch", pull: "mid_thigh_pull", jerk: "split_jerk" }[s.olyFocus];
         const pool = choice && w % 2 === 1 ? [choice, ...pullIds.filter((k) => k !== choice)] : rotation(pullIds, (w - 1) % pullIds.length);
-        add(pool, "举重衍生主项", "power", 3, 5, rir("derivative", false), { note: "按本动作速度和技术选负荷，不借用高翻1RM" });
+        add(pool, "举重衍生主项", "power", 3, 5, rir("derivative", false), { note: "按本动作速度和技术选负荷，推算重量只作起点，按技术与输出校准" });
       }
       clean();
       if (phase === "gpp") {
@@ -816,7 +958,7 @@ const TrainingEngine = (function () {
         : rotation(["mid_thigh_pull", "high_pull", "clean_pull", "mid_thigh_jump", "kb_swing", "power_clean"], (w - 1) % 6);
       add(pool, "下肢功率主项", "power", 3, phase === "gpp" ? 3 : 5, rir("elastic-derivative", false));
       if (phase !== "gpp" && drop < .3) {
-        const useDeadlift = measured(s, "deadlift") && (p.deficits[0] === "posterior" ? w % 2 === 0 : !p.deficits.includes("squat") && w % 4 === 3);
+        const useDeadlift = (measured(s, "deadlift") || p.deficits[0] === "posterior" && estimate(s, "deadlift", context)) && (p.deficits[0] === "posterior" ? w % 2 === 0 : !p.deficits.includes("squat") && w % 4 === 3);
         const squat = phase === "speed" && measured(s, "box_squat") ? "box_squat" : stableSquat;
         add(useDeadlift ? ["deadlift", squat, "back_squat"] : [squat, "back_squat", "deadlift"], "下肢低容量力量", "strength", 3, 3,
           progress("elastic-strength", 85, 90, { byExposure: true, respectFive: true }), { note: "低容量；按同动作上一次合格5×5定重量下限。" });
@@ -890,8 +1032,17 @@ const TrainingEngine = (function () {
     if (met && !drop && !special.length && rows.length && phase !== "conversion") {
       const pool = type.startsWith("push") ? ["pushup", "mb_chest_pass", "landmine_press"] : type === "pull" ? ["face_pull", "db_row", "lat_pulldown"] : ["kb_swing", "step_up", "jump_rope"];
       const ids = pool.filter((id) => allowed(id, s, c)).slice(0, 2);
-      if (ids.length === 2) rows.push({ name: "Met · " + ids.map((id) => ex(id).name).join(" / "), exerciseIds: ids,
-        kind: "metcon", group: "同区域低技术收尾", dose: "2轮 × 每站20s · 转换" + (c.cond.discrete ? "60" : "40") + "s", intensity: "RPE 6，不练至力竭", rest: "轮间≥2 min", note: "可取消；不与高强度专项叠加", status: "planned" });
+      if (ids.length === 2) {
+        const stations = ids.map((id) => {
+          if (BODY_LOAD.has(id) || id === "jump_rope") return { id, weight: 0, unit: "kg外加", label: id === "jump_rope" ? "轻绳（0 kg外加）" : formatLoad(id, 0, "kg外加") };
+          const u = unit(id), [light] = lightStart(s, id, 6);
+          const plan = plannedLoad(s, { liftId: id, unit: u, kind: "aux", policy: rir("met-station", false), repMin: 15, struct: struct(2, 15) }, context, false);
+          const weight = Math.min(light, plan.weight);
+          return { id, weight, unit: u, label: formatLoad(id, weight, u) };
+        });
+        rows.push({ stations, name: "Met · " + ids.map((id) => ex(id).name).join(" / "), exerciseIds: ids,
+        kind: "metcon", group: "同区域低技术收尾", dose: "2轮 × 每站20s · 转换" + (c.cond.discrete ? "60" : "40") + "s", intensity: stations.map((station) => ex(station.id).name + " " + station.label).join(" / ") + " · 目标RPE 6", rest: "轮间≥2 min", note: "可取消；不与高强度专项叠加", status: "planned" });
+      }
     }
     if (!rows.length) warnings.push("动作池或限制不足，保留排课位置待教练安排，不混入其他区域动作");
     rows.forEach((r, i) => { if (!r.id) r.id = date + "-slot" + i; });
@@ -1072,7 +1223,8 @@ const TrainingEngine = (function () {
     if ((s.trainingHistory || []).some((h) => h.id === id)) throw Error("该动作已反馈，请保留原完成记录");
     const full = sets >= (isCluster ? 15 : row.struct.sets) && reps >= row.repMin;
     const impaired = !full || actual.quality === false || rpe >= row.targetRpe + 1 || firstRir === 0 || actual.sessionRpe >= 9 || actual.intensity === "high" || (q.gate && powerLoss != null && powerLoss > 5 + 1e-9);
-    const step = row.unit === "kg/手" ? 1 : 2.5, rm = row.rm || measured(s, row.liftId);
+    const v6 = day.context?.loadModel === VERSION;
+    const step = v6 ? increment(row.liftId, row.unit) : row.unit === "kg/手" ? 1 : 2.5, rm = row.rm || measured(s, row.liftId);
     const actualPct = q.start != null && rm ? (row.workingPct != null && weight === row.weight ? row.workingPct : weight / rm * 100) : null;
     let nextWeight = weight, nextReps = reps, nextPct = actualPct, action = "维持重量，继续验证动作与余量";
     if (actual.pain) {
@@ -1086,7 +1238,9 @@ const TrainingEngine = (function () {
       nextWeight = row.unit === "kg减载" ? weight + step : Math.max(0, Math.min(weight - step, round(weight * .95, step)));
       if (actualPct != null) nextPct = Math.max(0, nextWeight / rm * 100);
       nextReps = row.repMin;
-      action = "未达质量、功率或完成标准：降负荷，复核技术与恢复";
+      action = v6 && weight === 0 && BODY_LOAD.has(row.liftId)
+        ? "未达标准：保持0 kg外加，增加辅助或换更容易变式"
+        : "未达质量、功率或完成标准：降负荷，复核技术与恢复";
     } else if (power && (actual.quality !== true || (q.gate && powerLoss == null))) {
       action = q.gate ? "待确认输出质量与功率损失≤5%，维持重量" : "功率与技术未确认，维持重量";
     } else if (rpe <= row.targetRpe && full) {
@@ -1098,9 +1252,9 @@ const TrainingEngine = (function () {
         nextWeight = round(rm * nextPct / 100, step);
         nextReps = row.repMin;
         action = nextPct > actualPct ? "合格：下次目标加2.5个1RM百分点（不超过计划上限）" : "已达到本组次负荷上限，保持或切换下一处方";
-      } else if (q.start != null) {
-        action = "缺本动作有效1RM，先维持；由教练重新校准百分比";
-      } else if (!q.holdIncrease && weight > 0 && (!q.fixedRir || firstRir == null || firstRir >= 2)) {
+      } else if (q.start != null && !(v6 && weight > 0 && rpe < row.targetRpe && firstRir !== 1)) {
+        action = "未校准e1RM且余量不足以确认加重，先维持";
+      } else if (!q.holdIncrease && (weight > 0 || (v6 && ["landmine_press", "explosive_landmine_press", "weighted_pushup"].includes(row.liftId) && rpe < row.targetRpe)) && (!q.fixedRir || firstRir == null || firstRir >= 2)) {
         nextWeight = row.unit === "kg减载" ? Math.max(0, weight - step) : Math.max(weight + step, round(weight * 1.025, step));
         nextReps = row.repMin;
         action = row.unit === "kg减载" ? "完成且保留余量，下次减小辅助" : "完成次数且保留余量，按器械最小增量递进";
@@ -1109,7 +1263,7 @@ const TrainingEngine = (function () {
     startSession(s, plan, di);
     const h = { id, exerciseId: row.liftId, mode: prescriptionMode(row), unit: row.unit, date: feedbackDate,
       time: new Date().toISOString(), phase: day.phaseKey, policyKey: q.key, deload: row.deload, weight, sets, reps, rpe,
-      firstRir, powerLoss, nextWeight, nextPct, nextReps, action, impaired, quality: actual.quality === true, pain: !!actual.pain };
+      firstRir, powerLoss, nextWeight, nextPct, nextReps, action, impaired, ...(v6 ? { rmAtFeedback: rm ?? null } : {}), quality: actual.quality === true, pain: !!actual.pain };
     (s.trainingHistory ||= []).push(h);
     row.actual = { ...actual, weight, sets, reps, rpe, firstRir, bestPower: best, outputPower: output, powerLoss };
     row.status = "completed";
@@ -1120,13 +1274,15 @@ const TrainingEngine = (function () {
         r.status = "locked";
         r.note += "；疼痛反馈，暂停并待教练确认";
         updated++;
-      } else if (!row.deload && (d.phaseKey === h.phase || row.liftId === "weighted_pullup") && r.policy.key === h.policyKey && prescriptionMode(r) === h.mode && r.unit === h.unit) {
-        applyLoad(s, r, d.context);
+      } else if (!row.deload && r.unit === h.unit && (
+        (d.phaseKey === h.phase || row.liftId === "weighted_pullup") && r.policy.key === h.policyKey && prescriptionMode(r) === h.mode
+        || v6 && ["aux", "core"].includes(r.kind) && !r.segment && r.policy.openingWeight == null)) {
+        applyLoad(s, r, d.context, v6);
         if (r.policy.respectFive) applyFiveMinimum(s, plan.days, d, r);
         (r.revisions ||= []).push({ feedbackId: id, time: h.time });
         updated++;
       } else if (r.policy.respectFive && !row.deload && h.mode === "5x5") {
-        applyLoad(s, r, d.context);
+        applyLoad(s, r, d.context, v6);
         applyFiveMinimum(s, plan.days, d, r);
         (r.revisions ||= []).push({ feedbackId: id, time: h.time });
         updated++;

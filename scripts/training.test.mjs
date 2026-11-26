@@ -96,7 +96,8 @@ test('max power/loading and speed-strength recipes use exercise-specific tests',
   }
   assert.ok(v.size >= 4);
   const [, noTest] = make({ squatVariant: 'box', boxSquat: null });
-  assert.equal(row(days(noTest,'power')[0],'box_squat').weight, null);
+  assert.equal(row(days(noTest,'power')[0],'box_squat').weight, 132.5);
+  assert.equal(row(days(noTest,'power')[0],'box_squat').loadEstimate.anchorId, 'back_squat');
 });
 
 test('squat +2.5 percentage points is conditional and rounds off same lift 1RM', () => {
@@ -287,4 +288,70 @@ test('power plans show projected kg without giving clearance and v4 feedback sta
   engine.feedback(s,p,...locate(p,a,'power_clean'),completed(row(a,'power_clean'),{bestPower:1000,outputPower:960}));
   assert.equal(r.weight,77.5);
   assert.equal(a.started,true);
+});
+
+test('sparse 1RM data gives realistic-unit forecasts and progressive related main lifts', () => {
+  const [s,p]=make({clean:null,ohp:null, boxSquat:null, deadlift:null, midThighPull:null, pushpress:null});
+  const [first, second] = days(p,'gpp');
+  const split=row(first,'bulgarian_split_squat'), hinge=row(first,'rdl'), clean=row(first,'power_clean');
+  assert.equal(split.loadEstimate.anchorId,'back_squat');
+  assert.equal(split.loadEstimate.value,31);
+  assert.equal(split.unit,'kg/手');
+  assert.equal(split.weight,23);
+  assert.equal(hinge.weight,82.5);
+  assert.equal(hinge.loadEstimate.method,'related');
+  assert.equal(clean.loadEstimate.value,84);
+  assert.equal(clean.loadEstimate.method,'related');
+  assert.ok(row(second,'power_clean').plannedWeight>clean.plannedWeight);
+  assert.ok(clean.weight<=clean.plannedWeight);
+  assert.equal(row(days(p,'gpp','pushStrength')[0],'ohp').loadEstimate.value,53);
+  assert.equal(row(days(p,'gpp','pushStrength')[0],'ohp').weight,40);
+  assert.equal(s.ohp,null);assert.equal(s.clean,null);
+});
+
+test('same action data beats related estimate and impaired/no-data feedback does not corrupt the forecast', () => {
+  const [s,p]=make({liftCalibrations:{ bulgarian_split_squat:{weight:17.5,reps:8,rir:2} }});
+  const [a,b]=days(p,'gpp');
+  const first=row(a,'bulgarian_split_squat'), next=row(b,'bulgarian_split_squat');
+  assert.equal(first.plannedSource,'档案同动作工作组');
+  assert.equal(first.weight,17.5);
+  const h=engine.feedback(s,p,...locate(p,a,'bulgarian_split_squat'),completed(first,{rpe:9,firstRir:1}));
+  assert.ok(h.nextWeight<17.5);
+  assert.equal(next.weight,h.nextWeight);
+  assert.equal(next.plannedWeight,17.5);
+  assert.equal(row(a,'back_squat').weight,125);
+  const powerAccessory=row(days(p,'power')[0],'weighted_step_up');
+  const speedAccessory=row(days(p,'speed')[0],'bulgarian_split_squat');
+  assert.equal(speedAccessory.weight,h.nextWeight);
+  assert.ok(powerAccessory.weight>0);
+  assert.equal(s.liftCalibrations.bulgarian_split_squat.weight,17.5);
+});
+
+test('empty profile still gets loads or no external load, including Met and conditioning', () => {
+  const [,p]=make({years:0,skills:'basic',squat:null,deadlift:null,bench:null,ohp:null,clean:null,pushpress:null,boxSquat:null,midThighPull:null},
+    { cond:{perWeek:1,venue:'indoor',metcon:'each'} });
+  for(const d of p.days) for(const r of d.rows) {
+    if(r.stations){assert.equal(r.stations.length,2);assert.ok(r.stations.every(s=>Number.isFinite(s.weight)&&s.label));}
+    else if(r.status!=='locked'){assert.ok(Number.isFinite(r.weight),r.name);assert.ok(Number.isFinite(r.plannedWeight),r.name);assert.ok(r.unit);}
+  }
+  assert.ok(p.conditioning.length>0 && p.conditioning.every(c=>c.weight===0&&c.intensity.includes('0 kg外加')));
+  const assist=row(days(p,'gpp','pull')[0],'assisted_pullup');
+  assert.equal(assist.unit,'kg减载');
+  assert.equal(assist.weight,25);
+  assert.equal(assist.loadEstimate,null);
+  assert.equal(assist.targetRpe,7);
+});
+
+test('estimated power stays behind its projected load without confirming output', () => {
+  const [s,p]=make({clean:null});
+  const [a,b]=days(p,'power');
+  const now=row(a,'power_clean'), later=row(b,'power_clean');
+  assert.ok(later.plannedWeight>later.weight);
+  assert.equal(later.weight,now.weight);
+  const original=later.plannedWeight;
+  const next=engine.feedback(s,p,...locate(p,a,'power_clean'),completed(now));
+  assert.equal(next.nextWeight,now.weight);
+  assert.equal(later.weight,now.weight);
+  assert.equal(later.plannedWeight,original);
+  assert.equal(later.loadEstimate.method,'related');
 });

@@ -8,7 +8,7 @@
 /* 动作库：[id, 名称, 类别, 标签, 动作要点, 所需器械, 降阶动作, 升阶动作] */
 const EX_RAW = [
   ["weighted_step_up", "负重单腿上箱", "蹲类", "下肢,单侧,力量", "选稳固台阶；只用工作腿蹬起，缓慢下箱。哑铃按每手记录。", "db,box", "step_up|reverse_lunge", "bulgarian_split_squat"],
-  ["rack_quarter_squat", "架上1/4蹲", "蹲类", "下肢,蹲,力量", "使用安全杆固定起点，记录杆高；不借用全蹲1RM。", "barbell,rack", "quarter_squat|box_squat", ""],
+  ["rack_quarter_squat", "架上1/4蹲", "蹲类", "下肢,蹲,力量", "使用安全杆固定起点并记录杆高；推算负荷仅作保守起点。", "barbell,rack", "quarter_squat|box_squat", ""],
   ["high_pull", "杠铃高拉", "奥举爆发", "下肢,髋,爆发,奥举", "由髋膝伸展驱动，杠贴近身体，不做接杠。", "barbell", "mid_thigh_pull|kb_swing", "power_clean"],
   ["weighted_pullup", "负重引体向上", "拉类", "上肢,拉,最大力量", "从静止悬垂启动，下巴过杠，不借摆动；只记录外加重量。", "pullup", "pullup|assisted_pullup", ""],
   ["explosive_landmine_press", "地雷杠爆发推举", "推类", "上肢,推,爆发,稳定", "固定杠端，站姿或半跪，快速推出、控制回程；按杠端加片重量记录。", "barbell", "mb_chest_pass|landmine_press", ""],
@@ -19,7 +19,7 @@ const EX_RAW = [
   ["db_deadbug_press", "哑铃死虫推胸", "推类", "上肢,推,核心", "腰背稳定，推举时保持死虫姿态", "db", "dead_bug", "db_bench"],
   ["weighted_pushup", "负重俯卧撑", "推类", "上肢,推,力量", "固定负重，躯干成直线，记录外加重量", "body", "pushup", "bench_press"],
   ["barbell_squat_jump", "杠铃蹲跳", "奥举爆发", "爆发,下肢,蹲", "先掌握自重跳；轻杠起跳，落地稳定，输出下降即停", "barbell", "squat_jump", "mid_thigh_jump"],
-  ["split_quarter_squat", "分腿1/4蹲", "蹲类", "下肢,蹲,单侧,力量", "固定脚距和蹲深，使用本动作工作重量，不折算全蹲", "barbell,rack", "split_squat", "bulgarian_split_squat"],
+  ["split_quarter_squat", "分腿1/4蹲", "蹲类", "下肢,蹲,单侧,力量", "固定脚距和蹲深；同动作实际工作重量优先", "barbell,rack", "split_squat", "bulgarian_split_squat"],
   ["drop_jump", "跌落跳（落地即弹起）", "弹跳速度", "弹跳,下肢,增强式", "低箱起步，短触地反弹；不能稳定落地则改落地练习", "box", "drop_landing", "depth_jump"],
   ["drop_landing", "跌落落地练习", "弹跳速度", "下肢,稳定,基础", "从低箱迈下，髋膝缓冲并稳定2秒，不反弹", "box", "air_squat", "drop_jump"],
   ["straight_knee_jump", "直膝跳", "弹跳速度", "弹跳,下肢,增强式,踝", "膝保持自然微屈，踝弹性发力，不锁膝硬落地", "body", "ankle_bounce", "pogo_jump"],
