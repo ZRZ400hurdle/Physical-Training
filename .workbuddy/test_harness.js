@@ -42,7 +42,7 @@ function harness(options = {}) {
     FileReader: class {
       readAsText(file) { this.result = file.content; this.onload(); }
     },
-    window: { addEventListener() {}, scrollTo() {}, scrollY: 0 },
+    window: { addEventListener() {}, scrollTo() {}, scrollY: 0, __SYNC_PLAN_TEST__: true },
     setTimeout(fn, delay) { pending.set(++timerId, { fn, delay }); return timerId; },
     clearTimeout(id) { pending.delete(id); }
   });

@@ -47,7 +47,7 @@
   var JOB_STATES = ['queued', 'running', 'needs_information', 'awaiting_review', 'failed', 'cancelled', 'completed'];
 
   /* ---------- 双模式白名单（与 training.js DUAL 保持同源，静态副本用于无依赖校验） ---------- */
-  var DUAL_IDS = ['mid_thigh_pull', 'clean', 'push_press', 'hang_snatch'];
+  var DUAL_IDS = ['mid_thigh_pull', 'power_clean', 'push_press_behind_neck', 'power_snatch'];
 
   /* ---------- 依赖数据入口：由宿主注入，保持本模块无副作用 ---------- */
   var deps = {

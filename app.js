@@ -665,7 +665,8 @@ function isDeloadWeek(phaseKey, weekInPhase, phaseWeeks, weekNo){
   if(c.mode==='auto') return weekNo>1 && weekNo%4===0;
   return phaseWeeks>=4 && weekInPhase===phaseWeeks;
 }
-function generatePlan(){
+/* 测试夹具专用同步路径：只用于规则回归，不从任何 UI 入口暴露。 */
+function generatePlanSync(){
  const s=selectedStudent();if(!s){toast('请先选择运动员','err');return;}
  if(totalWeeks()<=0){toast('请设置周期周数','err');return;}
  if(!state.available.length){toast('动作池为空','err');return;}
@@ -679,6 +680,52 @@ function generatePlan(){
  state.plans.unshift(plan);state.currentPlanId=plan.id;
  if(!saveStateNow()){state=JSON.parse(before);return;}renderAnalysis();renderPlan();renderOverview();renderStudents();fillRpeDays();
  toast('已生成 '+plan.days.length+' 个训练日'+(result.warnings.length?'，请查看计划提示':''),'ok');
+}
+
+/* 唯一的生成入口：点击「生成逐日计划」直接调用 AI 大模型写计划。
+   规则引擎只负责日历、校验与结构适配；失败不回退成规则计划冒充 AI 结果。 */
+function planProgress(text){
+ const meta=$('#planMeta'),box=$('#planPreview');
+ if(meta) meta.textContent='AI 规划进行中';
+ if(box) box.innerHTML='<div class="empty">'+esc(text)+'</div>';
+}
+async function generatePlan(){
+ if(typeof window!=='undefined'&&window.__SYNC_PLAN_TEST__){return generatePlanSync();}
+ const s=selectedStudent();if(!s){toast('请先选择运动员','err');return;}
+ if(totalWeeks()<=0){toast('请设置周期周数','err');return;}
+ if(!state.available.length){toast('动作池为空','err');return;}
+ if(state.plans.length>=1000){toast('已达1000份计划，请先备份并整理历史计划','err');return;}
+ const config={phaseWeeks:state.phaseWeeks,sessionDays:state.sessionDays,startDate:state.startDate,competitionDate:state.competitionDate,specHours:state.specHours,specScheduleText:state.specScheduleText,cond:condConfig(),deload:deloadConfig(),available:state.available,equip:state.equip};
+ const before=JSON.stringify(state);
+ let skeleton;
+ try{ skeleton=TrainingEngine.generate(s,config); }
+ catch(e){ toast('无法生成训练日历：'+(e&&e.message||e),'err'); return; }
+ if(!skeleton.days.length){toast('可用日期与比赛冲突，未生成训练日','err');return;}
+ if(typeof PlannerBridge==='undefined'){toast('AI 规划模块未加载，请刷新页面','err');return;}
+ const btn=$('#genPlanBtn'),oldText=btn.textContent;
+ btn.disabled=true;btn.textContent='AI 生成中…';planProgress('正在连接 AI 规划模型…');
+ try{
+  const result=await PlannerBridge.generate({
+   student:s,config:config,skeleton:skeleton,workbench:state,
+   onProgress:function(stage,msg){ planProgress(msg); }
+  });
+  if(!result.ok){ toast('AI 生成失败：'+(result.message||result.code||'未知错误'),'err'); renderPlan(); return; }
+  const plan=Object.assign(result.plan,{
+   id:uid(),studentId:s.id,studentName:s.name,
+   createdAt:new Date().toLocaleString('zh-CN'),level:studentLevel(s),
+   config:JSON.parse(JSON.stringify(config)),analysis:analyzeStudent(s)
+  });
+  plan.days.forEach(function(d){syncClusterHR(d,s);});
+  state.plans.unshift(plan);state.currentPlanId=plan.id;
+  if(!saveStateNow()){state=JSON.parse(before);renderPlan();return;}
+  renderAnalysis();renderPlan();renderOverview();renderStudents();fillRpeDays();
+  const reviewCount=(plan.warnings||[]).length;
+  toast('AI 已生成 '+plan.days.length+' 个训练日'+(reviewCount?'，'+reviewCount+' 项待复核':''),'ok');
+ }catch(e){
+  toast('AI 生成失败：'+(e&&e.message||e),'err');renderPlan();
+ }finally{
+  btn.disabled=false;btn.textContent=oldText;
+ }
 }
 function currentPlan(){ return state.plans.find(function(p){ return p.id===state.currentPlanId; })||state.plans[0]||null; }
 function renderPlan(){
