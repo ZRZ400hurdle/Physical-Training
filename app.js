@@ -238,7 +238,8 @@ function loadState(){
 function persistState(candidate){
  if(ONLINE_SHARED){
    if(!sharedSync)throw new Error('云端尚未就绪');
-   sharedSync.draft(validateState(candidate)); updateSyncStatus(); void flushShared(); return;
+   const saved=sharedSync.draft(validateState(candidate)); updateSyncStatus();
+   return Promise.resolve(saved).then(function(){updateSyncStatus();void flushShared();},function(error){updateSyncStatus();throw error;});
  }
  if(pendingRawRecovery){localStorage.setItem(STORE_KEY+'_recovery',pendingRawRecovery);pendingRawRecovery=null;}
  localStorage.setItem(STORE_KEY,JSON.stringify(candidate));
@@ -248,12 +249,27 @@ function saveState(){
   if(_saveTimer) return;   /* 已有定时器在等待，不重复设置 */
   _saveTimer=setTimeout(function(){
     _saveTimer=null;
-    try{ persistState(state); }catch(e){ toast('本地存储写入失败：'+e.message,'err'); }
+    try{ const saved=persistState(state);if(saved&&saved.then)saved.catch(reportStorageFailure); }catch(e){ reportStorageFailure(e); }
   },300);
 }
 function saveStateNow(){   /* 重要操作用：立即写入，不等防抖 */
   if(_saveTimer){ clearTimeout(_saveTimer); _saveTimer=null; }
-  try{ persistState(state); return true; }catch(e){ toast('本地存储写入失败：'+e.message,'err'); return false; }
+  try{
+    const saved=persistState(state);
+    return saved&&saved.then?saved.then(function(){return true;},function(e){reportStorageFailure(e);return false;}):true;
+  }catch(e){reportStorageFailure(e);return false;}
+}
+function reportStorageFailure(error){
+  updateSyncStatus();
+  toast(ONLINE_SHARED?'本机缓存写入失败，修改尚未保存。请用“备份全部数据”导出当前内容后重试。':'本地存储写入失败：'+error.message,'err');
+}
+function finishStateSave(success,failure){
+  const snapshot=JSON.stringify(state),saved=saveStateNow();
+  const finish=function(ok){
+    if(!ok){if(failure&&JSON.stringify(state)===snapshot)failure();return false;}
+    return success?success():true;
+  };
+  return saved&&saved.then?saved.then(finish):finish(saved);
 }
 function toast(msg,type){
   const el = document.createElement('div');
@@ -468,19 +484,21 @@ function saveStudent(){
     state.students.push(obj);
     state.selectedId = obj.id;
   }
-  if(!saveStateNow()){state=JSON.parse(before);return;} renderStudents(); renderOverview(); fillRpeStudents(); closeStudentModal();
-  toast('档案已保存：'+name,'ok');
+  return finishStateSave(function(){
+    renderStudents();renderOverview();fillRpeStudents();closeStudentModal();toast('档案已保存：'+name,'ok');
+  },function(){state=JSON.parse(before);});
 }
 function deleteStudent(id){
   const s = getStudent(id); if(!s) return;
   if(!confirm('确定删除学生「'+s.name+'」及其相关记录？此操作不可撤销。')) return;
+  const before=JSON.stringify(state);
   state.students = state.students.filter(function(x){ return x.id!==id; });
   state.plans = state.plans.filter(function(p){ return p.studentId!==id; });
   state.rpeHistory = state.rpeHistory.filter(function(h){ return h.studentId!==id; });
   if(state.selectedId===id) state.selectedId = state.students.length?state.students[0].id:null;
   if(!state.plans.some(function(p){ return p.id===state.currentPlanId; })) state.currentPlanId=state.plans.length?state.plans[0].id:null;
   resetCoachConversation();
-  saveStateNow(); renderStudents(); renderOverview(); renderPlan(); renderRpeHistory(); fillRpeStudents(); closeStudentModal(); toast('已删除 '+s.name+' 及其计划、RPE 记录');
+  return finishStateSave(function(){renderStudents();renderOverview();renderPlan();renderRpeHistory();fillRpeStudents();closeStudentModal();toast('已删除 '+s.name+' 及其计划、RPE 记录');},function(){state=JSON.parse(before);});
 }
 
 $('#addStudentBtn').addEventListener('click',function(){ openStudentModal(null); });
@@ -653,8 +671,10 @@ function generatePlan(){
  const plan=Object.assign(result,{id:uid(),studentId:s.id,studentName:s.name,createdAt:new Date().toLocaleString('zh-CN'),level:studentLevel(s),config:JSON.parse(JSON.stringify(config)),analysis:analyzeStudent(s)});
  plan.days.forEach(function(d){syncClusterHR(d,s);});
  state.plans.unshift(plan);state.currentPlanId=plan.id;
- if(!saveStateNow()){state=JSON.parse(before);return;}renderAnalysis();renderPlan();renderOverview();renderStudents();fillRpeDays();
- toast('已生成 '+plan.days.length+' 个训练日'+(result.warnings.length?'，请查看计划提示':''),'ok');
+ return finishStateSave(function(){
+  renderAnalysis();renderPlan();renderOverview();renderStudents();fillRpeDays();
+  toast('已生成 '+plan.days.length+' 个训练日'+(result.warnings.length?'，请查看计划提示':''),'ok');
+ },function(){state=JSON.parse(before);});
 }
 function currentPlan(){ return state.plans.find(function(p){ return p.id===state.currentPlanId; })||state.plans[0]||null; }
 function renderWeekPreview(p){
@@ -694,17 +714,14 @@ function renderPlan(){
   b=t.closest('[data-struct]');if(b){openStructModal(+b.dataset.struct);return;}
   b=t.closest('[data-set]');if(b){setOlyPreset(+b.dataset.day,+b.dataset.row,b.dataset.set);return;}
   b=t.closest('[data-feedback]');if(b){openFeedback(+b.dataset.feedback,+b.dataset.row);return;}
-  b=t.closest('[data-lock]');if(b){const d=currentPlan().days[+b.dataset.lock];if(d.status==='completed')return;const previous=d.status;d.status=d.status==='locked'?'planned':'locked';if(!saveStateNow())d.status=previous;renderPlan();}
+  b=t.closest('[data-lock]');if(b){const d=currentPlan().days[+b.dataset.lock];if(d.status==='completed')return;const previous=d.status;d.status=d.status==='locked'?'planned':'locked';finishStateSave(renderPlan,function(){d.status=previous;renderPlan();});}
  });}
 }
 /* Propagated modes are previews, never an athlete-wide preference. */
 function startPlanDay(di, notify){
  const p=currentPlan(),s=p&&getStudent(p.studentId),before=JSON.stringify(state);
  if(!s||!TrainingEngine.startSession(s,p,di))return false;
- if(!saveStateNow()){state=JSON.parse(before);return false;}
- renderPlan();
- if(notify)toast('已开始本课：自动预览已恢复为传统组，本课仍可明确选择群聚','ok');
- return true;
+ return finishStateSave(function(){renderPlan();if(notify)toast('已开始本课：自动预览已恢复为传统组，本课仍可明确选择群聚','ok');return true;},function(){state=JSON.parse(before);});
 }
 function setOlyPreset(di,ri,key){
  const p=currentPlan(),s=p&&getStudent(p.studentId),before=JSON.stringify(state);
@@ -712,9 +729,7 @@ function setOlyPreset(di,ri,key){
  const changed=TrainingEngine.chooseMode(s,p,di,ri,key);
  if(!changed)return;
  p.days.forEach(function(d){syncClusterHR(d,s);});
- if(!saveStateNow()){state=JSON.parse(before);return;}
- renderPlan();
- toast(key==='cluster15'?'已选本课群聚；'+(changed-1)+'个后续同动作显示群聚预览，新课开始仍默认传统':'本课已切换为传统组，未来同动作的自动预览已清除','ok');
+ return finishStateSave(function(){renderPlan();toast(key==='cluster15'?'已选本课群聚；'+(changed-1)+'个后续同动作显示群聚预览，新课开始仍默认传统':'本课已切换为传统组，未来同动作的自动预览已清除','ok');},function(){state=JSON.parse(before);});
 }
 /* ---- 单次训练主项组次设置 ---- */
 let structDayIndex = null;
@@ -742,8 +757,9 @@ function saveStruct(){
   if(!Number.isInteger(sets)||sets<1||sets>8||!Number.isInteger(reps)||reps<1||reps>20){state=JSON.parse(before);toast('组数必须为1–8，次数必须为1–20的整数','err');return;}
   changed=TrainingEngine.editTraditional(s,day,row,sets,reps)||changed;
  }
- if(changed){p.days.forEach(function(d){syncClusterHR(d,s);});if(!saveStateNow()){state=JSON.parse(before);return;}renderPlan();}
- $('#structMask').classList.remove('on');structDayIndex=null;
+ const complete=function(){if(changed)renderPlan();$('#structMask').classList.remove('on');structDayIndex=null;};
+ if(changed){p.days.forEach(function(d){syncClusterHR(d,s);});return finishStateSave(complete,function(){state=JSON.parse(before);});}
+ complete();
 }
 if($('#closeStructModal')) $('#closeStructModal').addEventListener('click',function(){ $('#structMask').classList.remove('on'); });
 if($('#cancelStruct')) $('#cancelStruct').addEventListener('click',function(){ $('#structMask').classList.remove('on'); });
@@ -858,9 +874,10 @@ function calcRPE(){
  const actual={weight:num($('#rpePlanned').value),sets:num($('#rpeSets').value),reps:num($('#rpeRepsPerSet').value),rpe:num($('#rpeActual').value),sessionRpe:num($('#rpeSession').value),intensity:state.rpe.feel==='非常吃力'?'high':$('#rpeIntensity').value,quality:$('#rpeQuality').value==='good'?true:$('#rpeQuality').value==='poor'?false:null,pain:$('#rpeQuality').value==='pain',firstRir:num($('#rpeFirstRir').value),bestPower:row.policy?.gate?num($('#rpeBestPower').value):null,outputPower:row.policy?.gate?num($('#rpeOutputPower').value):null,date:p.days[di].dateStr};
  const h=TrainingEngine.feedback(s,p,di,ri,actual);
  state.rpeHistory.unshift({id:h.id,time:h.time,studentId:s.id,studentName:s.name,lift:row.liftId,unit:h.unit,planned:h.weight,extra:null,target:row.targetRpe||8,actual:h.rpe,feel:state.rpe.feel,next:h.nextWeight,pct:h.weight?Math.round((h.nextWeight/h.weight-1)*1000)/10:0,action:h.action,struct:TrainingEngine.mode(row.struct),peakHR:num($('#rpePeakHR').value)});
- persistState(state);
+ return finishStateSave(function(){
  $('#rpeResult').innerHTML='<div class="result-card">'+esc(h.action)+'；下次参考 '+esc(h.nextWeight)+' '+esc(h.unit)+' × '+esc(h.nextReps)+'；更新 '+h.updated+' 条后续同动作记录。实测1RM保留。</div>';
  renderPlan();renderRpeHistory();renderStudents();toast('已保存实际训练反馈','ok');
+ },function(){state=JSON.parse(backup);});
  }catch(e){state=JSON.parse(backup);toast(e.message,'err');}
 }
 
@@ -1167,11 +1184,13 @@ function importBackup(file){
       const candidate=validateState(st);
       if(!confirm(ONLINE_SHARED?'导入将替换两人共享的全部训练数据，确定继续？':'导入将覆盖当前浏览器中的全部数据，确定继续？')) return;
       /* 先持久化候选值；配额不足时保留原状态，不报告导入成功。 */
-      persistState(candidate);
-      if(_saveTimer){ clearTimeout(_saveTimer); _saveTimer=null; }
-      state=candidate;
-      toast('导入成功，正在刷新…','ok');
-      setTimeout(function(){ location.reload(); },600);
+      const saved=persistState(candidate);
+      const complete=function(){
+        if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;}
+        state=candidate;toast('导入成功，正在刷新…','ok');setTimeout(function(){location.reload();},600);
+      };
+      if(saved&&saved.then)return saved.then(complete,function(e){toast('导入失败：'+e.message,'err');});
+      complete();
     }catch(e){ toast('导入失败：'+e.message,'err'); }
   };
   reader.onerror=function(){ toast('文件读取失败','err'); };
@@ -1197,7 +1216,10 @@ function init(){
   if(!state.coach.name) showLogin();
   else if(!state.students.length) setTimeout(function(){ toast('先从「学生档案」新建学生开始'); },700);
 }
-window.addEventListener('beforeunload',function(){ if(_saveTimer){ clearTimeout(_saveTimer); _saveTimer=null; try{ persistState(state); }catch(e){} } });
+window.addEventListener('beforeunload',function(event){
+ if(ONLINE_SHARED&&(_saveTimer||(sharedSync&&(sharedSync.writing||sharedSync.storageError)))){event.preventDefault();event.returnValue='';return;}
+ if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;try{persistState(state);}catch(e){}}
+});
 if(!ONLINE_SHARED)init();
 
 /* ================= AI 教练（WorkBuddy 云服务 · 免密钥大模型） ================= */
@@ -1384,11 +1406,10 @@ function calcHRCal(){
 function applyHRCal(){
   const s=selectedStudent();
   if(!s){ toast('请先在「学生档案」选择或新建运动员','err'); return; }
-  const o=hrCalObj();
+  const before=JSON.stringify(state),o=hrCalObj();
   ['hrpeak','hrmax','hr','clustermode','clusterhr','clusterpct'].forEach(function(k){ s[k]=o[k]; });
   state.plans.filter(function(p){return p.studentId===s.id;}).forEach(function(p){p.days.forEach(function(d){syncClusterHR(d,s);});});
-  saveStateNow(); calcHRCal(); renderStudents(); renderPlan();
-  toast('已保存：'+(s.name||'该运动员')+' 群聚组心率上限 '+clusterHRInfo(s).target+' bpm','ok');
+  return finishStateSave(function(){calcHRCal();renderStudents();renderPlan();toast('已保存：'+(s.name||'该运动员')+' 群聚组心率上限 '+clusterHRInfo(s).target+' bpm','ok');},function(){state=JSON.parse(before);});
 }
 ['#hrCalPeak','#hrCalMax','#hrCalRest','#hrCalManual','#hrCalRatio'].forEach(function(sel){
   const el=$(sel); if(el) el.addEventListener('input',calcHRCal);
@@ -1427,7 +1448,7 @@ if(state.migrationNotices&&state.migrationNotices.length)$('#planPreview').inner
 function updateSyncStatus(message){
  const el=$('#cloudSyncStatus');if(!el)return;
  const r=sharedSync&&sharedSync.record;
- el.textContent=message||(r&&r.conflict?'编辑冲突：点击处理':r&&r.pending?'已存本机 · 等待云端确认':'已同步 · 共享版本 '+(r?r.revision:0));
+ el.textContent=sharedSync&&sharedSync.writing?'正在保存到本机…':sharedSync&&sharedSync.storageError?'本机保存失败 · 点击重试':message||(r&&r.conflict?'编辑冲突：点击处理':r&&r.pending?'已存本机 · 等待云端确认':'已同步 · 共享版本 '+(r?r.revision:0));
 }
 async function flushShared(){
  if(!sharedSync)return;
@@ -1464,16 +1485,22 @@ async function startSharedWorkspace(){
   const boot=async function(){
    if(ready)return;
    try{
-    if(!sharedSync)sharedSync=new TrainingSync(localStorage,'physical_training_cloud_v1',async function(method,body){
+    if(!sharedSync){
+     const cache=await TrainingIndexedDB.open(indexedDB,localStorage,'physical_training_cloud_v1');
+     sharedSync=new TrainingSync(cache,'physical_training_cloud_v1',async function(method,body){
      const response=await fetch('/api/state',{method,credentials:'same-origin',headers:method==='PUT'?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(30000)});
      if(response.status===409)return {conflict:true};
      if(!response.ok)throw new Error('cloud_unavailable');return response.json();
     },function(){return crypto.randomUUID();});
+    }
+    if(sharedSync.storageError)await sharedSync.save({...sharedSync.record});
     await sharedSync.read();
-    state=sharedSync.record.draft?validateState(sharedSync.record.draft):defaultState();
+    // UI edits must never mutate the acknowledged snapshot or a pending request.
+    state=sharedSync.record.draft?validateState(JSON.parse(JSON.stringify(sharedSync.record.draft))):defaultState();
     ready=true;blocker.remove();init();fillHRCal();
     const badge=document.createElement('button');badge.id='cloudSyncStatus';badge.className='cloud-status';document.body.appendChild(badge);
     badge.onclick=async function(){
+      if(sharedSync.storageError){if(!await saveStateNow())return;}
       await flushShared();if(sharedSync.record.conflict)return;
       if(_saveTimer || sharedSync.record.pending)return;
       if(!confirm('重新载入云端最新数据？尚未保存的表单输入会丢失。'))return;
@@ -1487,7 +1514,8 @@ async function startSharedWorkspace(){
      try{const r=await fetch('/api/state',{redirect:'error',signal:AbortSignal.timeout(15000)});if(r.ok&&(await r.json()).revision!==sharedSync.record.revision)updateSyncStatus('云端有新版本 · 点击载入');}catch(e){updateSyncStatus('网络或登录不可用 · 点击重试');}
     },30000);
    }catch(e){
-    $('#cloudLoadingMessage').textContent='暂时无法连接云端。请检查网络及 Cloudflare 登录，再点击重试。本机未同步修改会保留。';
+    const localError=e.name==='QuotaExceededError'||/indexeddb|cached_revision/i.test(e.message)||sharedSync&&sharedSync.storageError;
+    $('#cloudLoadingMessage').textContent=localError?'无法打开或写入本机缓存。请检查浏览器可用空间与网站存储权限后重试；已有待同步记录仍保留。':'暂时无法连接云端。请检查网络及 Cloudflare 登录，再点击重试。本机未同步修改会保留。';
     $('#cloudRetry').hidden=false;$('#cloudRetry').onclick=boot;
    }
   };

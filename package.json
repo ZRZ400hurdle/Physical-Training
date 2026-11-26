@@ -1,0 +1,10 @@
+{
+  "name": "physical-training",
+  "private": true,
+  "scripts": {
+    "test": "node --test worker/*.test.* scripts/training.test.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8"
+  }
+}

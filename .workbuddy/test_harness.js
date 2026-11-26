@@ -36,7 +36,7 @@ function harness(options = {}) {
     body: element('body'), head: element('head'), documentElement: { scrollTop: 0, style: {} }
   };
   const context = vm.createContext({
-    console, document, localStorage, TextEncoder, TextDecoder, AbortController,
+    console, document, localStorage: options.localStorage || localStorage, indexedDB: options.indexedDB, TextEncoder, TextDecoder, AbortController,
     Blob, URL, Date, confirm() { return true; },
     location: options.location || { reload() {} },
     navigator: options.navigator || {}, fetch: options.fetch, crypto: globalThis.crypto, AbortSignal,

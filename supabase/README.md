@@ -47,8 +47,18 @@
 - 每周四 12:00 UTC 服务端导出所有 training 表到坚果云，上传后读回校验；维护者有手动备份入口。
 - `service_role` 只获限定 RPC 的执行权限，无私有表直接权限；公开客户端无 RPC 权限。
 
-验证命令：`node --test worker/*.test.* scripts/training.test.mjs`、`python3 scripts/build.py --check`。17 项通过。旧 `.workbuddy/check_review.js` 仍有 5 项在 `64e78f4` 上已存在的失败，详见恢复回执。CAS、幂等性、越权拒绝与完整备份使用 PGlite 测试。
+验证命令：`npm ci && npm test`、`python3 scripts/build.py --check`。34 项通过，包含训练引擎、权限、备份、同步和浏览器存储回归。旧 `.workbuddy/check_review.js` 仍有 5 项在 `64e78f4` 上已存在的失败，详见恢复回执。CAS、幂等性、越权拒绝与完整备份另经 PGlite 验证。
 
-尚未实现：按业务实体分页/增量同步、计划分支与合并 UI、自动字段合并、Storage 附件备份。单个共享文档 API 上限 10 MB，前端缓存还受浏览器配额限制；未来数据增长应按设计拆分结构化实体。
+### Safari 本机缓存配额修复（2026-11-26）
+
+线上待同步队列改存 IndexedDB（`physical-training-sync` 数据库的 `records` 存储），正常缓存只持久化一份文档。原 localStorage 的 draft、ack、pending 重复快照会放大文档占用，可能在云端连接正常时触发 `The quota has been exceeded.`。
+
+- 首次启动将旧 `physical_training_cloud_v1` 队列及其原始恢复副本写入 IndexedDB；事务提交后才删除旧队列，保留原 request_id、冲突状态与待同步修改。不会自动上传离线版的其它缓存。
+- 本机事务提交后才提示保存成功、发起云端写入；异步写入失败显示“本机保存失败”，支持重试。云端已接收但本机确认失败时，仍以原 request_id 安全重试。
+- UI 与已确认的云端快照分离，避免修改表单时同时修改同步基线而漏传。
+- 存储测试覆盖 localStorage 完全拒写、6 MiB 文档、断网后重启、迁移失败、确认回执写入失败及 UI 回滚/重试。离线单文件版继续使用原 localStorage。
+- 遇到本机保存错误应先“备份全部数据”导出当前页面，避免清除网站数据或直接关闭页面。IndexedDB 仍受设备空间与浏览器存储策略约束。
+
+尚未实现：按业务实体分页/增量同步、计划分支与合并 UI、自动字段合并、Storage 附件备份。单个共享文档 API 上限 10 MB；未来数据增长应按设计拆分结构化实体。
 
 恢复方式及备份运行记录见 `恢复与备份.md`。
