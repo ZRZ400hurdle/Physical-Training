@@ -180,3 +180,20 @@ test('按钮链路：AI 失败保留原计划，不静默回退规则引擎', as
   await h.run('generatePlan()');
   assert.equal(h.run('JSON.stringify(state.plans)'), before);
 });
+
+test('按钮链路：限流后进入冷却，短时间内不会反复请求模型', async () => {
+  const h = setupAiHarness();
+  let calls = 0;
+  h.context.PlannerCloud.ensure = async function () {
+    h.context.PlannerCloud.state.model = { id: 'mock-model', name: 'Mock' };
+  };
+  h.context.PlannerCloud.llmChat = async function () { return { content: '', toolCalls: [] }; };
+  h.context.PlannerOrchestrator.run = async function () {
+    calls++;
+    return { ok: false, code: 'GENERATION_FAILED', message: '模型请求过于频繁，已自动等待重试' };
+  };
+  await h.run('generatePlan()');
+  assert.equal(h.run('genCooldownUntil > Date.now()'), true);
+  await h.run('generatePlan()');
+  assert.equal(calls, 1);
+});

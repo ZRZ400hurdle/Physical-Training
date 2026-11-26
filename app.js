@@ -684,6 +684,7 @@ function generatePlanSync(){
 
 /* 唯一的生成入口：点击「生成逐日计划」直接调用 AI 大模型写计划。
    规则引擎只负责日历、校验与结构适配；失败不回退成规则计划冒充 AI 结果。 */
+let genCooldownUntil=0;
 function planProgress(text){
  const meta=$('#planMeta'),box=$('#planPreview');
  if(meta) meta.textContent='AI 规划进行中';
@@ -691,6 +692,8 @@ function planProgress(text){
 }
 async function generatePlan(){
  if(typeof window!=='undefined'&&window.__SYNC_PLAN_TEST__){return generatePlanSync();}
+ const wait=Math.ceil((genCooldownUntil-Date.now())/1000);
+ if(wait>0){toast('AI 生成触发限流，请 '+wait+' 秒后再试','err');return;}
  const s=selectedStudent();if(!s){toast('请先选择运动员','err');return;}
  if(totalWeeks()<=0){toast('请设置周期周数','err');return;}
  if(!state.available.length){toast('动作池为空','err');return;}
@@ -709,7 +712,10 @@ async function generatePlan(){
    student:s,config:config,skeleton:skeleton,workbench:state,
    onProgress:function(stage,msg){ planProgress(msg); }
   });
-  if(!result.ok){ toast('AI 生成失败：'+(result.message||result.code||'未知错误'),'err'); renderPlan(); return; }
+  if(!result.ok){
+   if(result.code==='RATE_LIMITED') genCooldownUntil=Date.now()+30000;
+   toast('AI 生成失败：'+(result.message||result.code||'未知错误'),'err'); renderPlan(); return;
+  }
   const plan=Object.assign(result.plan,{
    id:uid(),studentId:s.id,studentName:s.name,
    createdAt:new Date().toLocaleString('zh-CN'),level:studentLevel(s),
@@ -722,7 +728,9 @@ async function generatePlan(){
   const reviewCount=(plan.warnings||[]).length;
   toast('AI 已生成 '+plan.days.length+' 个训练日'+(reviewCount?'，'+reviewCount+' 项待复核':''),'ok');
  }catch(e){
-  toast('AI 生成失败：'+(e&&e.message||e),'err');renderPlan();
+  const msg=(e&&e.message)||String(e);
+  if(/限流|频繁|额度|429|rate.?limit/i.test(msg)) genCooldownUntil=Date.now()+30000;
+  toast('AI 生成失败：'+msg,'err');renderPlan();
  }finally{
   btn.disabled=false;btn.textContent=oldText;
  }

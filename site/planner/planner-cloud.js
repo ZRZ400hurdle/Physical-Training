@@ -127,18 +127,36 @@
       state.signedIn = false; state.user = null; state.session = null;
     }
 
-    function errText(err) {
-      var code = (err && err.error && err.error.code) || '';
-      if (code.indexOf('auth_') === 0) return '当前环境未授权调用 AI 规划（请在已发布的在线网页中打开）。';
-      if (code.indexOf('quota_') === 0) return '模型额度已用完或触发限流，请稍后再试。';
-      if (code.indexOf('gateway_') === 0 || code.indexOf('model_') === 0) return '模型服务暂时不可用，可重试。';
-      if (code === 'request_stream_required') return '请求参数有误，请重试。';
-      return (err && err.error && err.error.message) || err.message || '模型调用失败';
+    function errorCode(err) {
+      return String((err && err.error && err.error.code) || (err && err.code) || '');
+    }
+    function errorStatus(err) {
+      return Number((err && err.status) || (err && err.error && err.error.status) ||
+        (err && err.response && err.response.status) || 0);
+    }
+    function errorText(err) {
+      return String((err && err.error && err.error.message) || (err && err.message) || '');
+    }
+    function isQuotaError(err) {
+      return /^quota_|quota_exceeded|insufficient_quota|额度|quota/i.test(errorCode(err) + ' ' + errorText(err));
+    }
+    function isRateLimitError(err) {
+      if (errorStatus(err) === 429) return true;
+      return /rate[_ -]?limit|too_many_requests|请求.{0,4}频繁|限流/i.test(errorCode(err) + ' ' + errorText(err));
     }
 
-    /* 带 function calling 的流式调用：把 tool_calls 片段按 index 归并 */
-    async function llmChat(opts) {
-      if (!state.cloud || !state.modelId) throw new Error('请先初始化 AI 规划服务');
+    function errText(err) {
+      var code = errorCode(err);
+      if (code.indexOf('auth_') === 0) return '当前环境未授权调用 AI 规划（请在已发布的在线网页中打开）。';
+      if (isQuotaError(err)) return '模型额度已用完，请到云端控制台查看或重置额度后再生成。';
+      if (isRateLimitError(err)) return '模型请求过于频繁，已自动等待重试；若仍受限，请稍后再试。';
+      if (code.indexOf('gateway_') === 0 || code.indexOf('model_') === 0) return '模型服务暂时不可用，可重试。';
+      if (code === 'request_stream_required') return '请求参数有误，请重试。';
+      return errorText(err) || '模型调用失败';
+    }
+
+    /* 单次流式调用：把 tool_calls 片段按 index 归并 */
+    async function streamOnce(opts) {
       var messages = opts.messages || [];
       var controller = opts.signal || (typeof AbortController !== 'undefined' ? new AbortController() : null);
       var content = '', reasoning = '', usage = null;
@@ -180,6 +198,27 @@
         content: content, reasoning: reasoning, toolCalls: toolCalls,
         assistantMessage: assistantMessage, usage: usage, finishReason: finishReason
       };
+    }
+
+    /* 429 退避重试：只在明确限流时重试；额度耗尽直接报明原因，不做无效等待 */
+    async function llmChat(opts) {
+      if (!state.cloud || !state.modelId) throw new Error('请先初始化 AI 规划服务');
+      var maxRetries = opts.retries === undefined ? 2 : Math.max(0, Number(opts.retries) || 0);
+      var sleep = opts.sleep || function (ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      };
+      for (var attempt = 0; ; attempt++) {
+        try {
+          return await streamOnce(opts);
+        } catch (e) {
+          var aborted = opts.signal && opts.signal.aborted;
+          if (attempt < maxRetries && isRateLimitError(e) && !aborted) {
+            await sleep(Math.min(4000, 700 * Math.pow(2, attempt)));
+            continue;
+          }
+          throw e;
+        }
+      }
     }
 
     /* ---------- 任务与草稿持久化：优先云数据库（需登录），未登录落本机并明确标注 ---------- */
@@ -257,6 +296,7 @@
     return {
       VERSION: VERSION, CLOUD: CLOUD, TABLES: TABLES, state: state,
       accumulateToolCall: accumulateToolCall, parseToolCalls: parseToolCalls,
+      isRateLimitError: isRateLimitError, isQuotaError: isQuotaError,
       ensure: ensure, signIn: signIn, signOut: signOut, errText: errText,
       llmChat: llmChat, dbReady: dbReady, saveJob: saveJob, listJobs: listJobs, saveArtifact: saveArtifact
     };

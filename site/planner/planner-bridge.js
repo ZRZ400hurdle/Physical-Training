@@ -220,6 +220,7 @@
       '可用器械：' + arr(config.equip).join('、') + '。',
       '减载设置：' + JSON.stringify(config.deload || {}) + '；体能设置：' + JSON.stringify(config.cond || {}) + '。',
       '只允许使用 listEligibleExercises 返回且该学生可用的动作 ID；日期必须取 phases 中的 date。',
+      '优先直接输出 JSON，不要先调用工具；只在缺少动作 ID、器械或证据时才调用工具。',
       '输出中不要写长篇说明；理由只写影响本次处方的必要信息。'
     ].join('\n');
   }
@@ -473,7 +474,8 @@
       });
     };
     var result = await PlannerOrchestrator.run(job, {
-      config: { maxToolCalls: 40 },
+      // 限流保护：把一次生成的最多模型请求从约 38 次压到 9 次以内。
+      config: { maxToolCalls: 8, blueprintRounds: 2, fullRounds: 3, repairRounds: 2 },
       store: store,
       llmChat: llmChat,
       model: model,
@@ -483,7 +485,12 @@
         if (stage === 'repair') progress(stage, '阶段三第 ' + data.round + ' 轮核算：' + data.issues.length + ' 个问题');
       }
     });
-    if (!result.ok) return result;
+    if (!result.ok) {
+      if (/限流|频繁|额度|429|rate.?limit/i.test(result.message || '')) {
+        result.code = 'RATE_LIMITED';
+      }
+      return result;
+    }
 
     var adapted;
     try {

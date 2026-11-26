@@ -246,7 +246,7 @@
       var fullMsgs = [
         { role: 'system', content: systemMessage(snapshot, 'full') },
         { role: 'user', content: JSON.stringify({
-          instruction: '依据同一蓝图展开全部请求周数与全部训练日；近 1–2 周具体，未来周为条件性起点；不得伪造尚未发生的进步。',
+          instruction: '依据同一蓝图展开全部请求周数与全部训练日；近 1–2 周具体，未来周为条件性起点；不得伪造尚未发生的进步。优先直接输出完整 JSON，不要先调用工具；只有缺少动作 ID、器械或证据时才调用工具。',
           blueprint: blueprint,
           snapshot: snapshot,
           planStateHints: job.planStateHints || []
@@ -268,7 +268,7 @@
         var repairMsgs = [
           { role: 'system', content: systemMessage(snapshot, 'repaired') },
           { role: 'user', content: JSON.stringify({
-            instruction: '只修改下列带 JSON 路径的问题；已通过内容与已锁定内容保持不变；不要重写整份计划。',
+            instruction: '只修改下列带 JSON 路径的问题；已通过内容与已锁定内容保持不变；不要重写整份计划。优先直接输出修正后的完整 JSON，不要先调用工具。',
             issues: audit.errors,
             warnings: audit.warnings,
             plan: currentPlan
