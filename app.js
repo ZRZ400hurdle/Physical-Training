@@ -1488,7 +1488,8 @@ async function startSharedWorkspace(){
     if(!sharedSync){
      const cache=await TrainingIndexedDB.open(indexedDB,localStorage,'physical_training_cloud_v1');
      sharedSync=new TrainingSync(cache,'physical_training_cloud_v1',async function(method,body){
-     const response=await fetch('/api/state',{method,credentials:'same-origin',headers:method==='PUT'?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(30000)});
+     // Full plan documents can take longer to upload over a slow connection.
+     const response=await fetch('/api/state',{method,credentials:'same-origin',headers:method==='PUT'?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(method==='PUT'?120000:30000)});
      if(response.status===409)return {conflict:true};
      if(!response.ok)throw new Error('cloud_unavailable');return response.json();
     },function(){return crypto.randomUUID();});
