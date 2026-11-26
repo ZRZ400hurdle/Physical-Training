@@ -10,6 +10,9 @@ Thumbs.db
 .DS_Store
 *.swp
 
+# 含真实运动员姓名的标准计划解析（本地参考，不上传）
+.workbuddy/standard_plan_dump.md
+
 # 本机凭据与包含运动员个人数据的导出备份
 .env
 .env.*
