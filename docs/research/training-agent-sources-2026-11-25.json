@@ -1,0 +1,158 @@
+{
+  "asOf": "2026-11-25",
+  "timezone": "America/Los_Angeles",
+  "purpose": "训练计划Agent架构与候选模型调研；不是竞技训练效果验证或模型实测报告。",
+  "method": "核对官方模型文档、作者论文全文、正式论文发布页面及PubMed摘要；结合现有代码。非系统综述，不保证穷尽。模型价格和别名可能变化。",
+  "empiricalModelComparisonConducted": false,
+  "sourceTypePolicy": {
+    "officialDocumentation": "用于核对产品功能、模型标识及价格；不证明训练处方能力。",
+    "primaryStudy": "报告原研究设计与结论，适用范围受对象、模型版本及评价方式限制。",
+    "preprint": "未据此声称已经过同行评议或独立复现。",
+    "engineeringProposal": "本文架构、任务预算、样本量及验收阈值均为本项目建议，不冒充研究发现。"
+  },
+  "sources": [
+    {
+      "id": "M01",
+      "type": "officialDocumentation",
+      "title": "DeepSeek API Change Log",
+      "url": "https://api-docs.deepseek.com/updates/",
+      "verifiedAt": "2026-11-25",
+      "locators": ["2026-10-17: DeepSeek-V4.1-Flash-1017 Update", "2026-09-10: DeepSeek-V4.1-Flash Release", "2026-08-13: DeepSeek-V4-Pro Update"],
+      "finding": "V4.1 Flash使用deepseek-flash；10月17日升级至1017版本。9月10日说明继续提供V4 Pro API服务；8月13日列出Pro正式版。",
+      "limit": "本次查阅未找到正式名为V4.1 Pro的型号；未对任何第三方平台的同名服务进行验证。通用Agent榜单不等同本项目训练计划评价。",
+      "designImplications": ["核对实际模型ID", "记录别名漂移", "专项案例评测优先"]
+    },
+    {
+      "id": "M02",
+      "type": "officialDocumentation",
+      "title": "DeepSeek Models & Pricing",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "verifiedAt": "2026-11-25",
+      "locators": ["DeepSeek-flash / DeepSeek-v4-pro model table", "pricing notes"],
+      "observation": {
+        "currency": "USD",
+        "unit": "per_1000000_tokens",
+        "modelVersions": {"deepseek-flash": "DeepSeek-V4.1-Flash-1017", "deepseek-v4-pro": "DeepSeek-V4-Pro-0813"},
+        "deepseek-flash": {"peak": {"uncachedInput": 0.30, "output": 1.20}, "offPeak": {"uncachedInput": 0.15, "output": 0.60}},
+        "deepseek-v4-pro": {"peak": {"uncachedInput": 1.32, "output": 3.96}, "offPeak": {"uncachedInput": 0.66, "output": 1.98}}
+      },
+      "finding": "官方表列出Flash和Pro及上述当前美元价格；采用高峰与非高峰定价，时段按UTC及中国节假日规则计算；实际计费以返回用量为准。",
+      "limit": "价格可能变化，非长期承诺；本轮未调用模型。预算示例不包含检索、后端和人工审核费用。",
+      "designImplications": ["Flash与Pro同条件比较", "记录实际用量", "避免以API单价替代端到端成本"]
+    },
+    {
+      "id": "M03",
+      "type": "officialDocumentation",
+      "title": "DeepSeek Thinking Mode",
+      "url": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "verifiedAt": "2026-11-25",
+      "locators": ["thinking configuration", "tool-call conversation handling"],
+      "finding": "文档说明思考模式配置及与工具调用相关的多轮消息处理；当前思考模式中temperature不生效，不同模型的top_p处理也不同。",
+      "limit": "开启思考或增加预算不保证训练专业判断正确；不同协议需做接入契约测试。",
+      "designImplications": ["供应商适配层", "固定评测配置", "有限预算与重试"]
+    },
+    {
+      "id": "M04",
+      "type": "officialDocumentation",
+      "title": "DeepSeek Tool Calls",
+      "url": "https://api-docs.deepseek.com/guides/tool_calls/",
+      "verifiedAt": "2026-11-25",
+      "locators": ["tool call workflow", "strict mode"],
+      "finding": "文档给出应用执行工具并回传结果的工作流，以及strict工具参数模式。",
+      "limit": "工具参数遵循schema不等于整份计划符合业务约束；不能假设strict对所有接口、schema特性和模型组合均无差别。",
+      "designImplications": ["工具白名单", "后端校验权限和参数", "业务校验独立执行"]
+    },
+    {
+      "id": "M05",
+      "type": "officialDocumentation",
+      "title": "DeepSeek JSON Output",
+      "url": "https://api-docs.deepseek.com/guides/json_mode/",
+      "verifiedAt": "2026-11-25",
+      "locators": ["Notice", "Sample Code"],
+      "finding": "提供response_format=json_object；要求提示中包含json及示例，并提示设置输出上限和处理空白内容。",
+      "limit": "合法JSON不是完整处方、数值正确或证据适用的保证；截断、空白及schema不匹配需由应用处理。",
+      "designImplications": ["结构化数据渲染", "全计划schema校验", "处理空输出和截断"]
+    },
+    {
+      "id": "A01",
+      "type": "primaryStudy",
+      "title": "PlanFitting: Personalized Exercise Planning with Large Language Model-driven Conversational Agent",
+      "authors": ["Donghoon Shin", "Gary Hsieh", "Young-Ho Kim"],
+      "year": 2025,
+      "venue": "ACM Conversational User Interfaces (CUI 2025)",
+      "doi": "10.1145/3719160.3736607",
+      "url": "https://dl.acm.org/doi/10.1145/3719160.3736607",
+      "primaryFullText": "https://faculty.washington.edu/garyhs/docs/shin-cui2025-planfitting-paper.pdf",
+      "verifiedAt": "2026-11-25",
+      "locators": ["system design and exercise retrieval", "evaluation", "discussion and limitations"],
+      "finding": "通过对话收集个人信息、结合检索材料生成并调整个性化周计划；原型及专家评价提供设计经验，仍发现组合与剂量等问题。",
+      "limit": "不是精英篮球、足球或排球运动员的长周期干预试验；不能证明候选DeepSeek模型达到专业教练处方水平。",
+      "designImplications": ["分阶段信息采集", "检索动作和证据", "专家修订闭环"]
+    },
+    {
+      "id": "A02",
+      "type": "primaryStudy",
+      "title": "A professional assessment of training plans for muscle hypertrophy and maximal strength developed by generative artificial intelligence",
+      "authors": ["Tim Havers", "Caroline Jelonnek", "Lukas Masur", "Eduard Isenmann", "Billy Sperlich", "Stephan Geisler", "Peter Düking"],
+      "year": 2025,
+      "doi": "10.5114/biolsport.2026.152350",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41048240/",
+      "verifiedAt": "2026-11-25",
+      "verificationLevel": "PubMed publication record and full abstract",
+      "populationAndDesign": "10位有经验教练按27项标准评价ChatGPT、Microsoft Copilot及Google Gemini生成的增肌和最大力量计划；模型访问于2024-04-30，输入涉及虚构的高级训练者。",
+      "finding": "总体质量中等；研究强调专家监督与修订。PubMed记录出版于2025-08-26，eCollection为2025年10月，DOI中的2026不作为出版年份。",
+      "limit": "不是现有候选模型的测试，不涉及精英运动员完整赛季；摘要不能补充其未公开的细节。",
+      "designImplications": ["主要评价教练可用性", "人工审核发布", "不用文字完整性替代专业评价"]
+    },
+    {
+      "id": "A03",
+      "type": "preprint",
+      "title": "Consistency of AI-Generated Exercise Prescriptions: A Repeated Generation Study Using a Large Language Model",
+      "authors": ["Kihyuk Lee"],
+      "year": 2026,
+      "arxiv": "2604.11287",
+      "url": "https://arxiv.org/abs/2604.11287",
+      "verifiedAt": "2026-11-25",
+      "populationAndDesign": "Gemini 2.5 Flash，6个临床情景各20次生成，共120份处方。",
+      "finding": "语义相似度较高的回答仍出现定量处方差异；一部分抗阻强度表述无法分类。",
+      "limit": "预印本，临床情景及单模型；不能外推为竞技训练效果或候选DeepSeek模型的实测结果。",
+      "designImplications": ["重复生成测试", "定量剂量单独评价", "不能以语义相似度代表处方稳定性"]
+    },
+    {
+      "id": "R01",
+      "type": "primaryStudy",
+      "title": "Enabling Large Language Models to Generate Text with Citations",
+      "authors": ["Tianyu Gao", "Howard Yen", "Jiatong Yu", "Danqi Chen"],
+      "year": 2023,
+      "venue": "EMNLP 2023",
+      "doi": "10.18653/v1/2023.emnlp-main.398",
+      "url": "https://aclanthology.org/2023.emnlp-main.398/",
+      "primaryFullText": "https://aclanthology.org/2023.emnlp-main.398.pdf",
+      "verifiedAt": "2026-11-25",
+      "finding": "提出ALCE，区分回答质量、引用正确性与引用覆盖，并评估有引用文本生成。",
+      "limit": "信息问答基准，不是运动处方试验；引用存在不证明对个体适用，更不能验证精确负荷。",
+      "designImplications": ["来源ID真实性检查", "原文支持性审核", "适用性与外推说明"]
+    },
+    {
+      "id": "R02",
+      "type": "primaryStudy",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "authors": ["Nelson F. Liu", "et al."],
+      "year": 2024,
+      "venue": "Transactions of the Association for Computational Linguistics",
+      "doi": "10.1162/tacl_a_00638",
+      "url": "https://aclanthology.org/2024.tacl-1.9/",
+      "primaryFullText": "https://aclanthology.org/2024.tacl-1.9.pdf",
+      "verifiedAt": "2026-11-25",
+      "finding": "所测试的长上下文问答与检索任务中，相关材料位置会影响模型利用表现。",
+      "limit": "不能直接量化当前DeepSeek在本项目中的位置敏感度；具体检索与上下文组织仍需本地评价。",
+      "designImplications": ["按决策检索", "材料去重和适用性排序", "不要用上下文容量代替检索评价"]
+    }
+  ],
+  "localContext": {
+    "repositoryBaseline": "fcc14f6",
+    "codeFiles": ["training.js", "app.js", "data.js", "scripts/build.py"],
+    "relatedDocuments": ["docs/训练引擎实施记录-2026-11-25.md", "docs/research/training-evidence-2026-11-25.json", "docs/共享训练数据同步第一版设计.md"],
+    "notes": "共享数据后端仍是设计；现有核心生成未调用模型。此次未修改业务代码、未访问真人训练数据，未实际测得模型质量或token费用。"
+  }
+}
