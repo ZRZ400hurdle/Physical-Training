@@ -74,7 +74,7 @@
               <div class="phase-timeline" id="ovTimeline"></div>
               <div id="ovPhaseDesc" style="margin-top:14px;display:flex;flex-direction:column;gap:9px"></div>
               <div class="hint" style="margin-top:14px;line-height:1.8">
-                计划根据项目、位置、熟练度和比赛负荷安排；重量由同动作完成记录、RIR及输出质量校准。<br>抗阻日通常为：<b>速度 → 功率 → 力量 → 辅助 → Met/核心</b>；PAPE可替代首主块。专项体能独立成课，每周最多1次。
+                按项目、位置和恢复安排五类主课。先用同动作数据预排首组重量，完成后按RIR、完成度及功率校准。<br>抗阻日通常为：<b>速度 / 功率 → 力量 → 辅助 → 核心 / Met</b>。
                 训练量按熟练度、项目、比赛和恢复调整；专项体能日独立排课，练后只补少量无器械核心。
                 辅助项允许与主项同模式（如深蹲后做保加利亚分腿蹲），根据总量与RIR控制负荷。
                 PAPE/法式对比由档案选择；减载保留低量力量与功率，具体剂量可以调整。
@@ -142,7 +142,7 @@
               <label class="field" style="margin-top:10px"><span>比赛 / 测试日期（选填，比赛前后降量并保留适量力量/功率）</span><input type="date" id="competitionDate"></label>
               <label class="field"><span>专项训练安排 / 强度说明（计划备注；实际排课读取运动员档案的星期表）</span><textarea id="specScheduleText" placeholder="例：周一/三/五 16:00-18:00 技战术+投篮，强度中高；周二 对抗训练，强度高；赛前一周减量。"></textarea></label>
 
-              <div class="spread" style="margin:18px 0 10px"><b class="small">专项体能 / 田径场安排</b><span class="hint">直接排进上面的训练日，不再单独成页</span></div>
+              <div class="spread" style="margin:18px 0 10px"><b class="small">专项体能 / 田径场安排</b><span class="hint">专项体能独立于力量训练，在计划和Excel中单列</span></div>
               <div class="grid g2">
                 <label class="field"><span>每周专项体能课</span><select id="condPerWeek"><option value="0">0 次（不排）</option><option value="1" selected>最多1次 / 周</option></select></label>
                 <label class="field"><span>场地条件</span><select id="condVenue"><option value="both">田径场 + 室内</option><option value="track">仅田径场</option><option value="indoor">仅室内（折返 / 器械）</option></select></label>
@@ -410,6 +410,8 @@
         <label class="field"><span>中腿拉实测1RM kg（选填）</span><input type="number" id="f_midThighPull" min="0" step="0.5"></label>
         <label class="field"><span>高抓实测1RM kg（选填）</span><input type="number" id="f_snatch" min="0" step="0.5"></label>
       </div>
+      <label class="field"><span>本动作工作重量（用于给辅项和未测1RM的主项预排首组）</span><textarea id="f_liftCalibrations" rows="3" placeholder="每行一项，例如：保加利亚分腿蹲, 20, 8, 2"></textarea></label>
+      <div class="hint">格式：动作名（与动作库一致）或ID, 重量kg, 每组次数, 首组RIR。哑铃按每手重量；负重引体请填下方专用测试栏；减载引体按减载kg。例：bulgarian_split_squat, 20, 8, 2；RDL可写 rdl。</div>
       <div id="holdInfo" class="hint"></div><label class="chk"><input type="checkbox" id="f_resumeHolds"><span>教练确认已恢复：保存时解除疼痛暂停，并重新校准负荷</span></label>
       <div class="hint">位置示例：篮球后卫/前锋/中锋；足球门将/中场/边锋/中卫；排球主攻/副攻/接应/二传/自由人。无本动作测试时采用逐级试重与RIR定重，禁止借其他动作1RM折算。中腿拉是动态爆发拉，不是等长IMTP。</div>
       <div class="grid g4">
@@ -429,7 +431,11 @@
         <label class="field"><span>立定跳远 cm</span><input type="number" id="f_broad" step="1"></label>
         <label class="field"><span>30米冲刺 s</span><input type="number" id="f_sprint30" step="0.01"></label>
         <label class="field"><span>5-10-5折返 s</span><input type="number" id="f_agility" step="0.01"></label>
-        <label class="field"><span>引体向上 次</span><input type="number" id="f_pullup"></label>
+        <label class="field"><span>标准自重引体最大次数</span><input type="number" id="f_pullup" min="0" step="1"></label>
+        <label class="field"><span>严格负重引体 · 外加 kg</span><input type="number" id="f_pullupLoad" min="0.5" step="0.5" placeholder="例：35"></label>
+        <label class="field"><span>该重量标准完成次数</span><input type="number" id="f_pullupLoadReps" min="1" max="10" step="1" placeholder="例：2（不是1RM）"></label>
+        <label class="field"><span>拉日高翻前置</span><select id="f_pullClean"><option value="auto">自动轮换（默认传统组）</option><option value="never">不排高翻</option><option value="prefer">优先排高翻，保留容量日</option></select></label>
+        <label class="field"><span>杠铃实力推实测1RM kg</span><input type="number" id="f_ohp" min="0" step="0.5"></label>
         <label class="field"><span>平板支撑 s</span><input type="number" id="f_plank"></label>
         <label class="field"><span>体脂 %</span><input type="number" id="f_bodyfat" step="0.1"></label>
         <label class="field"><span>静息心率 bpm</span><input type="number" id="f_hr"></label>

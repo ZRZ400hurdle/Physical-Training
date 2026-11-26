@@ -36,12 +36,12 @@ test('all curated ids are real; 12-week workbook calendar splits five distinct s
   assert.equal(p.days.length, 60);
   assert.equal(p.calendar.length, 12);
   assert.deepEqual(copy(p.days.slice(0, 5).map((d) => [d.weekday, d.sessionType])), [
-    ['周一','elastic'], ['周二','push'], ['周三','core'], ['周四','pull'], ['周六','lower'],
+    ['周一','elastic'], ['周二','pushPower'], ['周四','pull'], ['周五','pushStrength'], ['周六','lower'],
   ]);
   assert.match(p.calendar[0].days[4].label, /篮球专项/);
   assert.equal(p.calendar[0].days[6].label, '完全休息');
-  assert.match(days(p, 'gpp', 'push')[0].title, /A 绝对/);
-  assert.match(days(p, 'gpp', 'push')[1].title, /B 爆发/);
+  assert.match(days(p, 'gpp', 'pushStrength')[0].title, /上肢绝对力量推/);
+  assert.match(days(p, 'gpp', 'pushPower')[1].title, /上肢爆发推/);
   const lower = days(p, 'gpp');
   assert.equal(lower[5].drop, .20);
   assert.equal(lower[11].drop, .50);
@@ -105,7 +105,8 @@ test('squat +2.5 percentage points is conditional and rounds off same lift 1RM',
   const q = row(a, 'back_squat');
   assert.equal(q.weight, 125);
   assert.equal(row(b, 'back_squat').plannedPct, 65);
-  assert.equal(row(b, 'back_squat').weight, null);
+  assert.equal(row(b, 'back_squat').weight, 130);
+  assert.equal(row(c, 'back_squat').plannedWeight, 135);
   const h = engine.feedback(s,p,...locate(p,a,'back_squat'),completed(q));
   assert.equal(h.nextPct, 65);
   assert.equal(h.nextWeight, 130);
@@ -133,7 +134,7 @@ test('group eligibility and preview sequencing are scoped to same lift and plan'
   assert.equal(row(days(p,'speed')[0],'power_clean').plannedPct, 75);
   assert.equal(row(days(p,'conversion')[0],'power_clean').plannedPct, 75);
   assert.deepEqual(copy(row(d,'power_clean')), original);
-  assert.equal(row(days(p,'gpp','push')[1],'push_press_behind_neck').struct.type, 'traditional');
+  assert.equal(row(days(p,'gpp','pushPower')[1],'push_press_behind_neck').struct.type, 'traditional');
   const snatch = days(p,'speed')[0];
   assert.equal(engine.chooseMode(s,p,...locate(p,snatch,'power_snatch'),'cluster15'), 0);
   assert.throws(() => engine.feedback(s,p,...locate(p,b,'power_clean'),completed(row(b,'power_clean'),{ weight:80 })), /确认组次/);
@@ -179,7 +180,7 @@ test('weakness is individualized, no cross-region lifting, unknown max and restr
     for (const r of day.rows.filter((r) => r.liftId)) {
       const ex = exercises.find((e) => e.id === r.liftId);
       assert.ok(!(['lower','elastic'].includes(day.sessionType) && ex.tags.includes('上肢')));
-      assert.ok(!(['push','pull'].includes(day.sessionType) && ex.tags.includes('下肢')));
+      assert.ok(!(['pushPower','pushStrength','pull'].includes(day.sessionType) && ex.tags.includes('下肢')));
     }
   }
   const [,restricted] = make({ skills:'basic', restrictions:'膝痛，避免跳', schedule:[{ day:'周六', content:'不可训练' }], matchDates:'2026-12-04' });
@@ -198,4 +199,92 @@ test('partial start, deload, and pain do not create unearned increases or revise
   assert.deepEqual(copy(s.exerciseHolds),['back_squat']);
   assert.equal(row(b,'back_squat').status,'locked');
   assert.equal(row(a,'back_squat').status,'completed');
+});
+
+test('strict +35 kg x2 template: high clean before +20 5x5, heavy segments, volume and independent feedback', () => {
+  const [s,p] = make({ weight:80, pullupLoad:35, pullupLoadReps:2, pullup:16 });
+  const [withClean, heavy, volume, secondHeavy] = days(p,'gpp','pull');
+  assert.equal(withClean.rows[0].exerciseId,'power_clean');
+  assert.deepEqual(copy(withClean.rows.filter(r=>r.liftId==='weighted_pullup').map(r=>[r.weight,r.dose])), [[20,'5×5']]);
+  for (const d of [heavy,secondHeavy]) {
+    assert.ok(!row(d,'power_clean'));
+    const pull = d.rows.filter(r=>r.liftId==='weighted_pullup');
+    assert.deepEqual(copy(pull.map(r=>[r.weight,r.dose])),[[30,'3×3'],[25,'4×4'],[20,'4×4']]);
+    assert.equal(new Set(pull.map(r=>r.id)).size,3);
+    assert.ok(pull.every(r=>r.unit==='kg外加' && r.note.includes('不是实测1RM百分比')));
+    assert.ok(pull.some(r=>r.note.includes('普列平')));
+    assert.ok(d.rows.filter(r=>r.kind==='aux').length>=2 && d.rows.filter(r=>r.kind==='aux').length<=3);
+  }
+  assert.deepEqual(copy(volume.rows.filter(r=>r.liftId==='weighted_pullup').map(r=>[r.weight,r.dose])),[[10,'5×10']]);
+  assert.ok(engine.chooseMode(s,p,...locate(p,withClean,'power_clean'),'cluster15'));
+  const parts = heavy.rows.filter(r=>r.liftId==='weighted_pullup');
+  const first = engine.feedback(s,p,p.days.indexOf(heavy),heavy.rows.indexOf(parts[0]),completed(parts[0]));
+  const second = engine.feedback(s,p,p.days.indexOf(heavy),heavy.rows.indexOf(parts[1]),completed(parts[1],{rpe:10}));
+  assert.notEqual(first.id,second.id);
+  assert.deepEqual(copy(secondHeavy.rows.filter(r=>r.liftId==='weighted_pullup').map(r=>r.weight)),[30,22.5,20]);
+  assert.equal(parts[2].status,'planned');
+  assert.equal(s.pullupLoad,35);
+});
+
+test('weighted pull calibration does not project a strong athlete’s numbers onto other profiles', () => {
+  const [,withLess] = make({ weight:80, pullup:8, pullupLoad:10, pullupLoadReps:3, pullClean:'never' });
+  assert.ok(days(withLess,'gpp','pull').every(d=>!row(d,'power_clean')));
+  assert.ok(days(withLess,'gpp','pull').every(d=>row(d,'weighted_pullup').weight<=5));
+  const [,body] = make({ pullup:20 });
+  assert.equal(row(days(body,'gpp','pull')[2],'pullup').weight,0);
+  assert.equal(row(days(body,'gpp','pull')[2],'pullup').dose,'10×10');
+  const [,unknown] = make();
+  assert.ok(row(days(unknown,'gpp','pull')[0],'assisted_pullup'));
+  assert.equal(row(days(unknown,'gpp','pull')[0],'weighted_pullup'),undefined);
+});
+
+test('push separation, same-lift calibration, and conditioning/core/Met placement', () => {
+  const [,p] = make({ ohp:60, liftCalibrations:{ bulgarian_split_squat:{weight:20,reps:8,rir:2}, rdl:{weight:80,reps:8,rir:2} } },
+    { cond:{perWeek:1,venue:'both',focus:'auto',metcon:'each'} });
+  const [power1,power2] = days(p,'gpp','pushPower');
+  assert.equal(power1.rows[0].liftId,'push_press_behind_neck');
+  assert.ok(row(power1,'rocket_push'));
+  assert.ok(row(power2,'explosive_landmine_press'));
+  assert.ok(days(p,'gpp','pushStrength').every(d=>!d.rows.some(r=>r.kind==='power')));
+  assert.equal(row(power1,'bench_press').plannedWeight,77.5);
+  assert.equal(row(days(p,'gpp','pushStrength')[0],'ohp').plannedWeight,47.5);
+  assert.equal(row(days(p,'gpp')[0],'bulgarian_split_squat').plannedWeight,20);
+  assert.equal(row(days(p,'gpp')[0],'rdl').plannedWeight,80);
+  assert.ok(p.days.some(d=>d.rows.at(-1).kind==='metcon'));
+  assert.ok(p.days.some(d=>d.rows.some(r=>r.group==='训练后核心')));
+  assert.ok(p.days.every(d=>!d.rows.some(r=>r.kind==='conditioning')));
+  assert.equal(p.conditioning.length,p.calendar.length);
+  assert.ok(p.conditioning.every(c=>!p.days.some(d=>d.dateStr===c.dateStr&&['lower','elastic'].includes(d.sessionType))));
+});
+
+test('lower power baseline, high-quality 5x5 precedence and poor completion exception', () => {
+  const [s,p] = make({}, { phaseWeeks:{gpp:0,power:4,speed:0,conversion:0} });
+  const lower=days(p,'power'), elastic=days(p,'power','elastic');
+  assert.ok([...lower,...elastic].every(d=>d.rows.some(r=>r.kind==='power')));
+  assert.equal(lower[0].rows[0].exerciseId,'pogo_jump');
+  assert.ok(['single_leg_hop','bounds'].includes(elastic[0].rows[0].exerciseId));
+  assert.ok(row(elastic[0],'barbell_squat_jump'));
+  const later=row(elastic[1],'back_squat');
+  assert.equal(later.dose,'3×3');
+  assert.equal(later.minimum5x5.actual,false);
+  assert.ok(later.weight>=row(lower[0],'back_squat').weight);
+  engine.feedback(s,p,...locate(p,lower[0],'back_squat'),completed(row(lower[0],'back_squat'),{weight:180}));
+  assert.equal(later.minimum5x5.weight,180);
+  assert.equal(later.minimum5x5.actual,true);
+  assert.equal(later.weight,180);
+  engine.feedback(s,p,...locate(p,lower[1],'back_squat'),completed(row(lower[1],'back_squat'),{weight:175,reps:3}));
+  assert.match(row(elastic[2],'back_squat').note,/不强套5×5重量下限/);
+});
+
+test('power plans show projected kg without giving clearance and v4 feedback stays compatible', () => {
+  const [s,p] = make();
+  const [a,b]=days(p,'power');
+  const r=row(b,'power_clean');
+  assert.equal(r.plannedWeight,77.5);
+  assert.equal(r.weight,75);
+  assert.match(r.intensity,/未获许可/);
+  p.engineVersion=4;
+  engine.feedback(s,p,...locate(p,a,'power_clean'),completed(row(a,'power_clean'),{bestPower:1000,outputPower:960}));
+  assert.equal(r.weight,77.5);
+  assert.equal(a.started,true);
 });

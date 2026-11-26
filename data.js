@@ -10,6 +10,8 @@ const EX_RAW = [
   ["weighted_step_up", "负重单腿上箱", "蹲类", "下肢,单侧,力量", "选稳固台阶；只用工作腿蹬起，缓慢下箱。哑铃按每手记录。", "db,box", "step_up|reverse_lunge", "bulgarian_split_squat"],
   ["rack_quarter_squat", "架上1/4蹲", "蹲类", "下肢,蹲,力量", "使用安全杆固定起点，记录杆高；不借用全蹲1RM。", "barbell,rack", "quarter_squat|box_squat", ""],
   ["high_pull", "杠铃高拉", "奥举爆发", "下肢,髋,爆发,奥举", "由髋膝伸展驱动，杠贴近身体，不做接杠。", "barbell", "mid_thigh_pull|kb_swing", "power_clean"],
+  ["weighted_pullup", "负重引体向上", "拉类", "上肢,拉,最大力量", "从静止悬垂启动，下巴过杠，不借摆动；只记录外加重量。", "pullup", "pullup|assisted_pullup", ""],
+  ["explosive_landmine_press", "地雷杠爆发推举", "推类", "上肢,推,爆发,稳定", "固定杠端，站姿或半跪，快速推出、控制回程；按杠端加片重量记录。", "barbell", "mb_chest_pass|landmine_press", ""],
   ["assisted_pullup", "减载引体向上", "拉类", "上肢,拉,力量", "以固定器械减载，同机器按减载公斤记录。", "machine", "lat_pulldown", "pullup"],
 
   ["mid_thigh_pull", "中腿拉（动态爆发拉）", "奥举爆发", "爆发,下肢,髋", "大腿中段起始，髋膝快速伸展；不是等长 IMTP", "barbell", "kb_swing", "power_clean"],
