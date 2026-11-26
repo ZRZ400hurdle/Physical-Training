@@ -170,6 +170,27 @@
                 辅助项使用RIR约2（RPE约8），先达到次数上限，再小幅加重；无本动作历史时先热身试重。
                 竞技动作的输出质量优先，PAPE/法式对比仅供技术已确认者选择，并替代首主块。
               </div>
+              <details class="model-setup" id="modelSetup">
+                <summary>AI 模型设置 <span class="hint" id="modelModeHint">当前：内置云模型</span></summary>
+                <div class="model-setup-body">
+                  <div class="hint" style="line-height:1.8;margin-bottom:10px">
+                    默认用内置云模型；若已限流，可填自己的大模型接口（OpenAI 兼容，如 DeepSeek）。
+                    密钥只保存在本浏览器，不上传任何服务器；浏览器直连需该 API 支持跨域（CORS）。
+                  </div>
+                  <div class="grid g2">
+                    <label class="field"><span>接口地址（含 /v1）</span><input type="text" id="modelBaseUrl" placeholder="https://api.deepseek.com/v1"></label>
+                    <label class="field"><span>模型名称</span><input type="text" id="modelId" placeholder="deepseek-chat"></label>
+                  </div>
+                  <label class="field"><span>API Key</span><input type="password" id="modelApiKey" placeholder="sk-..." autocomplete="off"></label>
+                  <div class="flex-wrap" style="margin-top:10px">
+                    <button class="btn sm" id="testModelBtn">测试连接</button>
+                    <button class="btn sm primary" id="saveModelBtn">保存并使用自带模型</button>
+                    <button class="btn sm" id="clearModelBtn">恢复内置模型</button>
+                    <span class="hint" id="modelTestResult"></span>
+                  </div>
+                </div>
+              </details>
+
               <div class="spread">
                 <div class="hint">生成依据当前学生体能数据 + 文献知识库 + 周期阶段</div>
                 <button class="btn primary lg" id="genPlanBtn">生成逐日计划</button>

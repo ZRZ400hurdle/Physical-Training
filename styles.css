@@ -340,3 +340,10 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
  .grid > .field{grid-column:auto!important}
  .cond-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* 自带模型设置（可折叠） */
+.model-setup{border:1px solid var(--line,#e5e7eb);border-radius:10px;margin:14px 0;padding:10px 12px;background:rgba(127,127,127,.03)}
+.model-setup>summary{cursor:pointer;font-weight:600;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.model-setup>summary .hint{font-weight:400}
+.model-setup-body{padding-top:12px}
+.model-setup-body input{width:100%}

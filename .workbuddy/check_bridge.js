@@ -197,3 +197,24 @@ test('按钮链路：限流后进入冷却，短时间内不会反复请求模�
   await h.run('generatePlan()');
   assert.equal(calls, 1);
 });
+
+test('按钮链路：自带模型不受内置模型限流冷却影响', async () => {
+  const h = setupAiHarness();
+  h.context.PlannerCloud.customConfig = function () {
+    return { baseUrl: 'https://x.com/v1', apiKey: 'k', modelId: 'm' };
+  };
+  let calls = 0;
+  h.context.PlannerCloud.ensure = async function () {
+    h.context.PlannerCloud.state.model = { id: 'm', name: 'BYOK', source: 'custom' };
+  };
+  h.context.PlannerCloud.llmChat = async function () { return { content: '', toolCalls: [] }; };
+  h.context.PlannerOrchestrator.run = async function () {
+    calls++;
+    return { ok: true, state: 'awaiting_review', plan: aiPlan(),
+      audit: { passed: true, errors: [], warnings: [] }, repairRounds: 0 };
+  };
+  h.run('genCooldownUntil = Date.now() + 60000');
+  await h.run('generatePlan()');
+  assert.equal(calls, 1, '自带模型应跳过内置模型的 30 秒冷却');
+  assert.equal(h.run('state.plans.length'), 1);
+});

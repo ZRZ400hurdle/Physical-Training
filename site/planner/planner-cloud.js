@@ -44,8 +44,66 @@
 
     var state = {
       cloud: null, modelId: null, model: null, ready: false, sdkPromise: null,
-      signedIn: false, user: null, session: null
+      signedIn: false, user: null, session: null,
+      custom: null // 自带模型配置：{ baseUrl, apiKey, modelId, label }；非空时完全走自带通道
     };
+
+    /* ---------- 自带模型（BYOK）：配置只存本机，不上传任何服务器 ---------- */
+    var CUSTOM_STORE = 'planner_custom_model_v1';
+    function readStorage() {
+      try { return window.localStorage; } catch (e) { return null; }
+    }
+    function customConfig() {
+      var ls = readStorage();
+      if (!ls) return null;
+      try {
+        var c = JSON.parse(ls.getItem(CUSTOM_STORE) || 'null');
+        if (!c || !c.baseUrl || !c.apiKey || !c.modelId) return null;
+        return {
+          baseUrl: String(c.baseUrl).replace(/\/+$/, ''),
+          apiKey: String(c.apiKey),
+          modelId: String(c.modelId),
+          label: c.label ? String(c.label) : ''
+        };
+      } catch (e) { return null; }
+    }
+    function setCustomConfig(cfg) {
+      var ls = readStorage();
+      if (!ls) return false;
+      if (!cfg || !cfg.baseUrl || !cfg.apiKey || !cfg.modelId) return false;
+      var c = {
+        baseUrl: String(cfg.baseUrl).trim().replace(/\/+$/, ''),
+        apiKey: String(cfg.apiKey).trim(),
+        modelId: String(cfg.modelId).trim(),
+        label: cfg.label ? String(cfg.label) : ''
+      };
+      // 允许填 https://api.deepseek.com/v1 或 https://api.deepseek.com，统一到 /chat/completions
+      if (/\/chat\/completions$/.test(c.baseUrl)) c.baseUrl = c.baseUrl.replace(/\/chat\/completions$/, '');
+      ls.setItem(CUSTOM_STORE, JSON.stringify(c));
+      resetRuntime();
+      state.custom = c;
+      return true;
+    }
+    function clearCustomConfig() {
+      var ls = readStorage();
+      if (ls) ls.removeItem(CUSTOM_STORE);
+      resetRuntime();
+      state.custom = null;
+    }
+    function resetRuntime() {
+      state.ready = false; state.modelId = null; state.model = null; state.sdkPromise = null;
+    }
+    function initFromStorage() {
+      state.custom = customConfig();
+    }
+    initFromStorage();
+
+    /* 把自带模型的 baseUrl 拼成完整接口地址（纯函数，可测） */
+    function completionsUrl(baseUrl) {
+      var b = String(baseUrl || '').trim().replace(/\/+$/, '');
+      if (/\/chat\/completions$/.test(b)) return b;
+      return b + '/chat/completions';
+    }
 
     function loadSDK() {
       if (typeof WorkBuddyCloud !== 'undefined') return Promise.resolve();
@@ -74,6 +132,20 @@
     async function ensure(opts) {
       opts = opts || {};
       if (state.ready && state.modelId) return true;
+      // 自带模型：不做 SDK 加载、不拉模型列表、不校验 OAuth，直接就绪
+      var cfg = state.custom || customConfig();
+      if (cfg) {
+        state.custom = cfg;
+        state.model = {
+          id: cfg.modelId,
+          name: cfg.label || cfg.modelId,
+          supportsToolCall: true,
+          source: 'custom'
+        };
+        state.modelId = cfg.modelId;
+        state.ready = true;
+        return true;
+      }
       await loadSDK();
       var cloud = createClient();
       // OAuth 回调优先处理（在 route guard 之前）
@@ -82,6 +154,127 @@
       var m = (models || []).find(function (x) { return x.disabled !== true; });
       if (!m) throw new Error('暂无可用的规划模型');
       state.model = m; state.modelId = m.id; state.ready = true;
+      return true;
+    }
+
+    /* 自带模型：标准 OpenAI 兼容流式请求，SSE 解析与 tool_calls 归并复用同一套函数 */
+    async function streamCustom(opts) {
+      var cfg = state.custom || customConfig();
+      if (!cfg) throw new Error('请先配置自带模型');
+      var messages = opts.messages || [];
+      var controller = opts.signal || (typeof AbortController !== 'undefined' ? new AbortController() : null);
+      var body = {
+        model: state.modelId,
+        messages: messages,
+        stream: true,
+        temperature: opts.temperature === undefined ? 0.4 : opts.temperature
+      };
+      if (opts.tools && opts.tools.length) {
+        body.tools = opts.tools;
+        body.tool_choice = opts.tool_choice || 'auto';
+      }
+      var resp;
+      try {
+        resp = await fetch(completionsUrl(cfg.baseUrl), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + cfg.apiKey
+          },
+          body: JSON.stringify(body),
+          signal: controller ? controller.signal : undefined
+        });
+      } catch (e) {
+        // 浏览器直连第三方 API 常见失败：CORS / 网络 / 地址错误，给出可操作提示
+        throw new Error('自带模型连接失败（浏览器直连需 API 支持跨域）：' + ((e && e.message) || e));
+      }
+      if (!resp.ok) {
+        var detail = '';
+        try { detail = (await resp.text()).slice(0, 500); } catch (e) { /* ignore */ }
+        var err = new Error(detail || ('HTTP ' + resp.status));
+        err.status = resp.status;
+        err.source = 'custom';
+        throw err;
+      }
+      if (!resp.body || typeof resp.body.getReader !== 'function') {
+        throw new Error('自带模型返回不支持流式读取，请确认接口为 OpenAI 兼容流式端点');
+      }
+      var reader = resp.body.getReader();
+      var decoder = new TextDecoder('utf-8');
+      var buffer = '', content = '', reasoning = '', usage = null;
+      var calls = new Map(), finishReason = null;
+      var consume = function (line) {
+        if (!line || line.charAt(0) !== '{') return;
+        var chunk;
+        try { chunk = JSON.parse(line); } catch (e) { return; }
+        var ch = chunk.choices && chunk.choices[0];
+        var delta = ch && ch.delta;
+        if (delta && delta.content) content += delta.content;
+        if (delta && delta.reasoning_content) reasoning += delta.reasoning_content;
+        if (delta && delta.tool_calls) accumulateToolCall(calls, delta.tool_calls);
+        if (ch && ch.finish_reason) finishReason = ch.finish_reason;
+        if (chunk.usage) usage = chunk.usage;
+      };
+      while (true) {
+        var rd = await reader.read();
+        if (rd.done) break;
+        buffer += decoder.decode(rd.value, { stream: true });
+        var nl;
+        while ((nl = buffer.indexOf('\n')) >= 0) {
+          var line = buffer.slice(0, nl).replace(/\r$/, '');
+          buffer = buffer.slice(nl + 1);
+          if (line.indexOf('data:') === 0) {
+            var payload = line.slice(5).trim();
+            if (payload === '[DONE]') continue;
+            consume(payload);
+          }
+        }
+      }
+      if (buffer.trim().indexOf('data:') === 0) {
+        var tail = buffer.trim().slice(5).trim();
+        if (tail && tail !== '[DONE]') consume(tail);
+      }
+      var toolCalls = parseToolCalls(calls);
+      var assistantMessage = {
+        role: 'assistant',
+        content: content || null,
+        tool_calls: toolCalls.length ? toolCalls.map(function (t) {
+          return { id: t.id, type: 'function', function: { name: t.name, arguments: JSON.stringify(t.args) } };
+        }) : undefined
+      };
+      return {
+        content: content, reasoning: reasoning, toolCalls: toolCalls,
+        assistantMessage: assistantMessage, usage: usage, finishReason: finishReason
+      };
+    }
+
+    /* 自带模型连通性测试：发一条最小请求验证地址/key/模型名 */
+    async function testCustom(cfg) {
+      var c = cfg || customConfig();
+      if (!c || !c.baseUrl || !c.apiKey || !c.modelId) throw new Error('请填写接口地址、API Key 与模型名称');
+      var resp;
+      try {
+        resp = await fetch(completionsUrl(c.baseUrl), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.apiKey },
+          body: JSON.stringify({ model: c.modelId, messages: [{ role: 'user', content: 'ping' }], stream: false, max_tokens: 1 })
+        });
+      } catch (e) {
+        throw new Error('连接失败（浏览器直连需 API 支持跨域）：' + ((e && e.message) || e));
+      }
+      var text = await resp.text();
+      if (!resp.ok) {
+        var err = new Error(text.slice(0, 300) || ('HTTP ' + resp.status));
+        err.status = resp.status;
+        err.source = 'custom';
+        throw err;
+      }
+      try {
+        var j = JSON.parse(text);
+        if (!j.choices || !j.choices.length) throw new Error('响应中无 choices');
+      } catch (e) {
+        throw new Error('响应不是有效的 OpenAI 兼容格式：' + ((e && e.message) || e));
+      }
       return true;
     }
 
@@ -147,6 +340,15 @@
 
     function errText(err) {
       var code = errorCode(err);
+      var status = errorStatus(err);
+      if (err && err.source === 'custom') {
+        if (status === 401 || status === 403) return '自带模型 API Key 无效或无权限，请检查密钥与模型权限。';
+        if (status === 402) return '自带模型账户额度不足，请到对应平台充值。';
+        if (status === 404) return '接口地址或模型名不对，请检查接口地址（一般需含 /v1）与模型名称。';
+        if (isRateLimitError(err)) return '自带模型触发限流，请稍后再试或换用其他模型。';
+        if (isQuotaError(err)) return '自带模型额度不足，请检查对应平台账户。';
+        return '自带模型调用失败：' + (errorText(err) || '未知错误');
+      }
       if (code.indexOf('auth_') === 0) return '当前环境未授权调用 AI 规划（请在已发布的在线网页中打开）。';
       if (isQuotaError(err)) return '模型额度已用完，请到云端控制台查看或重置额度后再生成。';
       if (isRateLimitError(err)) return '模型请求过于频繁，已自动等待重试；若仍受限，请稍后再试。';
@@ -157,6 +359,7 @@
 
     /* 单次流式调用：把 tool_calls 片段按 index 归并 */
     async function streamOnce(opts) {
+      if (state.custom || customConfig()) return streamCustom(opts);
       var messages = opts.messages || [];
       var controller = opts.signal || (typeof AbortController !== 'undefined' ? new AbortController() : null);
       var content = '', reasoning = '', usage = null;
@@ -202,7 +405,7 @@
 
     /* 429 退避重试：只在明确限流时重试；额度耗尽直接报明原因，不做无效等待 */
     async function llmChat(opts) {
-      if (!state.cloud || !state.modelId) throw new Error('请先初始化 AI 规划服务');
+      if (!state.modelId || (!state.cloud && !state.custom)) throw new Error('请先初始化 AI 规划服务');
       var maxRetries = opts.retries === undefined ? 2 : Math.max(0, Number(opts.retries) || 0);
       var sleep = opts.sleep || function (ms) {
         return new Promise(function (resolve) { setTimeout(resolve, ms); });
@@ -297,6 +500,9 @@
       VERSION: VERSION, CLOUD: CLOUD, TABLES: TABLES, state: state,
       accumulateToolCall: accumulateToolCall, parseToolCalls: parseToolCalls,
       isRateLimitError: isRateLimitError, isQuotaError: isQuotaError,
+      completionsUrl: completionsUrl, customConfig: customConfig,
+      setCustomConfig: setCustomConfig, clearCustomConfig: clearCustomConfig,
+      testCustom: testCustom, resetRuntime: resetRuntime,
       ensure: ensure, signIn: signIn, signOut: signOut, errText: errText,
       llmChat: llmChat, dbReady: dbReady, saveJob: saveJob, listJobs: listJobs, saveArtifact: saveArtifact
     };

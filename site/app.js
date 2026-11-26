@@ -682,6 +682,52 @@ function generatePlanSync(){
  toast('已生成 '+plan.days.length+' 个训练日'+(result.warnings.length?'，请查看计划提示':''),'ok');
 }
 
+/* 自带模型设置：密钥只存本机 localStorage，不上传任何服务器 */
+function renderModelSetup(){
+ const hint=$('#modelModeHint');if(!hint||typeof PlannerCloud==='undefined')return;
+ const cfg=PlannerCloud.customConfig();
+ hint.textContent=cfg?('当前：自带模型 '+(cfg.label||cfg.modelId)):'当前：内置云模型';
+ if($('#modelBaseUrl'))$('#modelBaseUrl').value=cfg?cfg.baseUrl:'';
+ if($('#modelId'))$('#modelId').value=cfg?cfg.modelId:'';
+ if($('#modelApiKey'))$('#modelApiKey').value='';
+}
+function readModelForm(){
+ return {
+  baseUrl:($('#modelBaseUrl')||{}).value||'',
+  apiKey:($('#modelApiKey')||{}).value||'',
+  modelId:($('#modelId')||{}).value||''
+ };
+}
+function modelMsg(text,isErr){
+ const el=$('#modelTestResult');if(!el)return;
+ el.textContent=text;el.style.color=isErr?'var(--danger,#c0392b)':'var(--green,#1e8f4e)';
+}
+if($('#saveModelBtn'))$('#saveModelBtn').addEventListener('click',function(){
+ const c=readModelForm();
+ if(!c.baseUrl||!c.apiKey||!c.modelId){modelMsg('请填全接口地址、模型名称和 API Key',true);return;}
+ if(typeof PlannerCloud==='undefined'){modelMsg('模型模块未加载，请刷新页面',true);return;}
+ PlannerCloud.setCustomConfig(c);
+ renderModelSetup();
+ const saved=PlannerCloud.customConfig();
+ modelMsg(saved?'已保存：之后生成计划将使用你的模型（密钥仅存本机）':'保存失败',!saved);
+});
+if($('#clearModelBtn'))$('#clearModelBtn').addEventListener('click',function(){
+ if(typeof PlannerCloud==='undefined')return;
+ PlannerCloud.clearCustomConfig();renderModelSetup();modelMsg('已恢复内置云模型');
+});
+if($('#testModelBtn'))$('#testModelBtn').addEventListener('click',async function(){
+ const c=readModelForm();
+ if(!c.baseUrl||!c.apiKey||!c.modelId){modelMsg('请填全接口地址、模型名称和 API Key',true);return;}
+ if(typeof PlannerCloud==='undefined'){modelMsg('模型模块未加载，请刷新页面',true);return;}
+ const btn=this,old=btn.textContent;btn.disabled=true;btn.textContent='测试中…';modelMsg('正在连接…');
+ try{
+  await PlannerCloud.testCustom(c);
+  modelMsg('连接成功，可保存并使用');
+ }catch(e){
+  modelMsg('连接失败：'+((e&&e.message)||e),true);
+ }finally{btn.disabled=false;btn.textContent=old;}
+});
+
 /* 唯一的生成入口：点击「生成逐日计划」直接调用 AI 大模型写计划。
    规则引擎只负责日历、校验与结构适配；失败不回退成规则计划冒充 AI 结果。 */
 let genCooldownUntil=0;
@@ -692,8 +738,9 @@ function planProgress(text){
 }
 async function generatePlan(){
  if(typeof window!=='undefined'&&window.__SYNC_PLAN_TEST__){return generatePlanSync();}
+ const usingCustom=typeof PlannerCloud!=='undefined'&&!!PlannerCloud.customConfig();
  const wait=Math.ceil((genCooldownUntil-Date.now())/1000);
- if(wait>0){toast('AI 生成触发限流，请 '+wait+' 秒后再试','err');return;}
+ if(wait>0&&!usingCustom){toast('AI 生成触发限流，请 '+wait+' 秒后再试','err');return;}
  const s=selectedStudent();if(!s){toast('请先选择运动员','err');return;}
  if(totalWeeks()<=0){toast('请设置周期周数','err');return;}
  if(!state.available.length){toast('动作池为空','err');return;}
@@ -1243,6 +1290,7 @@ function init(){
   renderPhaseConfig(); renderTimelines(); renderOverview(); renderStudents();
   fillRpeStudents(); buildRpeButtons(); syncRpeStruct(); renderRpeTable(); renderRpeHistory();
   renderEquip(); renderLibrary(); renderCondConfig(); bindCondInputs(); renderRefs(); renderPlan();
+  renderModelSetup();
   renderRegTable();
   if(!state.coach.name) showLogin();
   else if(!state.students.length) setTimeout(function(){ toast('先从「学生档案」新建学生开始'); },700);
