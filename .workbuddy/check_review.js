@@ -44,21 +44,19 @@ test('generating B uses B progression and never mutates A', () => {
   assert.equal(h.run("currentPlan().days.flatMap(d=>d.rows).find(r=>r.liftId==='back_squat').weight"), 115);
 });
 
-test('HTML in student fields, plan labels and AI welcome remains inert text', () => {
+test('HTML in student fields and plan labels remains inert text', () => {
   const h = setup();
   h.run(`const payload='<img src=x onerror="window.reviewXSS=1">';
     selectedStudent().name=payload;selectedStudent().position=payload;
     renderStudents();generatePlan();
     currentPlan().days[0].title=payload;currentPlan().days[0].phaseName=payload;
     currentPlan().days[0].weekday=payload;
-    $('#rpeStudent').value='a';renderPlan();fillRpeDays();coachToggle(true);`);
+    $('#rpeStudent').value='a';renderPlan();fillRpeDays();`);
   for (const id of ['#studentList', '#planPreview', '#rpeDay']) {
     assert.ok(!h.get(id).innerHTML.includes('<img'), id);
     assert.ok(h.get(id).innerHTML.includes('&lt;img'), id);
   }
-  const message = h.run("coachEl('<img src=x onerror=alert(1)>','ai')");
-  assert.equal(message.innerHTML, '');
-  assert.ok(message.textContent.startsWith('<img'));
+
 });
 
 test('backup validation accepts generated data and rejects malformed nested records', () => {
@@ -137,68 +135,8 @@ test('student deletion removes only their plans/history and persists the result'
   assert.equal(h.run('JSON.parse(localStorage.getItem(STORE_KEY)).plans[0].studentId'), 'b');
 });
 
-test('AI context uses current athlete, actual dates and most recent past sessions', () => {
-  const h = setup();
-  h.run(`generatePlan();const p=currentPlan();
-    p.days=p.days.slice(0,6).map((d,i)=>Object.assign({},d,{dateStr:toDateInput(addDays(new Date(),i-2)),title:'LESSON_'+i}));`);
-  const prompt = h.run('coachSysPrompt()');
-  assert.ok(prompt.includes('LESSON_2') && prompt.includes('LESSON_4'));
-  assert.ok(!prompt.includes('LESSON_0') && !prompt.includes('LESSON_5'));
-  assert.ok(!prompt.includes('当前计划（undefined'));
-  h.run('p.days.forEach((d,i)=>d.dateStr=toDateInput(addDays(new Date(),i-10)));');
-  const past = h.run('coachSysPrompt()');
-  assert.ok(past.includes('LESSON_3') && past.includes('LESSON_5') && !past.includes('LESSON_0'));
-  h.run("state.students.push({id:'b',name:'B',schedule:[]});state.selectedId='b';");
-  assert.ok(!h.run('coachSysPrompt()').includes('LESSON_'));
-});
-
-test('cloud SDK stays unloaded until sending and personal context is opt-in', async () => {
-  const h = setup();
-  h.run(`generatePlan();selectedStudent().weight=1987;coachToggle(true);`);
-  assert.equal(h.document.head.children.length, 0);
-  const requests = [];
-  h.context.WorkBuddyCloud = { createWorkBuddyCloud() {
-    return { llm: { models: { async list() { return [{id:'mock'}]; } },
-      chat: { completions: { async *create(request) { requests.push(request); yield {choices:[{delta:{content:'test'}}]}; } } } } };
-  } };
-  await h.run("coachSend('question one')");
-  assert.equal(requests.length, 1);
-  assert.ok(!requests[0].messages[0].content.includes('1987kg'));
-  assert.ok(!requests[0].messages[0].content.includes('运动员档案：'));
-  h.get('#coachShareContext').checked = true;
-  h.run('coach.lastSent=0;');
-  await h.run("coachSend('question two')");
-  assert.ok(requests[1].messages[0].content.includes('1987kg'));
-  assert.ok(!requests[1].messages[0].content.includes('运动员 A'));
-  assert.equal(requests[1].messages.length, 2); // New context cannot inherit prior messages.
-});
-
 test('standalone HTML preserves source scripts and initializes successfully', () => {
   const html = fs.readFileSync(path.join(root, '篮球体能训练工作台_单文件版.html'), 'utf8');
   for (const name of ['data.js','training.js','app.js']) assert.ok(html.includes(fs.readFileSync(path.join(root,name),'utf8')));
   assert.doesNotThrow(() => harness({standalone:true}));
-});
-
-test('resetting a conversation while the SDK loads prevents a stale cloud request', async () => {
-  const h = setup();
-  let finishInit;
-  let sent = 0;
-  h.context.WorkBuddyCloud = { createWorkBuddyCloud() {
-    return { llm: { models: { list() { return new Promise(resolve => { finishInit=resolve; }); } },
-      chat: { completions: { async *create() { sent++; } } } } };
-  } };
-  const sending = h.run("coachSend('do not send after reset')");
-  await Promise.resolve();
-  h.run('resetCoachConversation();');
-  finishInit([{id:'mock'}]);
-  await sending;
-  assert.equal(sent, 0);
-  assert.equal(h.run('coach.sending'), false);
-});
-
-test('SDK is pinned with SHA-384 integrity and no floating script loads in HTML', () => {
-  const h = harness();
-  assert.match(h.run('COACH_SDK.src'), /@0\.1\.4-dev\.71e5d1e\.202611161655\//);
-  assert.match(h.run('COACH_SDK.integrity'), /^sha384-[A-Za-z0-9+/]{64}$/);
-  assert.ok(!fs.readFileSync(path.join(root,'index.html'),'utf8').includes('@dev/'));
 });

@@ -21,6 +21,7 @@
   --radius:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{
   font-family:"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -275,44 +276,12 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 
 /* ---------- 打印 ---------- */
 @media print{
-  .sidebar,.topbar,.no-print,.coach-fab,.coach-panel{display:none!important}
+  .sidebar,.topbar,.no-print{display:none!important}
   .content{padding:0;max-width:none}
   .view{display:none!important}.view.active{display:block!important}
   .card{box-shadow:none;border-color:#ccc;break-inside:avoid}
   .day-card{break-inside:avoid}
 }
-
-/* ---------- AI 教练 ---------- */
-.coach-fab{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:center;gap:7px;
-  padding:11px 16px;border:none;border-radius:999px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;
-  box-shadow:0 6px 20px rgba(255,107,53,.38);cursor:pointer}
-.coach-fab:hover{background:var(--primary-dark)}
-.coach-fab span{font-size:13px}
-.coach-panel{position:fixed;right:22px;bottom:22px;z-index:950;width:min(420px,94vw);height:min(620px,82vh);
-  display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;
-  box-shadow:0 18px 50px rgba(23,32,51,.22);overflow:hidden}
-.coach-panel.on{display:flex}
-.coach-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel-2)}
-.coach-head>div:last-child{display:flex;align-items:center;gap:8px}
-.coach-sub{font-size:10.5px;color:var(--muted);margin-top:2px}
-.coach-mini{font-size:11px;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
-.coach-mini:hover{border-color:var(--primary);color:var(--primary)}
-.coach-quick{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line-2);background:#fff}
-.coach-quick button{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);cursor:pointer}
-.coach-quick button:hover{border-color:var(--primary);color:var(--primary)}
-.coach-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--panel-2)}
-.coach-msg{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
-.coach-msg.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
-.coach-msg.ai{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
-.coach-msg.ai.err{border-color:#f2c1c1;color:#c9383d;background:#fdecec}
-.coach-msg.sys{align-self:center;background:transparent;border:none;color:var(--muted);font-size:11px;padding:2px}
-.coach-input{border-top:1px solid var(--line);padding:10px 12px;background:#fff}
-.coach-input textarea{width:100%;resize:none;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;line-height:1.5;font-family:inherit}
-.coach-input textarea:focus{outline:none;border-color:var(--primary)}
-.coach-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:7px}
-.coach-status{flex:1;font-size:10.5px;color:var(--muted);text-align:left}
-.coach-typing::after{content:'▍';animation:coachBlink 1s infinite}
-@keyframes coachBlink{50%{opacity:0}}
 
 /* ---------- 群聚组心率校准 ---------- */
 .hr-cal-out{margin-top:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel-2);padding:12px 14px;
@@ -341,9 +310,21 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
  .cond-grid{grid-template-columns:minmax(0,1fr)}
 }
 
-.cloud-blocker{position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,.88);display:flex;align-items:center;justify-content:center;padding:24px}.cloud-card{background:#fff;color:#1e293b;border-radius:16px;padding:28px;max-width:520px;line-height:1.7}.cloud-card button{padding:10px 16px;cursor:pointer}.cloud-status{position:fixed;bottom:12px;left:12px;z-index:10001;border:1px solid #2563eb;background:#eff6ff;color:#1e40af;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px}
+.cloud-blocker{position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,.88);display:flex;align-items:center;justify-content:center;padding:24px}.cloud-card{background:#fff;color:#1e293b;border-radius:16px;padding:28px;max-width:520px;line-height:1.7}.cloud-card button{padding:10px 16px;cursor:pointer}
 
-.cloud-backup{position:fixed;bottom:82px;right:12px;z-index:10001;border:1px solid #64748b;background:#fff;color:#334155;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px}
+/* ---------- 数据管理 ---------- */
+.data-intro{margin-bottom:20px}
+.data-intro h3{font-size:20px;margin-bottom:6px}
+.data-intro p{max-width:800px;line-height:1.9}
+.data-stack{display:flex;flex-direction:column;align-items:flex-start;gap:14px;line-height:1.9}
+.data-stack>p{width:100%;overflow-wrap:anywhere}
+.data-status{border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:12px 14px;font-weight:600}
+.data-emergency summary{padding:16px 20px;cursor:pointer;font-weight:600}
+.data-emergency[open] summary{border-bottom:1px solid var(--line-2)}
+.data-emergency summary .hint{font-weight:400}
+#offlineImportControls{border-top:1px solid var(--line);padding-top:14px;width:100%}
+#offlineImportControls .btn{margin-top:10px}
+.plan-export-guide{padding:12px 20px 0;line-height:1.8}
 
 /* Split-plan calendar and per-session group selection. */
 .week-preview { margin: 10px 0 18px; }
@@ -352,4 +333,4 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 .week-preview td { min-width: 90px; }
 .oly-chip[aria-pressed="true"] { border-color: #ff8658; background: #ff865820; font-weight: 650; }
 
-@media print{.cloud-status,.cloud-backup,.cloud-blocker{display:none!important}}
+@media print{.cloud-blocker,.data-emergency{display:none!important}}

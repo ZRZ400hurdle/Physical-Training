@@ -79,3 +79,50 @@ test('startup can retry after a transient IndexedDB commit failure',async()=>{
  assert.equal(h.run('state.coach.name'),'Recovered coach');assert.equal(h.run('sharedSync.record.revision'),21);
  h.run('sharedSync.storage.close()');
 });
+
+test('online JSON import refuses to read a file or replace shared data',async()=>{
+ const t=await onlineHarness(),{h}=t;
+ h.run("var beforeImport=JSON.stringify(state);FileReader=class{constructor(){throw new Error('must not read online import');}};");
+ h.run('importBackup({size:10,content:JSON.stringify(defaultState())});');
+ assert.equal(h.run('JSON.stringify(state)'),h.run('beforeImport'));
+ assert.equal(t.writes,0);
+ assert.ok(h.get('#toastWrap').children.some(el=>el.textContent.includes('恢复历史备份')));
+ h.run('sharedSync.storage.close()');
+});
+
+test('manual backup waits for debounced edits to reach cloud and refuses a failed local save',async()=>{
+ const remote=JSON.parse(harness().run('JSON.stringify(defaultState())'));remote.coach.name='Cloud coach';
+ const calls=[];let uploadedName;
+ const t=await onlineHarness({fetch:async(url,opts={})=>{
+  if(url==='/api/me')return Response.json({role:'owner'});
+  if(url==='/api/state'&&opts.method==='PUT'){
+   calls.push('save');const body=JSON.parse(opts.body);uploadedName=body.state.coach.name;
+   return Response.json({revision:body.revision+1});
+  }
+  if(url==='/api/state')return Response.json({revision:0,state:remote});
+  if(url==='/api/backups'&&opts.method==='POST'){calls.push('backup');return Response.json({exported_at:'2026-11-27T12:00:00Z'});}
+  if(url==='/api/backups')return Response.json([{success:true,created_at:'2026-11-26T12:00:00Z'}]);
+  throw new Error('Unexpected request');
+ }}),{h}=t;
+ await h.run('showBackupControl()');
+ h.run("state.coach.name='Edit before backup';saveState();");
+ await h.get('#cloudBackupNow').onclick();
+ assert.deepEqual(calls,['save','backup']);assert.equal(uploadedName,'Edit before backup');
+ assert.match(h.get('#cloudBackupStatus').textContent,/完整性校验/);
+ h.run("sharedSync.storage.write=()=>Promise.reject(new Error('storage full'));state.coach.name='Uncommitted edit';saveState();");
+ await h.get('#cloudBackupNow').onclick();
+ assert.deepEqual(calls,['save','backup']);
+ assert.match(h.get('#cloudBackupStatus').textContent,/本机保存失败/);
+ assert.equal(h.get('#cloudBackupNow').disabled,false);
+ h.run('sharedSync.storage.close()');
+});
+
+test('editors can see sync status without requesting owner-only backup history',async()=>{
+ const {h}=await onlineHarness();
+ await h.run('showBackupControl()');
+ assert.equal(h.get('#cloudBackupNow').hidden,true);
+ assert.equal(h.get('#cloudBackupRefresh').hidden,true);
+ assert.match(h.get('#cloudBackupStatus').textContent,/仅维护者/);
+ assert.match(h.get('#cloudSyncStatus').textContent,/已同步/);
+ h.run('sharedSync.storage.close()');
+});

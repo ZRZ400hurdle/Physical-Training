@@ -261,7 +261,7 @@ function saveStateNow(){   /* 重要操作用：立即写入，不等防抖 */
 }
 function reportStorageFailure(error){
   updateSyncStatus();
-  toast(ONLINE_SHARED?'本机缓存写入失败，修改尚未保存。请用“备份全部数据”导出当前内容后重试。':'本地存储写入失败：'+error.message,'err');
+  toast(ONLINE_SHARED?'本机缓存写入失败，修改尚未保存。请到“数据管理 → 本机应急副本”下载当前内容后重试。':'本地存储写入失败：'+error.message,'err');
 }
 function finishStateSave(success,failure){
   const snapshot=JSON.stringify(state),saved=saveStateNow();
@@ -305,7 +305,8 @@ const VIEW_META = {
   builder:['周期与计划生成','四阶段周期 + 优缺点诊断 + 逐日计划'],
   rpe:['RPE 与自动调节','按实际完成次数、RPE和质量调整同动作负荷'],
   library:['动作库与器械','勾选你能提供的动作，计划只从选中池里生成'],
-  refs:['文献与依据','计划生成规则的科学来源']
+  refs:['文献与依据','计划生成规则的科学来源'],
+  data:['数据管理','查看同步状态、坚果云备份与本机应急副本']
 };
 function switchView(v){
   $$('.nav-item').forEach(function(b){ b.classList.toggle('active', b.dataset.view===v); });
@@ -497,7 +498,6 @@ function deleteStudent(id){
   state.rpeHistory = state.rpeHistory.filter(function(h){ return h.studentId!==id; });
   if(state.selectedId===id) state.selectedId = state.students.length?state.students[0].id:null;
   if(!state.plans.some(function(p){ return p.id===state.currentPlanId; })) state.currentPlanId=state.plans.length?state.plans[0].id:null;
-  resetCoachConversation();
   return finishStateSave(function(){renderStudents();renderOverview();renderPlan();renderRpeHistory();fillRpeStudents();closeStudentModal();toast('已删除 '+s.name+' 及其计划、RPE 记录');},function(){state=JSON.parse(before);});
 }
 
@@ -1151,15 +1151,7 @@ function exportPlan(){
   if(!p){ toast('请先生成计划','err'); return; }
   downloadXlsx(planSheets(p),'篮球体能计划_'+p.studentName+'_'+p.createdAt.slice(0,10)+'.xlsx');
 }
-function exportAll(){
-  if(!state.students.length && !state.plans.length){ toast('暂无数据可导出','err'); return; }
-  if(!currentPlan()){
-    downloadXlsx([{name:'学生档案',rows:[['姓名','性别','年龄','水平','专项','位置','体重','深蹲','高翻','卧推','硬拉','纵跳','30米','专项计划']].concat(state.students.map(function(s){ return [s.name,s.gender==='female'?'女':'男',s.age,studentLevel(s),s.specialty,s.position,s.weight,s.squat,s.clean,s.bench,s.deadlift,s.vj,s.sprint30,s.planText]; })),widths:[12,8,6,8,12,12,10,10,10,10,10,10,10,50]}],'篮球体能工作台_档案.xlsx'); return;
-  }
-  exportPlan();
-}
 $('#exportPlanBtn').addEventListener('click',exportPlan);
-$('#globalExport').addEventListener('click',exportAll);
 $('#btnPrint').addEventListener('click',function(){ window.print(); });
 
 /* ---------------- 数据备份 / 迁移 ---------------- */
@@ -1171,9 +1163,10 @@ function exportBackup(){
   a.href=url; a.download='篮球体能工作台_备份_'+toDateInput(new Date())+'.json';
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1500);
-  toast('已备份 '+state.students.length+' 名学生与 '+state.plans.length+' 份计划','ok');
+  toast('已下载本机副本：'+state.students.length+' 名学生、'+state.plans.length+' 份计划','ok');
 }
 function importBackup(file){
+  if(ONLINE_SHARED){ toast('在线版通过登录读取共享数据；如需恢复历史备份，请联系维护者。','err'); return; }
   if(file.size>50*1024*1024){ toast('备份文件超过 50 MB，请检查文件','err'); return; }
   const reader=new FileReader();
   reader.onload=function(){
@@ -1182,7 +1175,7 @@ function importBackup(file){
       const st=obj && obj.state ? obj.state : obj;
       if(obj && obj.state && (obj.app!=='basketball_snc_workbench' || ![1,2,3].includes(obj.version))) throw new Error('不是支持的工作台备份版本');
       const candidate=validateState(st);
-      if(!confirm(ONLINE_SHARED?'导入将替换两人共享的全部训练数据，确定继续？':'导入将覆盖当前浏览器中的全部数据，确定继续？')) return;
+      if(!confirm('导入将覆盖当前浏览器中的全部数据，确定继续？')) return;
       /* 先持久化候选值；配额不足时保留原状态，不报告导入成功。 */
       const saved=persistState(candidate);
       const complete=function(){
@@ -1197,9 +1190,14 @@ function importBackup(file){
   reader.readAsText(file);
 }
 if($('#backupBtn')) $('#backupBtn').addEventListener('click',exportBackup);
-if($('#importBtn')) $('#importBtn').addEventListener('click',function(){ $('#importFile').click(); });
-if($('#importFile')) $('#importFile').addEventListener('change',function(){ const f=this.files[0]; if(f) importBackup(f); this.value=''; });
-if($('#exportAllBtn2')) $('#exportAllBtn2').addEventListener('click',exportAll);
+if(!ONLINE_SHARED){
+  $('#offlineImportControls').hidden=false;
+  $('#importBtn').addEventListener('click',function(){ $('#importFile').click(); });
+  $('#importFile').addEventListener('change',function(){ const f=this.files[0]; if(f) importBackup(f); this.value=''; });
+}else{
+  // Online recovery is a maintenance operation; do not expose a full-state import control.
+  $('#offlineImportControls').remove();
+}
 
 /* ---------------- 初始化 ---------------- */
 function init(){
@@ -1221,156 +1219,6 @@ window.addEventListener('beforeunload',function(event){
  if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;try{persistState(state);}catch(e){}}
 });
 if(!ONLINE_SHARED)init();
-
-/* ================= AI 教练（WorkBuddy 云服务 · 免密钥大模型） ================= */
-/* 此处只能放可公开的 publishableKey；服务端私密密钥、配额与鉴权由云端管理。 */
-const COACH_CLOUD = {
-  endpoint:'https://basketball-snc-desk.app.workbuddy.host',
-  publishableKey:'wbpk_wbTirVffVfhJQX84tU8U50_6oLP9SnnXWzeTspQSNiHcEsN5yuqt3di'
-};
-/* 按需加载固定版本，并验证脚本完整性；离线工作台不加载云端 SDK。 */
-const COACH_SDK = {
-  src: "https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@0.1.4-dev.71e5d1e.202611161655/lib/index.global.js",
-  integrity: "sha384-6yxnkOdsYedUWX/Z+ulluqqMcfvl4EimVdKA7jFGD8P8a6yUWNPqK+du0PSKiGWJ"
-};
-let coachSDKPromise = null;
-function loadCoachSDK(){
-  if(typeof WorkBuddyCloud!=='undefined') return Promise.resolve();
-  if(coachSDKPromise) return coachSDKPromise;
-  coachSDKPromise = new Promise(function(resolve,reject){
-    const script=document.createElement('script');
-    script.src=COACH_SDK.src; script.integrity=COACH_SDK.integrity;
-    script.crossOrigin='anonymous'; script.async=true;
-    const timer=setTimeout(function(){ script.remove(); reject(new Error('AI 服务加载超时，请检查网络后重试')); },15000);
-    script.onload=function(){ clearTimeout(timer); resolve(); };
-    script.onerror=function(){ clearTimeout(timer); script.remove(); reject(new Error('AI 服务加载失败或完整性校验未通过')); };
-    document.head.appendChild(script);
-  }).catch(function(err){ coachSDKPromise=null; throw err; });
-  return coachSDKPromise;
-}
-const coach = {
-  cloud:null, model:null, modelId:null,
-  convoId:'coach-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
-  history:[],          /* 应用自管对话历史（系统消息之外） */
-  sending:false, abort:null, lastSent:0
-};
-function coachSysPrompt(includeContext){
- const s=includeContext===false?null:selectedStudent();
- const active=currentPlan(),p=s?(active&&active.studentId===s.id?active:state.plans.find(function(x){return x.studentId===s.id;})):null;
- const lines=['你是篮球/足球/排球专项体能教练。',TrainingEngine.RULES,'证据与工程默认值见文献登记；不编造文献、不保证等同现场教练。心率只辅助间歇，PAPE个体反应不确定；不以跨动作比例定重。'];
- if(s){const {name,id,...profile}=s;delete profile.trainingHistory;lines.push('当前运动员档案（结构化姓名省略）：体重 '+(s.weight||'—')+'kg；'+JSON.stringify(profile));}
- if(p){const ordered=p.days.slice().sort(function(a,b){return a.dateStr.localeCompare(b.dateStr);}),today=toDateInput(new Date());const upcoming=ordered.filter(function(d){return d.dateStr>=today;}).slice(0,3);lines.push('该运动员计划：'+JSON.stringify(upcoming.length?upcoming:ordered.slice(-3)));}
- if(s)lines.push('该运动员反馈：'+JSON.stringify(state.rpeHistory.filter(function(h){return h.studentId===s.id;}).slice(0,5).map(function(h){const {studentName,...rest}=h;return rest;})));
- lines.push('回答用中文给出可执行组次、RIR、负荷校准及间歇。疼痛或疲劳需降阶并说明需现场确认。');return lines.join('\n');
-}
-function coachEl(text, cls){
-  const d=document.createElement('div'); d.className='coach-msg '+cls; d.textContent=text;
-  $('#coachMsgs').appendChild(d); $('#coachMsgs').scrollTop=$('#coachMsgs').scrollHeight; return d;
-}
-function coachSetStatus(t){ $('#coachStatus').textContent=t||''; }
-async function coachEnsure(){
-  if(coach.cloud && coach.modelId) return true;
-  try{
-    await loadCoachSDK();
-    if(!coach.cloud) coach.cloud = WorkBuddyCloud.createWorkBuddyCloud({ endpoint:COACH_CLOUD.endpoint, publishableKey:COACH_CLOUD.publishableKey });
-    if(!coach.modelId){
-      const models = await coach.cloud.llm.models.list();
-      const m = (models||[]).find(function(x){ return x.disabled!==true; });
-      if(!m){ coachSetStatus('暂无可用的模型'); return false; }
-      coach.model = m; coach.modelId = m.id;
-      $('#coachSub').textContent = '已接入 '+(m.name||m.id)+' · 可选择共享个人训练数据';
-    }
-    return true;
-  }catch(err){
-    coachSetStatus('AI 教练初始化失败：'+((err&&err.error&&err.error.message)||err.message||'网络错误'));
-    return false;
-  }
-}
-function coachErrText(err){
-  const code = err && err.error && err.error.code || '';
-  if(code.indexOf('auth_')===0) return '当前环境未授权调用 AI 教练（请在已发布的在线网页中使用，或稍后重试）。';
-  if(code.indexOf('quota_')===0) return 'AI 教练额度已用完或触发限流，请稍后再试。';
-  if(code==='request_stream_required'||code.indexOf('request_')===0) return '请求参数有误，请换个问法再试。';
-  if(code.indexOf('gateway_')===0||code.indexOf('model_')===0) return '模型服务暂时不可用，可点发送重试。';
-  return 'AI 教练暂时无法响应：'+((err&&err.error&&err.error.message)||err.message||'未知错误');
-}
-async function coachSend(text){
-  text = String(text||'').trim();
-  if(!text || coach.sending) return;
-  const now = Date.now();
-  if(now - coach.lastSent < 2500){ coachSetStatus('请稍等 2 秒再发（限流保护）'); return; }
-  coach.lastSent = now;
-  const shareContext = !!($('#coachShareContext') && $('#coachShareContext').checked);
-  const contextKey = String(state.selectedId||'')+'|'+shareContext;
-  if(coach.contextKey!==contextKey){ resetCoachConversation(); coach.contextKey=contextKey; }
-  const msgs = [{ role:'system', content:coachSysPrompt(shareContext) }].concat(coach.history.slice(-10)).concat([{ role:'user', content:text }]);
-  coachEl(text,'user');
-  $('#coachText').value='';
-  coach.sending = true; $('#coachSend').disabled=true; $('#coachStop').style.display='';
-  coachSetStatus('思考中…');
-  const conversationId = coach.convoId;
-  coach.cancelled=false;
-  const ok = await coachEnsure();
-  if(coach.convoId!==conversationId || coach.cancelled){
-    coach.sending=false; $('#coachSend').disabled=false; $('#coachStop').style.display='none'; return;
-  }
-  if(!ok){ coachEl('AI 教练未就绪：请确认已联网，且在已发布的在线网页中打开（本地文件受域名授权限制）。','ai err'); coach.sending=false; $('#coachSend').disabled=false; $('#coachStop').style.display='none'; return; }
-  const aiEl = coachEl('','ai coach-typing');
-  let full='';
-  coach.abort = (typeof AbortController!=='undefined') ? new AbortController() : null;
-  try{
-    for await (const chunk of coach.cloud.llm.chat.completions.create({
-        model: coach.modelId, messages: msgs, stream: true, conversationId: conversationId,
-        stream_options:{ include_usage:true }, signal: coach.abort?coach.abort.signal:undefined })) {
-      if(coach.convoId!==conversationId) break;
-      const delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
-      if(delta && delta.content){ full += delta.content; aiEl.innerHTML = esc(full); $('#coachMsgs').scrollTop=$('#coachMsgs').scrollHeight; }
-    }
-    aiEl.classList.remove('coach-typing');
-    if(coach.convoId!==conversationId) return;
-    coach.history.push({ role:'user', content:text }, { role:'assistant', content:full });
-    if(coach.history.length>20) coach.history = coach.history.slice(-20);
-    coachSetStatus(full ? '' : '（空回复，可重试）');
-  }catch(err){
-    if(coach.convoId!==conversationId) return;
-    aiEl.classList.remove('coach-typing');
-    if(err && (err.name==='AbortError')){ aiEl.innerHTML = esc(full)+'<div class="hint" style="margin-top:6px">已停止生成</div>'; }
-    else { aiEl.classList.add('err'); aiEl.innerHTML = esc(full ? full+'\n\n' : '')+esc(coachErrText(err)); }
-    coachSetStatus('');
-  }finally{
-    coach.sending=false; $('#coachSend').disabled=false; $('#coachStop').style.display='none'; coach.abort=null;
-  }
-}
-function coachToggle(on){
-  const p=$('#coachPanel'); if(!p) return;
-  p.classList.toggle('on', on===undefined? !p.classList.contains('on') : on);
-  if(p.classList.contains('on') && !coach._welcomed){
-    coach._welcomed=true;
-    coachEl('你好，我是你的 AI 体能教练🏀\n默认只发送你的问题。若需要结合个人训练数据回答，请先勾选下方的共享选项。','ai');
-  }
-}
-if($('#coachFab')) $('#coachFab').addEventListener('click',function(){ coachToggle(); });
-if($('#coachClose')) $('#coachClose').addEventListener('click',function(){ coachToggle(false); });
-if($('#coachSend')) $('#coachSend').addEventListener('click',function(){ coachSend($('#coachText').value); });
-if($('#coachStop')) $('#coachStop').addEventListener('click',function(){ coach.cancelled=true; if(coach.abort) coach.abort.abort(); });
-function resetCoachConversation(){
-  if(coach.abort) coach.abort.abort();
-  coach.convoId='coach-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-  coach.history=[]; coach.contextKey=null;
-  $('#coachMsgs').textContent=''; coach._welcomed=false; coachSetStatus('');
-}
-if($('#coachNew')) $('#coachNew').addEventListener('click',function(){
-  resetCoachConversation(); coachToggle(true);
-});
-if($('#coachShareContext')) $('#coachShareContext').addEventListener('change',function(){
-  resetCoachConversation(); coachToggle(true);
-});
-if($('#coachText')) $('#coachText').addEventListener('keydown',function(e){
-  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); coachSend(this.value); }
-});
-$$('#coachQuick button').forEach(function(b){
-  b.addEventListener('click',function(){ coachToggle(true); coachSend(b.dataset.q); });
-});
 
 /* ================= 群聚组心率校准面板（按运动员实际心率实时调整） ================= */
 function hrCalVal(id){
@@ -1448,12 +1296,14 @@ if(state.migrationNotices&&state.migrationNotices.length)$('#planPreview').inner
 function updateSyncStatus(message){
  const el=$('#cloudSyncStatus');if(!el)return;
  const r=sharedSync&&sharedSync.record;
- el.textContent=sharedSync&&sharedSync.writing?'正在保存到本机…':sharedSync&&sharedSync.storageError?'本机保存失败 · 点击重试':message||(r&&r.conflict?'编辑冲突：点击处理':r&&r.pending?'已存本机 · 等待云端确认':'已同步 · 共享版本 '+(r?r.revision:0));
+ el.textContent=sharedSync&&sharedSync.storageError?'本机保存失败 · 请重试同步':
+  _saveTimer||sharedSync&&sharedSync.writing?'正在保存到本机…':
+  message||(r&&r.conflict?'编辑冲突 · 请处理本机修改':r&&r.pending?'已存本机 · 等待云端确认':r?'已同步 · 共享版本 '+r.revision:'正在连接云端…');
 }
 async function flushShared(){
  if(!sharedSync)return;
  try{await sharedSync.flush();updateSyncStatus();if(sharedSync.record.conflict)showSyncConflict();}
- catch(e){updateSyncStatus('待同步 · 网络或登录不可用，点击重试');}
+ catch(e){updateSyncStatus('待同步 · 网络或登录不可用，请重试同步');}
 }
 function showSyncConflict(){
  let box=$('#cloudConflict');if(box)return;
@@ -1468,13 +1318,12 @@ function showSyncConflict(){
 }
 async function startSharedWorkspace(){
  const labels={
-  storageFootnote:'两人共享云端数据 · 支持导出 Excel',
-  storageSummary:'已登录的两位成员共用一套训练数据；修改以左下角同步状态为准',
-  backupPurpose:'每周自动备份 · 支持手工导出',
-  backupGuide:'学生档案、计划、动作池和 RPE 记录在云端共享。换设备后用获准邮箱登录即可读取；另一端有更新时点击同步状态载入。每周四北京时间 20:00 自动备份到坚果云，维护者也可手动触发。导入备份会替换两人共享的数据。',
+  dataStorageGuide:'学生档案、计划、动作池与 RPE 记录保存在共享云端工作空间。同步状态与备份结果可在此统一查看。',
+  localCopyGuide:'仅在同步异常或需要维护时下载。副本包含当前页面的学生档案、计划、RPE、动作池与设置，可能含未同步修改；下载不会更新云端，也不包含数据库审计记录。在线版不提供全量导入，恢复时请联系维护者。',
   loginIntro:'填写用于计划与导出署名的教练信息。当前版本两人共用这份资料。',
   loginTip:'网站访问权限由邮箱登录控制；这里填写的是训练资料署名。训练数据会保存到共享云端工作空间。'
  };Object.keys(labels).forEach(function(id){const el=$('#'+id);if(el)el.textContent=labels[id];});
+ $('#cloudSyncCard').hidden=false;$('#cloudBackupCard').hidden=false;
  const blocker=document.createElement('div');blocker.className='cloud-blocker';blocker.id='cloudLoading';
  blocker.innerHTML='<div class="cloud-card"><h2>正在打开共享训练数据</h2><p id="cloudLoadingMessage">正在连接云端…</p><button id="cloudRetry" hidden>重试连接</button></div>';
  document.body.appendChild(blocker);
@@ -1499,20 +1348,23 @@ async function startSharedWorkspace(){
     // UI edits must never mutate the acknowledged snapshot or a pending request.
     state=sharedSync.record.draft?validateState(JSON.parse(JSON.stringify(sharedSync.record.draft))):defaultState();
     ready=true;blocker.remove();init();fillHRCal();
-    const badge=document.createElement('button');badge.id='cloudSyncStatus';badge.className='cloud-status';document.body.appendChild(badge);
-    badge.onclick=async function(){
-      if(sharedSync.storageError){if(!await saveStateNow())return;}
-      await flushShared();if(sharedSync.record.conflict)return;
-      if(_saveTimer || sharedSync.record.pending)return;
-      if(!confirm('重新载入云端最新数据？尚未保存的表单输入会丢失。'))return;
-      try{await sharedSync.read();location.reload();}catch(e){updateSyncStatus('连接失败，点击重试');}
+    $('#cloudSyncAction').onclick=async function(){
+      const button=this;button.disabled=true;
+      try{
+        if(!await saveStateNow())return;
+        await flushShared();if(sharedSync.record.conflict)return;
+        if(_saveTimer || sharedSync.record.pending || sharedSync.storageError)return;
+        if(!confirm('载入云端最新数据？尚未保存的表单输入会丢失。'))return;
+        if(await sharedSync.read())location.reload();
+      }catch(e){updateSyncStatus('连接失败 · 请重试同步');}
+      finally{button.disabled=false;}
     };
     updateSyncStatus();if(sharedSync.record.conflict)showSyncConflict();
     void showBackupControl();
     window.addEventListener('online',flushShared);
     setInterval(async function(){
      if(sharedSync.record.pending){await flushShared();return;}
-     try{const r=await fetch('/api/state',{redirect:'error',signal:AbortSignal.timeout(15000)});if(r.ok&&(await r.json()).revision!==sharedSync.record.revision)updateSyncStatus('云端有新版本 · 点击载入');}catch(e){updateSyncStatus('网络或登录不可用 · 点击重试');}
+     try{const r=await fetch('/api/state',{redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('cloud_unavailable');if((await r.json()).revision!==sharedSync.record.revision)updateSyncStatus('云端有新版本 · 请载入最新数据');}catch(e){updateSyncStatus('网络或登录不可用 · 请重试同步');}
     },30000);
    }catch(e){
     const localError=e.name==='QuotaExceededError'||/indexeddb|cached_revision/i.test(e.message)||sharedSync&&sharedSync.storageError;
@@ -1526,22 +1378,39 @@ async function startSharedWorkspace(){
 if(ONLINE_SHARED)void startSharedWorkspace();
 
 async function showBackupControl(){
+ const button=$('#cloudBackupNow'),refresh=$('#cloudBackupRefresh'),status=$('#cloudBackupStatus'),lastSuccess=$('#cloudBackupLastSuccess');
+ refresh.hidden=false;refresh.onclick=showBackupControl;
+ refresh.disabled=true;
  try{
-  const response=await fetch('/api/me',{redirect:'error'});if(!response.ok)return;
-  const me=await response.json();if(me.role!=='owner')return;
-  const button=document.createElement('button');button.id='cloudBackupNow';button.className='cloud-backup';button.textContent='备份到坚果云';
-  const status=await fetch('/api/backups',{redirect:'error'});
-  if(status.ok){const history=await status.json();const last=history.find(function(x){return x.success;});if(last)button.title='最近成功备份：'+new Date(last.created_at).toLocaleString();if(history[0]&&!history[0].success)button.textContent='最近备份失败 · 点击重试';}
+  const response=await fetch('/api/me',{redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error('身份确认失败');
+  const me=await response.json();
+  if(me.role!=='owner'){
+   button.hidden=true;refresh.hidden=true;
+   status.textContent='自动备份由服务端执行；最近备份结果和手动备份仅维护者可查看。';return;
+  }
+  button.hidden=false;
   button.onclick=async function(){
-   button.disabled=true;button.textContent='正在备份并校验…';
+   button.disabled=true;refresh.disabled=true;button.textContent='正在备份并校验…';
    try{
-    await flushShared();if(sharedSync.record.pending||sharedSync.record.conflict)throw new Error('请先处理待同步修改');
+    if(!await saveStateNow())throw new Error('本机保存失败，请先下载应急副本');
+    await flushShared();
+    if(_saveTimer||sharedSync.storageError||sharedSync.record.pending||sharedSync.record.conflict)throw new Error('请先处理待同步修改');
     const r=await fetch('/api/backups',{method:'POST',redirect:'error',signal:AbortSignal.timeout(180000)});
     const result=await r.json();if(!r.ok)throw new Error(result.error||'backup_failed');
-    button.textContent='备份已上传并校验';button.title=result.filename+' · SHA-256 '+result.sha256;toast('坚果云备份已上传，完整性校验通过','ok');
-   }catch(e){button.textContent='备份失败，点击重试';toast('备份未完成：'+e.message,'err');}
-   finally{button.disabled=false;}
+    status.textContent='备份已上传到坚果云，并通过完整性校验。';
+    lastSuccess.textContent='最近成功备份：'+new Date(result.exported_at||Date.now()).toLocaleString();
+    toast('坚果云备份已上传，完整性校验通过','ok');
+   }catch(e){status.textContent='本次手动备份未完成：'+e.message;toast('备份未完成：'+e.message,'err');}
+   finally{button.disabled=false;refresh.disabled=false;button.textContent='立即备份到坚果云';}
   };
-  document.body.appendChild(button);
- }catch(e){}
+  const historyResponse=await fetch('/api/backups',{redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!historyResponse.ok)throw new Error('无法读取备份记录');
+  const history=await historyResponse.json();
+  if(!Array.isArray(history))throw new Error('备份记录格式异常');
+  const last=history.find(function(x){return x.success;});
+  lastSuccess.textContent=last?'最近成功备份：'+new Date(last.created_at).toLocaleString():'尚无成功备份记录。';
+  status.textContent=history.length?(history[0].success?'最近一次备份成功，已通过完整性校验。':'最近一次备份失败，可由维护者手动重试。'):'尚无备份记录，可等待自动备份或立即备份。';
+ }catch(e){status.textContent='备份状态暂时不可用，请刷新重试。无法据此确认最近备份是否成功。';}
+ finally{refresh.disabled=false;}
 }

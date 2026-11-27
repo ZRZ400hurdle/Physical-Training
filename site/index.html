@@ -22,12 +22,12 @@
       <button class="nav-item" data-view="rpe"><span class="ico">◈</span>RPE 与自动调节</button>
       <button class="nav-item" data-view="library"><span class="ico">☰</span>动作库与器械<span class="badge" id="navLibCount">0</span></button>
       <button class="nav-item" data-view="refs"><span class="ico">▣</span>文献与依据</button>
+      <button class="nav-item" data-view="data"><span class="ico">▧</span>数据管理</button>
     </nav>
     <div class="sidebar-foot">
       <div class="coach-box"><div class="hint">当前教练</div><b id="coachName">教练</b><div class="hint" id="coachOrg">个人训练工作室</div>
         <button class="btn sm ghost" id="switchCoach" style="padding-left:0;margin-top:4px">切换 / 修改</button>
       </div>
-      <span id="storageFootnote">数据保存在本机浏览器<br>无需联网 · 支持导出 Excel</span>
     </div>
   </aside>
 
@@ -40,7 +40,6 @@
       </div>
       <div class="top-actions">
         <button class="btn sm" id="btnPrint">打印当前页</button>
-        <button class="btn primary sm" id="globalExport">导出完整 Excel</button>
       </div>
     </header>
 
@@ -48,7 +47,7 @@
 
       <!-- ---------- 概览 ---------- -->
       <section class="view active" id="view-overview">
-        <div class="coach-strip"><span>教练：<b id="ovCoach">教练</b></span><span class="hint" id="storageSummary">数据保存在本机浏览器；换设备请用「备份 / 导入」</span></div>
+        <div class="coach-strip"><span>教练：<b id="ovCoach">教练</b></span></div>
         <div class="grid g4" id="ovStats">
           <div class="stat"><div class="label">在册学生</div><div class="value" id="stStudents">0<span class="unit">人</span></div><div class="foot">点击左侧建立档案</div></div>
           <div class="stat"><div class="label">可用动作池</div><div class="value" id="stExercises">0<span class="unit">个</span></div><div class="foot">教练勾选后才会进入计划</div></div>
@@ -88,21 +87,49 @@
           <div class="card-body tight" id="ovSelected">尚未选择学生。</div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><h3><span class="dot"></span>数据备份与交接</h3><span class="hint" id="backupPurpose">换电脑 / 打包发给同事时使用</span></div>
-          <div class="card-body">
-            <div class="flex-wrap">
-              <button class="btn primary" id="backupBtn">备份全部数据（.json）</button>
-              <button class="btn" id="importBtn">导入备份</button>
-              <input type="file" id="importFile" accept=".json,application/json" style="display:none">
-              <button class="btn" id="exportAllBtn2">导出 Excel 报告</button>
+      </section>
+
+      <!-- ---------- 数据管理 ---------- -->
+      <section class="view" id="view-data">
+        <div class="data-intro">
+          <h3>训练数据，统一管理</h3>
+          <p class="hint" id="dataStorageGuide">当前为离线版，数据保存在此浏览器。此处可下载本机副本；离线数据不会自动上传到在线工作台。</p>
+        </div>
+        <div class="grid g2">
+          <div class="card" id="cloudSyncCard" hidden>
+            <div class="card-head"><h3><span class="dot"></span>云端同步</h3><span class="hint">日常自动保存</span></div>
+            <div class="card-body data-stack">
+              <p id="cloudSyncStatus" class="data-status" role="status" aria-live="polite">正在连接云端…</p>
+              <p class="hint">两位成员共用同一份训练数据。换设备用获准邮箱登录即可，无需导入文件。</p>
+              <button class="btn" id="cloudSyncAction" type="button">重试同步 / 载入最新数据</button>
+              <p class="hint">另一端有更新时，在这里载入。载入前会提示确认，尚未保存的表单输入不会保留。</p>
             </div>
-            <div class="hint" id="backupGuide" style="margin-top:12px;line-height:1.9">
-              学生档案、计划、动作池与 RPE 记录保存在<b>当前浏览器</b>里，不写在文件中。把文件夹打包发给别人，对方可以正常使用，但看到的是空白工作台；
-              若要把你的学生数据一起交出去，请先点<b>备份全部数据</b>，对方打开工作台后点<b>导入备份</b>即可完整恢复。
+          </div>
+          <div class="card" id="cloudBackupCard" hidden>
+            <div class="card-head"><h3><span class="dot"></span>坚果云备份</h3><span class="hint">独立恢复副本</span></div>
+            <div class="card-body data-stack">
+              <p class="hint">服务端每周四北京时间 20:00 自动备份，无需保持网页打开。需要恢复误删或异常数据时，由维护者核对后处理。</p>
+              <p id="cloudBackupStatus" role="status" aria-live="polite">正在读取备份状态…</p>
+              <p class="hint" id="cloudBackupLastSuccess"></p>
+              <div class="flex-wrap">
+                <button class="btn primary" id="cloudBackupNow" type="button" hidden>立即备份到坚果云</button>
+                <button class="btn" id="cloudBackupRefresh" type="button" hidden>刷新备份状态</button>
+              </div>
             </div>
           </div>
         </div>
+        <details class="card data-emergency">
+          <summary>本机应急副本<span class="hint"> · 同步异常时保留当前页面数据</span></summary>
+          <div class="card-body data-stack">
+            <p class="hint" id="localCopyGuide">下载学生档案、计划、RPE、动作池与设置的 JSON 副本，供离线迁移或维护时恢复。它可能包含尚未同步的修改；不会更新云端，也不包含数据库审计记录。</p>
+            <div><button class="btn" id="backupBtn" type="button">下载本机应急副本（JSON）</button></div>
+            <div id="offlineImportControls" hidden>
+              <p class="hint">仅离线版支持从工作台 JSON 副本恢复，会覆盖此浏览器的全部训练数据。坚果云数据库备份由维护者使用专用流程恢复。</p>
+              <button class="btn" id="importBtn" type="button">恢复离线数据（JSON）</button>
+              <input type="file" id="importFile" accept=".json,application/json" hidden>
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- ---------- 学生档案 ---------- -->
@@ -222,8 +249,9 @@
         <div class="card">
           <div class="card-head">
             <h3><span class="dot"></span>逐日计划预览</h3>
-            <div class="flex"><span class="hint" id="planMeta"></span><button class="btn sm" id="exportPlanBtn">导出此计划 Excel</button></div>
+            <div class="flex"><span class="hint" id="planMeta"></span><button class="btn sm" id="exportPlanBtn" aria-describedby="planExportGuide">下载当前计划（Excel）</button></div>
           </div>
+          <p class="hint plan-export-guide" id="planExportGuide">下载当前选中计划的日历、逐日训练内容、专项体能，以及该学生的实际负荷记录和文献依据，供查看、打印或发给学生。</p>
           <div class="card-body" id="planPreview"><div class="empty"><div class="big">▤</div>尚未生成计划</div></div>
         </div>
       </section>
@@ -484,35 +512,6 @@
 </div>
 
 <div class="toast-wrap" id="toastWrap"></div>
-
-<!-- ============ AI 教练（云端大模型，免密钥） ============ -->
-<button class="coach-fab" id="coachFab" title="AI 教练">🏀<span>AI 教练</span></button>
-<div class="coach-panel" id="coachPanel">
-  <div class="coach-head">
-    <div><b>AI 教练</b><div class="coach-sub" id="coachSub">实时解答，可选择共享个人训练数据</div></div>
-    <div>
-      <button class="coach-mini" id="coachNew" title="新对话">新对话</button>
-      <button class="x" id="coachClose">×</button>
-    </div>
-  </div>
-  <div class="coach-quick" id="coachQuick">
-    <button data-q="今天训练前需要注意什么？按我今天的计划说。">今天注意什么</button>
-    <button data-q="我昨天深蹲 RPE 打到 9.5，下一次该怎么调？">RPE 偏高怎么调</button>
-    <button data-q="帮我解释一下体能日为什么不再安排力量训练。">体能日为何不加力量</button>
-    <button data-q="最近睡眠差、静息心率高，这周计划要不要降量？">疲劳了怎么降量</button>
-  </div>
-  <div class="coach-msgs" id="coachMsgs"></div>
-  <div class="coach-input">
-    <label class="hint" style="display:block;margin-bottom:8px"><input type="checkbox" id="coachShareContext"> 允许将当前运动员的体测、心率、训练计划与最近 RPE 记录发送给 WorkBuddy 云端 AI（不附带姓名字段）。</label>
-    <div class="hint" style="margin-bottom:8px">发送的问题会交给云端处理；默认不附带个人训练数据，请勿在问题中填写不愿分享的信息。</div>
-    <textarea id="coachText" rows="2" placeholder="问 AI 教练：动作、强度、疲劳、降阶替代…"></textarea>
-    <div class="coach-bar">
-      <span class="coach-status" id="coachStatus"></span>
-      <button class="btn sm" id="coachStop" style="display:none">停止</button>
-      <button class="btn primary sm" id="coachSend">发送</button>
-    </div>
-  </div>
-</div>
 
 <script src="data.js"></script>
 <script src="training.js"></script>
