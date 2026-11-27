@@ -355,3 +355,40 @@ test('estimated power stays behind its projected load without confirming output'
   assert.equal(later.plannedWeight,original);
   assert.equal(later.loadEstimate.method,'related');
 });
+
+test('traditional mid-thigh pull 3×3 uses 150% of measured power clean, not pull max', () => {
+  const config = { phaseWeeks: { gpp: 4, power: 0, speed: 0, conversion: 0 }, available: engine.CURATED.filter(id => id !== "kb_swing") };
+  const [s,p] = make({}, config);
+  const d = days(p,'gpp','elastic').find(x => row(x,'mid_thigh_pull'));
+  const pull = row(d,'mid_thigh_pull');
+  assert.equal(pull.dose, '3×3');
+  assert.equal(pull.weight, 150);
+  assert.equal(pull.plannedPct, 150);
+  assert.equal(pull.loadEstimate.anchorId, 'power_clean');
+  assert.match(pull.intensity, /150% 高翻实测1RM/);
+  const at = locate(p,d,'mid_thigh_pull');
+  assert.ok(engine.chooseMode(s,p,...at,'cluster15'));
+  assert.equal(pull.weight, 95); // 80% of the pull's own 120 kg, equipment rounding
+  assert.ok(engine.chooseMode(s,p,...at,'trad5'));
+  assert.equal(pull.dose, '3×5');
+  assert.equal(pull.weight, 92.5);
+  assert.ok(engine.chooseMode(s,p,...at,'trad3'));
+  assert.equal(pull.weight, 150);
+  const h = engine.feedback(s,p,...at,completed(pull,{rpe:9}));
+  assert.ok(h.nextWeight < 150);
+  const [,noClean]=make({clean:null},config);
+  const fallback=days(noClean,'gpp','elastic').find(x=>row(x,'mid_thigh_pull'));
+  assert.equal(row(fallback,'mid_thigh_pull').weight,95);
+});
+
+test('mid-thigh pull 3×5 is unchanged by default; switching to 3×3 gets the 150% opener and keeps the gate', () => {
+  const [s,p]=make({olyFocus:'pull'});
+  const d=days(p,'speed')[0], r=row(d,'mid_thigh_pull'), at=locate(p,d,'mid_thigh_pull');
+  assert.equal(r.dose,'3×5');
+  assert.equal(r.weight,90);
+  assert.ok(engine.chooseMode(s,p,...at,'trad3'));
+  assert.equal(r.weight,150);
+  assert.equal(r.policy.gate,true);
+  const result=engine.feedback(s,p,...at,completed(r));
+  assert.equal(result.nextWeight,150);
+});

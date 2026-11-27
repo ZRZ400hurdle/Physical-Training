@@ -2089,9 +2089,20 @@ const TrainingEngine = (function () {
       && !h.pain && !h.deload && n(h.nextWeight) != null && (!reset || h.time > reset))
       .sort((a, b) => b.date.localeCompare(a.date) || String(b.time).localeCompare(String(a.time)))[0];
   }
+  function midThighOpening(s, id, sets, reps, policy, context, resetIndex = false) {
+    if (!context.midThighCleanOpening || id !== "mid_thigh_pull" || sets !== 3 || reps !== 3
+      || policy.key !== "mid-thigh-traditional" || !measured(s, "power_clean")) return policy;
+    // Use the clean as the percentage denominator, not as a middle-thigh-pull 1RM.
+    return { ...policy, key: "mid-thigh-3x3-clean", referenceLift: "power_clean", index: resetIndex ? 0 : policy.index, start: 150, cap: 150 + (policy.cap - policy.start) };
+  }
   function plannedLoad(s, row, context, keepForecast) {
     const id = row.liftId, q = row.policy, power = row.kind === "power", step = increment(id, row.unit);
-    const ref = calibration(s, row, context), e = estimate(s, id, context), h = compareHistory(s, row, context);
+    const ref = calibration(s, row, context), referenceMax = q.referenceLift && measured(s, q.referenceLift);
+    // If the coach has since cleared the clean test, keep the saved denominator rather than relabeling a pull max as a clean max.
+    const cleanMax = referenceMax || (q.referenceLift && row.loadEstimate?.method === "anchor" && row.rm);
+    const e = q.referenceLift ? cleanMax ? { value: cleanMax, method: "anchor", basis: "高翻实测1RM（中腿拉开把基准）", anchorId: q.referenceLift } : null
+      : estimate(s, id, context);
+    const h = compareHistory(s, row, context);
     const carry = accessoryHistory(s, row, context);
     const level = profile(s).level;
     const provisional = !e || e.method === "related";
@@ -2125,7 +2136,7 @@ const TrainingEngine = (function () {
       }
     } else if (e && nominal != null && basis === e.basis) {
       pct = q.gate ? q.start : nominal;
-      if (power && e.method !== "measured") {
+      if (power && e.method !== "measured" && e.method !== "anchor") {
         const cap = e.method === "same" ? ref.weight / e.value * 100 : q.gate ? 65 : 75;
         pct = Math.min(pct, cap);
       }
@@ -2134,8 +2145,8 @@ const TrainingEngine = (function () {
     const plannedWeight = keepForecast && row.plannedWeight != null ? row.plannedWeight : scale(kg), weight = scale(current);
     const loadEstimate = keepForecast ? row.loadEstimate : e && q.openingWeight == null ? { ...e, value: Math.round(e.value * 10) / 10 } : null;
     const forecastSource = keepForecast && row.plannedSource ? row.plannedSource : basis;
-    const target = nominal != null && loadEstimate ? "目标 " + pctLabel(nominal) + (loadEstimate.method === "measured" ? " 实测1RM · " : " e1RM · ") : "";
-    const cue = (provisional && !use ? "；估算或轻量起点，首组按目标RPE和动作质量校准" : "") + (q.gate ? "；加重前须确认技术和功率损失≤5%" : power ? "；输出或技术变差即停" : "");
+    const target = nominal != null && loadEstimate ? "目标 " + pctLabel(nominal) + (loadEstimate.method === "anchor" ? " 高翻实测1RM · " : loadEstimate.method === "measured" ? " 实测1RM · " : " e1RM · ") : "";
+    const cue = (e?.method === "anchor" && !use ? "；先用热身组验证，技术或速度下降就减重" : provisional && !use ? "；估算或轻量起点，首组按目标RPE和动作质量校准" : "") + (q.gate ? "；加重前须确认技术和功率损失≤5%" : power ? "；输出或技术变差即停" : "");
     return { weight, plannedWeight, rm: e && q.openingWeight == null ? e.value : null, loadEstimate, plannedPct: nominal, workingPct: pct,
       source: use ? "同动作反馈 " + use.date : basis, plannedSource: forecastSource,
       intensity: target + "计划首组 " + formatLoad(id, plannedWeight, row.unit) + (weight !== plannedWeight ? " · 当前首组 " + formatLoad(id, weight, row.unit) : "")
@@ -2203,7 +2214,8 @@ const TrainingEngine = (function () {
     const st = struct(Math.max(1, Math.round(sets * (1 - context.drop))), reps);
     const baseNote = e.cues + (opts.note ? "；" + opts.note : "");
     const row = { id: context.date + "-" + id + (opts.segment ? "-" + opts.segment : ""), segment: opts.segment, exerciseId: id, liftId: id, name: e.name, kind, g: group, group,
-      struct: st, repMin: reps, repMax: opts.max || reps, unit: unit(id), perSide, baseNote, policy,
+      struct: st, repMin: reps, repMax: opts.max || reps, unit: unit(id), perSide, baseNote,
+      policy: midThighOpening(s, id, sets, reps, policy, context),
       traditional: { struct: { ...st }, policy }, deload: !!context.drop,
       olySwitch: kind === "power" && DUAL.includes(id) && !context.drop && profile(s).skills === "advanced",
       modeSource: "default", status: "planned", alt: opts.alt || { down: [], up: [] } };
@@ -2247,7 +2259,7 @@ const TrainingEngine = (function () {
       p.ready !== "normal" || (heavySpecial && type !== "core") ? .30 : 0,
       type === "elastic" && (jumpLoad >= 160 || c.specHours >= 14) ? .30 : 0,
       p.level === 0 && (type === "lower" || type === "elastic") ? .25 : 0);
-    const context = { phase, week: w, date, drop, loadModel: VERSION };
+    const context = { phase, week: w, date, drop, loadModel: VERSION, midThighCleanOpening: true };
     const rows = [], warnings = [];
     const available = (ids) => ids.filter((id) => !rows.some((r) => r.exerciseId === id) && allowed(id, s, c));
     const add = (ids, group, kind, sets, reps, policy, opts) => {
@@ -2259,7 +2271,7 @@ const TrainingEngine = (function () {
         ? rir(policy.key + "-alternative", false) : policy;
       if (kind === "power" && phase !== "gpp" && !["mb_chest_pass", "mb_rotational_throw"].includes(id)) policyForLift = { ...policyForLift, gate: true };
       if (policyForLift.byExposure) {
-        const key = [phase, id, policyForLift.key].join("|");
+        const key = [phase, id, midThighOpening(s, id, sets, reps, policyForLift, context).key].join("|");
         const previous = exposures.get(key);
         const index = !previous ? 0 : previous.index + (!drop && previous.week !== week ? 1 : 0);
         policyForLift = { ...policyForLift, index };
@@ -2558,6 +2570,7 @@ const TrainingEngine = (function () {
       row.repMin = row.repMax = row.struct.reps;
       row.policy = preset === "trad5" && base.policy.start != null
         ? { ...base.policy, start: 77.5, key: base.policy.key + "-trad5" } : base.policy;
+      if (row.struct.reps === 3) row.policy = midThighOpening(s, row.liftId, 3, 3, row.policy, day.context, base.struct.reps !== 3);
       delete row.clusterStartWeek;
     }
     row.modeSource = origin;
@@ -2652,7 +2665,7 @@ const TrainingEngine = (function () {
         nextPct = Math.min(q.cap, actualPct + 2.5);
         nextWeight = round(rm * nextPct / 100, step);
         nextReps = row.repMin;
-        action = nextPct > actualPct ? "合格：下次目标加2.5个1RM百分点（不超过计划上限）" : "已达到本组次负荷上限，保持或切换下一处方";
+        action = nextPct > actualPct ? "合格：下次目标加2.5个" + (q.referenceLift ? "高翻1RM" : "1RM") + "百分点（不超过计划上限）" : "已达到本组次负荷上限，保持或切换下一处方";
       } else if (q.start != null && !(v6 && weight > 0 && rpe < row.targetRpe && firstRir !== 1)) {
         action = "未校准e1RM且余量不足以确认加重，先维持";
       } else if (!q.holdIncrease && (weight > 0 || (v6 && ["landmine_press", "explosive_landmine_press", "weighted_pushup"].includes(row.liftId) && rpe < row.targetRpe)) && (!q.fixedRir || firstRir == null || firstRir >= 2)) {
