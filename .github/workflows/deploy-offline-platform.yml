@@ -31,6 +31,8 @@ jobs:
         run: python3 scripts/build.py --check
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload offline-platform artifact
         uses: actions/upload-pages-artifact@v3
         with:

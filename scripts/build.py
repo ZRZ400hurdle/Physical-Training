@@ -143,8 +143,8 @@ self.addEventListener('fetch', (e) => {{
 
 
 def outputs():
-    files = {name: (ROOT / name).read_bytes() for name in SOURCE}
-    readme_bytes = (ROOT / '使用说明.txt').read_bytes()
+    files = {name: (ROOT / name).read_bytes().replace(b'\r\n', b'\n') for name in SOURCE}
+    readme_bytes = (ROOT / '使用说明.txt').read_bytes().replace(b'\r\n', b'\n')
     html = files['index.html'].decode('utf-8')
     replacements = {
         '<link rel="stylesheet" href="styles.css">':

@@ -1,4 +1,4 @@
-const CACHE = 'pt-offline-ca95f5dbb86a';
+const CACHE = 'pt-offline-13e997865386';
 const ASSETS = ["./", "./index.html", "./styles.css", "./data.js", "./typing.js", "./training.js", "./cloud-sync.js", "./app.js", "./offline-pwa.js", "./manifest.webmanifest", "./icon.svg", "./篮球体能训练工作台_单文件版.html", "./使用说明.txt"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
