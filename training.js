@@ -1,19 +1,26 @@
 /* Pure training policy. Evidence identifiers refer to docs/research/. No DOM or storage. */
 "use strict";
 const TrainingEngine = (function () {
-  const VERSION = 6;
-  const currentPolicy = (plan) => [4, 5, VERSION].includes(plan?.engineVersion);
+  const VERSION = 7;
+  const currentPolicy = (plan) => [4, 5, 6, VERSION].includes(plan?.engineVersion);
+  const modernLoad = (m) => [6, VERSION].includes(m);
   const NEW_DEFAULTS = ["weighted_pullup", "rocket_push", "explosive_landmine_press", "tuck_jump"];
   const DUAL = [
     "mid_thigh_pull",
     "power_clean",
+    "hang_power_clean",
     "push_press_behind_neck",
   ];
+  /* 2026-11-29：扣篮/弹跳专项的减速制动与防伤强化动作（动作库新增，旧计划不受影响） */
+  const DECEL_IDS = ["snap_down", "sl_drop_landing", "lateral_bound_stick", "cut_45_stick", "penultimate_brake", "approach_jump_stick", "sprint_to_stop", "lateral_decel_cut"];
+  const PREHAB_IDS = ["spanish_squat_iso", "reverse_nordic", "tib_raise", "soleus_iso", "sl_balance_reach", "band_external_rotation", "prone_ytw", "eccentric_split_squat", "iso_soleus_hold", "hip_airplane"];
+  const ADDED_LIBRARY = [...DECEL_IDS, ...PREHAB_IDS];
+  const LIBRARY_VERSION = 8;
   const INTRODUCED = "weighted_step_up rack_quarter_squat high_pull jump_rope step_up clean_pull hang_power_clean push_press assisted_pullup".split(" ");
   const CURATED =
     "back_squat deadlift bench_press incline_bench db_bench db_deadbug_press weighted_pushup ohp push_press_behind_neck split_jerk landmine_press front_squat rdl single_leg_rdl bulgarian_split_squat reverse_lunge walking_lunge quarter_squat split_quarter_squat box_squat power_clean power_snatch mid_thigh_pull mid_thigh_jump barbell_squat_jump kb_swing db_snatch depth_jump drop_jump drop_landing bounds single_leg_hop pogo_jump straight_knee_jump box_jump squat_jump broad_jump cm_jump pullup lat_pulldown db_row barbell_row nordic_curl leg_curl standing_calf_raise seated_calf_raise copenhagen face_pull hip_thrust goblet_squat split_squat kb_deadlift pushup sprint_10m sprint_30m decel_drill change_of_direction reactive_agility lateral_bound sled_push mb_chest_pass mb_rotational_throw dead_bug plank side_plank pallof_press bear_crawl rowing air_bike interval_run".split(
       " ",
-    ).concat(INTRODUCED, NEW_DEFAULTS);
+    ).concat(INTRODUCED, NEW_DEFAULTS, ADDED_LIBRARY);
   const POWER = [
     "power_clean",
     "power_snatch",
@@ -44,6 +51,7 @@ const TrainingEngine = (function () {
     deadlift: "deadlift",
     bench_press: "bench",
     power_clean: "clean",
+    hang_power_clean: "hangClean",
     push_press_behind_neck: "pushpress",
     split_jerk: "jerk",
     power_snatch: "snatch",
@@ -57,7 +65,7 @@ const TrainingEngine = (function () {
     speed: { summary: "3种增强式 ×4组；一种举重衍生项3×5，再高翻；1/4蹲4×8、箱蹲5×5、保加利亚蹲与RDL各4×8。" },
     conversion: { summary: "保留专项跳、举重衍生和少量力量，用比赛距离与输出质量控制训练量。" },
   };
-  const RULES = "五类主课：上肢爆发推、上肢绝对力量推、下肢爆发、下肢绝对力量、上肢拉。核心与Met按需收尾，专项体能单列。先预排首组公斤数，后按RIR、完成度与功率校准。仅颈后急推、中腿拉、高翻可切换群聚1×15；新课默认传统组。";
+  const RULES = "五类主课：上肢爆发推、上肢绝对力量推、下肢爆发、下肢绝对力量、上肢拉。核心与Met按需收尾，专项体能单列。先预排首组公斤数，后按RIR、完成度与功率校准。颈后急推、高翻（地面/悬垂）、中腿拉可在生成计划时预设群聚1×15（单次间歇默认15 s，按实时心率延长），也可在本课切换；群聚下次负荷按RPE+心率共同调控。中腿拉3×3=150%悬垂高翻1RM，其他组次按普列平表反推基线后取负荷；高抓1RM缺测时默认=高翻1RM×60%。每节下肢课含减速制动、每节课含一项防伤强化；五维分型只调整补强顺序与侧重。";
   const n = (x) =>
     Number.isFinite(Number(x)) && x !== "" && x != null ? Number(x) : null;
   const round = (x, step = 2.5) => Math.round(x / step) * step;
@@ -195,6 +203,8 @@ const TrainingEngine = (function () {
           "mb_chest_pass",
           "mb_rotational_throw",
           "landmine_press",
+          "band_external_rotation",
+          "prone_ytw",
         ].includes(id))
     )
       return false;
@@ -202,6 +212,7 @@ const TrainingEngine = (function () {
       p.knee &&
       (e.tags.includes("弹跳") ||
         ["jump_rope", "bounds", "weighted_step_up", "step_up", "rack_quarter_squat", "nordic_curl", "copenhagen", ...POWER.filter((k) => !["mb_chest_pass", "mb_rotational_throw"].includes(k))].includes(id) ||
+        [...DECEL_IDS, "spanish_squat_iso", "reverse_nordic", "eccentric_split_squat", "drop_landing", "decel_drill"].includes(id) ||
         [
           "back_squat",
           "front_squat",
@@ -244,6 +255,10 @@ const TrainingEngine = (function () {
         "quarter_squat",
         "split_quarter_squat",
         "barbell_squat_jump",
+        "sl_drop_landing",
+        "approach_jump_stick",
+        "cut_45_stick",
+        "reverse_nordic",
       ].includes(id)
     )
       return false;
@@ -261,6 +276,8 @@ const TrainingEngine = (function () {
         "split_jerk",
         "push_press",
         "push_press_behind_neck",
+        "sl_drop_landing",
+        "approach_jump_stick",
       ].includes(id)
     )
       return false;
@@ -298,12 +315,14 @@ const TrainingEngine = (function () {
       "seated_calf_raise",
       "standing_calf_raise",
       "db_snatch",
+      "eccentric_split_squat",
+      "iso_soleus_hold",
     ].includes(id)
       ? "kg/手"
       : ["weighted_pushup", "weighted_pullup"].includes(id)
         ? "kg外加"
         : ["landmine_press", "explosive_landmine_press"].includes(id) ? "kg杠端加片"
-        : id === "assisted_pullup" ? "kg减载" : ["pullup", "nordic_curl", "copenhagen", "pushup", "inverted_row", "step_up"].includes(id)
+        : id === "assisted_pullup" ? "kg减载" : ["pullup", "nordic_curl", "copenhagen", "pushup", "inverted_row", "step_up", "hip_airplane"].includes(id)
           ? "自重/外加kg"
           : "kg总重";
   }
@@ -489,11 +508,27 @@ const TrainingEngine = (function () {
   const RESERVE_JUMPS = ["jump_rope", "pogo_jump", "bounds", "drop_jump"];
   const FAST_JUMPS = ["tuck_jump", "cm_jump", "broad_jump", "box_jump", "lateral_bound", "single_leg_hop", "depth_jump"];
   const JUMP_DOSE = { jump_rope: "20s", pogo_jump: "12", bounds: "6步", drop_jump: "4", lateral_bound: "4/侧", single_leg_hop: "4/侧" };
+  const DECEL_STAGE = {
+    gpp: ["snap_down", "drop_landing"],
+    power: ["sl_drop_landing", "lateral_bound_stick", "snap_down"],
+    speed: ["decel_drill", "cut_45_stick", "penultimate_brake"],
+    conversion: ["approach_jump_stick", "decel_drill", "cut_45_stick"],
+  };
+  const DECEL_DOSE = { snap_down: "4", drop_landing: "4", sl_drop_landing: "3/侧", lateral_bound_stick: "3/侧", decel_drill: "2（10–15 m加速→3步内制动）",
+    cut_45_stick: "2/侧", penultimate_brake: "3", approach_jump_stick: "2" };
+  const PREHAB_POOL = {
+    lower: ["nordic_curl", "spanish_squat_iso", "tib_raise", "copenhagen", "reverse_nordic", "soleus_iso", "sl_balance_reach"],
+    elastic: ["spanish_squat_iso", "soleus_iso", "tib_raise", "sl_balance_reach", "copenhagen"],
+    pushPower: ["band_external_rotation", "prone_ytw"], pushStrength: ["prone_ytw", "band_external_rotation"], pull: ["prone_ytw", "band_external_rotation"],
+  };
+  const PREHAB_DOSE = { nordic_curl: "4–6（慢放离心）", spanish_squat_iso: "30–45s", tib_raise: "15", copenhagen: "20–30s/侧", reverse_nordic: "6",
+    soleus_iso: "30s/侧", sl_balance_reach: "4/方向/侧", band_external_rotation: "12–15/侧", prone_ytw: "8（每个字母）" };
   const FOCUS = {
     squat: ["蹲力/下肢力量", /深蹲|下肢力量|股四|蹲力|膝主导/, ["reverse_lunge", "split_squat", "goblet_squat"]],
     posterior: ["后链/腘绳", /后链|腘绳|髋伸|臀弱/, ["nordic_curl", "leg_curl", "single_leg_rdl", "hip_thrust"]],
     unilateral: ["单腿/左右差", /单腿|单侧|左右差|不对称/, ["weighted_step_up", "single_leg_rdl", "reverse_lunge", "step_up"]],
-    ankle: ["踝弹性/落地制动", /脚踝|踝|小腿|落地|制动|缓冲/, ["standing_calf_raise", "seated_calf_raise"]],
+    ankle: ["踝弹性/落地制动", /脚踝|踝|小腿|落地|缓冲/, ["standing_calf_raise", "seated_calf_raise", "iso_soleus_hold"]],
+    decel: ["减速制动/防伤", /减速|制动|急停|变向|防伤|ACL|离心/, ["eccentric_split_squat", "nordic_curl", "copenhagen", "iso_soleus_hold", "hip_airplane"]],
     adductor: ["内收肌", /内收|腹股沟/, ["copenhagen"]],
     push: ["上肢推力", /上肢推|推力|卧推|推弱|对抗/, ["weighted_pushup", "incline_bench", "landmine_press", "pushup"]],
     pull: ["上肢拉力/肩胛", /上肢拉|拉力|拉弱|引体|肩胛|上背/, ["db_row", "lat_pulldown", "face_pull"]],
@@ -504,7 +539,7 @@ const TrainingEngine = (function () {
   };
   const weekday = (d) => WEEKDAYS[new Date(d + "T12:00:00Z").getUTCDay()];
   const rotation = (ids, seed) => ids.map((_, i) => ids[(i + seed) % ids.length]);
-  const UNILATERAL = new Set(["weighted_step_up", "step_up", "reverse_lunge", "split_squat", "bulgarian_split_squat", "single_leg_rdl", "db_row"]);
+  const UNILATERAL = new Set(["weighted_step_up", "step_up", "reverse_lunge", "split_squat", "bulgarian_split_squat", "single_leg_rdl", "db_row", "eccentric_split_squat", "hip_airplane"]);
   const pctLabel = (v) => Number(v.toFixed(1)) + "%";
   function weakness(s, sport, role) {
     const keys = Object.keys(FOCUS).filter((key) => FOCUS[key][1].test(s.goals || ""));
@@ -514,6 +549,8 @@ const TrainingEngine = (function () {
       keys.unshift(s.weakness);
     }
     if (n(s.pullup) !== null && n(s.pullup) < 5 && !keys.includes("pull")) keys.push("pull");
+    /* 五维分型配套：插在教练/目标指定之后、项目位置默认之前，只改变补强顺序 */
+    (s.typingAdjust?.deficits || []).forEach((k) => { if (Object.hasOwn(FOCUS, k) && !keys.includes(k)) keys.push(k); });
     const inferred = sport === "football" ? ["posterior", "adductor"] : sport === "volleyball" ? ["ankle", "pull"] : role === "inside" ? ["squat", "push"] : ["unilateral", "ankle"];
     return [...new Set([...keys, ...inferred])];
   }
@@ -622,7 +659,8 @@ const TrainingEngine = (function () {
     db_deadbug_press: [["bench_press", .15], ["ohp", .20]], weighted_pushup: [["bench_press", .13]],
     landmine_press: [["ohp", .40], ["bench_press", .21]], explosive_landmine_press: [["ohp", .36], ["bench_press", .18]],
     power_clean: [["hang_power_clean", .93], ["power_snatch", 1.06], ["back_squat", .42], ["deadlift", .36]],
-    power_snatch: [["power_clean", .64], ["back_squat", .30]], hang_power_clean: [["power_clean", .82], ["back_squat", .36]],
+    power_snatch: [["power_clean", .60], ["hang_power_clean", .60], ["back_squat", .30]], hang_power_clean: [["power_clean", .82], ["back_squat", .36]],
+    eccentric_split_squat: [["back_squat", .11], ["split_squat", .85]], iso_soleus_hold: [["back_squat", .11], ["seated_calf_raise", .90]],
     mid_thigh_pull: [["power_clean", 1.0], ["deadlift", .62], ["back_squat", .60]], clean_pull: [["power_clean", .95], ["deadlift", .55]],
     high_pull: [["power_clean", .74], ["deadlift", .40]], mid_thigh_jump: [["power_clean", .35], ["back_squat", .20]],
     barbell_squat_jump: [["back_squat", .27]], kb_swing: [["deadlift", .16], ["back_squat", .15], ["power_clean", .20]],
@@ -635,7 +673,7 @@ const TrainingEngine = (function () {
     db_row: [["barbell_row", .37], ["pull-system", .30]], face_pull: [["pull-system", .14], ["lat_pulldown", .22]],
     pallof_press: [["lat_pulldown", .15], ["bench_press", .10]],
   };
-  const BODY_LOAD = new Set(["pullup", "pushup", "nordic_curl", "copenhagen", "step_up", "inverted_row", "dead_bug", "side_plank", "plank", "bear_crawl"]);
+  const BODY_LOAD = new Set(["pullup", "pushup", "nordic_curl", "copenhagen", "step_up", "inverted_row", "dead_bug", "side_plank", "plank", "bear_crawl", "hip_airplane"]);
   const LIGHT_BARS = new Set(["power_clean", "hang_power_clean", "power_snatch", "split_jerk", "push_press", "push_press_behind_neck", "rocket_push", "barbell_squat_jump", "mid_thigh_jump"]);
   const increment = (id, u) => ex(id)?.equip.includes("mb") || u === "kg/手" ? 1 : 2.5;
   const pctForReps = (reps, target) => Math.min(.88, 30 / (30 + reps + (10 - target)));
@@ -657,6 +695,15 @@ const TrainingEngine = (function () {
   function estimate(s, id, context) {
     const own = directEstimate(s, id, context);
     if (own) return own;
+    if (id === "power_snatch") {
+      // 教练默认：高抓1RM缺测时 = 高翻1RM × 60%（按主选变式优先，否则地面高翻优先、其次悬垂高翻）。
+      const floor = !(s.exerciseHolds || []).includes("power_clean") ? measured(s, "power_clean") : null;
+      const hang = !(s.exerciseHolds || []).includes("hang_power_clean") ? measured(s, "hang_power_clean") : null;
+      const preferHang = s.cleanVariant === "hang" || (!s.cleanVariant && s.olyFocus === "hang_clean");
+      const pick = preferHang ? (hang || floor) : (floor || hang);
+      const useHang = preferHang ? !!hang : !floor && !!hang;
+      if (pick) return { value: pick * SNATCH_FROM_CLEAN, method: "derived", basis: "默认高抓1RM＝" + (useHang ? "悬垂" : "地面") + "高翻1RM×60%", anchorId: useHang ? "hang_power_clean" : "power_clean" };
+    }
     for (const [source, ratio] of LOAD_PRIORS[id] || []) {
       if ((s.exerciseHolds || []).includes(source)) continue;
       const anchor = source === "pull-system" ? pullSystem(s) : directEstimate(s, source, context);
@@ -688,31 +735,90 @@ const TrainingEngine = (function () {
       && !h.pain && !h.deload && n(h.nextWeight) != null && (!reset || h.time > reset))
       .sort((a, b) => b.date.localeCompare(a.date) || String(b.time).localeCompare(String(a.time)))[0];
   }
+  /* 普列平表（Prilepin）：强度带 → 每组次数、最佳总次数与总次数范围。
+     用途：中腿拉以 3×3 = 150% 悬垂高翻1RM 为基线，按 3×3 在表中的强度反推「中腿拉基线极限重量」，
+     再按目标组次在表中的强度取负荷。百分比在带内按总次数线性插值（少于最佳总次数→偏上沿，多于→偏下沿）。 */
+  const PRILEPIN = [
+    { lo: 90, hi: 95, reps: [1, 2], opt: 7, range: [4, 10], label: "≥90%（1–2次/组，总4–10，最佳7）" },
+    { lo: 80, hi: 90, reps: [2, 4], opt: 15, range: [10, 20], label: "80–90%（2–4次/组，总10–20，最佳15）" },
+    { lo: 70, hi: 80, reps: [3, 6], opt: 18, range: [12, 24], label: "70–80%（3–6次/组，总12–24，最佳18）" },
+    { lo: 55, hi: 65, reps: [3, 6], opt: 24, range: [18, 30], label: "55–65%（3–6次/组，总18–30，最佳24）" },
+  ];
+  function prilepin(sets, reps) {
+    const total = sets * reps, fits = (z) => reps >= z.reps[0] && reps <= z.reps[1];
+    // 先找每组次数与总次数都符合的最高强度带；群聚单次（reps=1）等少次数方案允许落在更低强度带；连续高次数（>6次/组）绝不跳回高强度带。
+    const zone = PRILEPIN.find((z) => fits(z) && total <= z.range[1])
+      || PRILEPIN.find((z) => reps <= z.reps[1] && total <= z.range[1])
+      || PRILEPIN.filter((z) => reps <= z.reps[1]).pop() || PRILEPIN[PRILEPIN.length - 1];
+    const mid = (zone.lo + zone.hi) / 2;
+    const raw = total <= zone.opt
+      ? mid + (zone.hi - mid) * Math.min(1, (zone.opt - total) / (zone.opt - zone.range[0]))
+      : mid - (mid - zone.lo) * Math.min(1, (total - zone.opt) / (zone.range[1] - zone.opt));
+    const pct = reps > 6 ? Math.max(50, raw - (reps - 6) * 2) : raw;
+    return { pct: Math.round(pct * 10) / 10, total, zone };
+  }
+  const MTP_BASE_PCT = 150; // 中腿拉 3×3 = 150% 悬垂高翻1RM（教练默认）
+  const HANG_FROM_FLOOR = .82; // 缺悬垂高翻实测时由地面高翻推算（与 LOAD_PRIORS 同一保守系数）
+  const SNATCH_FROM_CLEAN = .60; // 高抓1RM缺测时默认 = 高翻1RM × 60%
+  function hangAnchor(s) {
+    const hang = measured(s, "hang_power_clean");
+    if (hang) return { value: hang, basis: "悬垂高翻实测1RM", estimated: false };
+    const floor = measured(s, "power_clean");
+    if (floor) return { value: round(floor * HANG_FROM_FLOOR, .5), basis: "悬垂高翻缺测：地面高翻1RM×82%推算", estimated: true };
+    return null;
+  }
+  function anchorMax(s, lift) {
+    return lift === "hang_power_clean" ? hangAnchor(s)?.value || null : measured(s, lift);
+  }
+  const MTP_POLICY = /^(mid-thigh-traditional|cluster|coach-\d+x\d+)$/;
   function midThighOpening(s, id, sets, reps, policy, context, resetIndex = false) {
-    if (!context.midThighCleanOpening || id !== "mid_thigh_pull" || sets !== 3 || reps !== 3
-      || policy.key !== "mid-thigh-traditional" || !measured(s, "power_clean")) return policy;
-    // Use the clean as the percentage denominator, not as a middle-thigh-pull 1RM.
-    return { ...policy, key: "mid-thigh-3x3-clean", referenceLift: "power_clean", index: resetIndex ? 0 : policy.index, start: 150, cap: 150 + (policy.cap - policy.start) };
+    if (!context?.midThighCleanOpening || id !== "mid_thigh_pull" || !policy || !MTP_POLICY.test(policy.key)) return policy;
+    const cluster = policy.key === "cluster";
+    const base = prilepin(3, 3), scheme = cluster ? prilepin(15, 1) : prilepin(sets, reps);
+    const ratio = scheme.pct / base.pct, span = policy.start != null && policy.cap != null ? policy.cap - policy.start : 10;
+    const mode = cluster ? "cluster15" : sets + "x" + reps, index = resetIndex ? 0 : policy.index || 0;
+    const info = { basePct: MTP_BASE_PCT, baseZonePct: base.pct, schemePct: scheme.pct, zone: scheme.zone.label, total: scheme.total, mode };
+    const anchor = hangAnchor(s);
+    if (anchor) {
+      const r1 = (x) => Math.round(x * 10) / 10;
+      // 3×3 起点 150%；其他组次 = 150% × 普列平(本组次)/普列平(3×3)，推进步长同比例缩放。
+      return { ...policy, key: "mid-thigh-" + mode + "-hang", referenceLift: "hang_power_clean", referenceLabel: "悬垂高翻1RM", index,
+        start: r1(MTP_BASE_PCT * ratio), cap: r1((MTP_BASE_PCT + span) * ratio), step: Math.round(2.5 * ratio * 100) / 100, prilepin: info };
+    }
+    if (measured(s, "mid_thigh_pull")) {
+      // 无高翻测试但有中腿拉实测：直接把实测值当作基线极限，按普列平取本组次负荷。
+      return { ...policy, key: "mid-thigh-" + mode + "-own", index, start: scheme.pct, cap: Math.min(100, scheme.pct + span), step: 2.5, prilepin: { ...info, own: true } };
+    }
+    return policy;
+  }
+  function prilepinCue(q, e) {
+    const pr = q.prilepin;
+    if (!pr || !e) return "";
+    const baseline = pr.own ? e.value : e.value * pr.basePct / pr.baseZonePct;
+    return "；普列平反推：" + (pr.own ? "中腿拉实测1RM " + Math.round(baseline * 10) / 10 + " kg作基线极限"
+      : "3×3=" + pr.basePct + "%悬垂高翻（" + Math.round(e.value * pr.basePct / 10) / 10 + " kg）≈普列平" + pr.baseZonePct + "%强度 → 中腿拉基线极限≈" + Math.round(baseline * 10) / 10 + " kg")
+      + "；本处方" + (pr.mode === "cluster15" ? "群聚1×15" : pr.mode.replace("x", "×")) + "（总" + pr.total + "次）取" + pr.schemePct + "%基线（" + pr.zone + "）";
   }
   function plannedLoad(s, row, context, keepForecast) {
     const id = row.liftId, q = row.policy, power = row.kind === "power", step = increment(id, row.unit);
-    const ref = calibration(s, row, context), referenceMax = q.referenceLift && measured(s, q.referenceLift);
+    const ref = calibration(s, row, context), referenceMax = q.referenceLift && anchorMax(s, q.referenceLift);
     // If the coach has since cleared the clean test, keep the saved denominator rather than relabeling a pull max as a clean max.
     const cleanMax = referenceMax || (q.referenceLift && row.loadEstimate?.method === "anchor" && row.rm);
-    const e = q.referenceLift ? cleanMax ? { value: cleanMax, method: "anchor", basis: "高翻实测1RM（中腿拉开把基准）", anchorId: q.referenceLift } : null
+    const anchorBasis = q.referenceLift === "hang_power_clean" ? (hangAnchor(s)?.basis || "悬垂高翻1RM") + "（中腿拉3×3=150%基线）" : "高翻实测1RM（中腿拉开把基准）";
+    const e = q.referenceLift ? cleanMax ? { value: cleanMax, method: "anchor", basis: anchorBasis, anchorId: q.referenceLift } : null
       : estimate(s, id, context);
     const h = compareHistory(s, row, context);
     const carry = accessoryHistory(s, row, context);
     const level = profile(s).level;
     const provisional = !e || e.method === "related";
     const targetRpe = context.drop ? 6 : power ? (row.struct.type === "cluster" ? 8 : 7) : q.openingWeight == null && provisional && (!e || level === 0) ? 7 : 8;
-    const nominal = q.start == null ? null : Math.min(q.cap, q.start + (q.index || 0) * 2.5);
+    const nominal = q.start == null ? null : Math.min(q.cap, q.start + (q.index || 0) * (q.step ?? 2.5));
     const asKg = (pct) => Math.max(step, round(e.value * pct / 100, step));
     const baseline = lightStart(s, id, targetRpe);
     let kg, basis;
     if (q.openingWeight != null) { kg = q.openingWeight; basis = q.openingSource; }
     else if (e && nominal != null) { kg = asKg(nominal); basis = e.basis; }
-    else if (e?.method === "measured" || e?.method === "related" && !ref) {
+    else if (e?.method === "measured" || e?.method === "derived" && !ref || e?.method === "related" && !ref) {
       const fraction = power ? .60 : pctForReps(row.repMin, targetRpe);
       kg = asKg(fraction * 100);
       basis = e.basis;
@@ -735,7 +841,7 @@ const TrainingEngine = (function () {
       }
     } else if (e && nominal != null && basis === e.basis) {
       pct = q.gate ? q.start : nominal;
-      if (power && e.method !== "measured" && e.method !== "anchor") {
+      if (power && e.method !== "measured" && e.method !== "anchor" && e.method !== "derived") {
         const cap = e.method === "same" ? ref.weight / e.value * 100 : q.gate ? 65 : 75;
         pct = Math.min(pct, cap);
       }
@@ -744,8 +850,8 @@ const TrainingEngine = (function () {
     const plannedWeight = keepForecast && row.plannedWeight != null ? row.plannedWeight : scale(kg), weight = scale(current);
     const loadEstimate = keepForecast ? row.loadEstimate : e && q.openingWeight == null ? { ...e, value: Math.round(e.value * 10) / 10 } : null;
     const forecastSource = keepForecast && row.plannedSource ? row.plannedSource : basis;
-    const target = nominal != null && loadEstimate ? "目标 " + pctLabel(nominal) + (loadEstimate.method === "anchor" ? " 高翻实测1RM · " : loadEstimate.method === "measured" ? " 实测1RM · " : " e1RM · ") : "";
-    const cue = (e?.method === "anchor" && !use ? "；先用热身组验证，技术或速度下降就减重" : provisional && !use ? "；估算或轻量起点，首组按目标RPE和动作质量校准" : "") + (q.gate ? "；加重前须确认技术和功率损失≤5%" : power ? "；输出或技术变差即停" : "");
+    const target = nominal != null && loadEstimate ? "目标 " + pctLabel(nominal) + (loadEstimate.method === "anchor" ? " " + (q.referenceLabel || "高翻实测1RM") + " · " : loadEstimate.method === "measured" ? " 实测1RM · " : loadEstimate.method === "derived" ? " 默认1RM（高翻×60%） · " : " e1RM · ") : "";
+    const cue = (e?.method === "anchor" && !use ? "；先用热身组验证，技术或速度下降就减重" : provisional && !use ? "；估算或轻量起点，首组按目标RPE和动作质量校准" : "") + (q.gate ? "；加重前须确认技术和功率损失≤5%" : power ? "；输出或技术变差即停" : "") + prilepinCue(q, e);
     return { weight, plannedWeight, rm: e && q.openingWeight == null ? e.value : null, loadEstimate, plannedPct: nominal, workingPct: pct,
       source: use ? "同动作反馈 " + use.date : basis, plannedSource: forecastSource,
       intensity: target + "计划首组 " + formatLoad(id, plannedWeight, row.unit) + (weight !== plannedWeight ? " · 当前首组 " + formatLoad(id, weight, row.unit) : "")
@@ -753,7 +859,7 @@ const TrainingEngine = (function () {
       targetRpe, loadCue: context.drop ? "；减量课不推进" : "" };
   }
   function loadFor(s, row, context, keepForecast) {
-    if (context.loadModel === VERSION) return plannedLoad(s, row, context, keepForecast);
+    if (modernLoad(context.loadModel)) return plannedLoad(s, row, context, keepForecast);
     const q = row.policy, test = measured(s, row.liftId), h = compareHistory(s, row, context);
     const step = row.unit === "kg/手" ? 1 : 2.5;
     const reference = calibration(s, row, context);
@@ -800,14 +906,15 @@ const TrainingEngine = (function () {
   function applyLoad(s, row, context, keepForecast = false) {
     Object.assign(row, loadFor(s, row, context, keepForecast));
     if (row.repMax > row.repMin && row.weight != null && !context.drop) {
-      const h = compareHistory(s, row, context) || (context.loadModel === VERSION ? accessoryHistory(s, row, context) : null);
+      const h = compareHistory(s, row, context) || (modernLoad(context.loadModel) ? accessoryHistory(s, row, context) : null);
       if (h && h.nextReps != null) row.intensity += " · 目标每组" + Math.max(row.repMin, Math.min(row.repMax, h.nextReps)) + "次";
     }
     row.dose = repDose(row);
     row.note = row.baseNote + row.loadCue;
-    row.rest = row.struct.type === "cluster" ? "单次间15–30s起，按输出与技术延长" : row.kind === "aux" ? "≥2 min" : "≥5 min";
+    row.rest = row.struct.type === "cluster" ? clusterRest(row.struct.intraRest) : row.kind === "aux" ? "≥2 min" : "≥5 min";
     return row;
   }
+  const clusterRest = (sec) => "单次间歇默认" + (sec || 15) + " s；实时心率高于个人上限时每次+5 s（≤45 s）至回落，输出或技术下降即停";
   function lift(s, id, group, kind, sets, reps, policy, context, opts = {}) {
     const e = ex(id), perSide = !!opts.perSide;
     const st = struct(Math.max(1, Math.round(sets * (1 - context.drop))), reps);
@@ -858,7 +965,8 @@ const TrainingEngine = (function () {
       p.ready !== "normal" || (heavySpecial && type !== "core") ? .30 : 0,
       type === "elastic" && (jumpLoad >= 160 || c.specHours >= 14) ? .30 : 0,
       p.level === 0 && (type === "lower" || type === "elastic") ? .25 : 0);
-    const context = { phase, week: w, date, drop, loadModel: VERSION, midThighCleanOpening: true };
+    const context = { phase, week: w, date, drop, loadModel: VERSION, midThighCleanOpening: true, clusterRest: c.clusterGen?.rest || 15 };
+    const T = s.typingAdjust || null;
     const rows = [], warnings = [];
     const available = (ids) => ids.filter((id) => !rows.some((r) => r.exerciseId === id) && allowed(id, s, c));
     const add = (ids, group, kind, sets, reps, policy, opts) => {
@@ -894,6 +1002,7 @@ const TrainingEngine = (function () {
         if (!chosen) continue;
         const group = "弱项补强 · " + FOCUS[k][0];
         if (chosen === "copenhagen") core([chosen], group, dip + "×20–30s/侧");
+        else if (chosen === "hip_airplane") core([chosen], group, dip + "×5/侧");
         else add(choices, group, "aux", sets, 8, rir("weak-" + k, false), { max: 10 });
         return;
       }
@@ -915,18 +1024,63 @@ const TrainingEngine = (function () {
       const lead = type === "lower" ? (phase !== "gpp" && !drop && week % 2 === 0 ? ["tuck_jump", "pogo_jump"] : ["pogo_jump", "jump_rope"])
         : !drop && phase !== "gpp" && p.level > 0 ? (week % 2 ? ["single_leg_hop", "bounds"] : ["bounds", "single_leg_hop"]) : [];
       ordered = [...new Set([...lead.filter((id) => jumpIds.includes(id) && allowed(id, s, c)).slice(0, 1), ...ordered])];
+      // 五维分型：非储备期每课只前置 1 个分型偏好的跳跃，按周轮换，保留动作池与轮换规则。
+      const typed = phase !== "gpp" && T ? T.jumps.filter((id) => jumpIds.includes(id) && allowed(id, s, c)) : [];
+      if (typed.length) {
+        const pick = typed[(week - 1) % typed.length];
+        ordered = [...new Set([...ordered.slice(0, 1), pick, ...ordered])];
+      }
       const ids = available(ordered).slice(0, requested);
-      const count = Math.max(1, Math.round(4 * (1 - Math.max(drop, block.longReserve && w === 1 && type === "elastic" ? .25 : 0))));
+      const volume = T && T.jumpVolume < 1 ? T.jumpVolume : 1;
+      const count = Math.max(1, Math.round(4 * (1 - Math.max(drop, block.longReserve && w === 1 && type === "elastic" ? .25 : 0)) * volume));
       if (ids.length < requested) warnings.push("增强式动作不足，未越过周期动作池或禁忌补齐");
       ids.forEach((id) => rows.push(simple(id, "plyometric", "增强式跳跃", count + "×" + (JUMP_DOSE[id] || "4"), "快起跳、稳落地", "2–3 min", ex(id).cues + "；输出或落地变差即停")));
     };
-    const lowerKeys = p.deficits.filter((k) => ["posterior", "unilateral", "ankle", "adductor", "squat"].includes(k));
+    /* 减速制动（下肢两课，增强式之前）：低速→高速、双腿→单腿、预设→专项（Harper 制动表现框架）；减量/赛前退回基础层 */
+    const decel = () => {
+      if (drop >= .5) return;
+      const easy = drop >= .3 || match <= 2;
+      const unlocked = easy ? DECEL_STAGE.gpp : PHASE_ORDER.slice(0, PHASE_ORDER.indexOf(phase) + 1).flatMap((k) => DECEL_STAGE[k]);
+      const stage = easy ? DECEL_STAGE.gpp : DECEL_STAGE[phase];
+      const typed = (T?.decel || []).filter((id) => unlocked.includes(id));
+      const base = rotation(stage, (week - 1 + (type === "elastic" ? 1 : 0)) % stage.length);
+      const id = available([...(week % 2 === 0 ? typed : []), ...base, ...unlocked, ...DECEL_STAGE.gpp])[0];
+      if (!id) {
+        if (p.knee) warnings.push("膝部限制：减速制动落地练习暂停，待教练/康复评估后恢复");
+        return;
+      }
+      rows.push(simple(id, "decel", "减速制动 · 落地/变向防伤", (easy ? 2 : 3) + "×" + DECEL_DOSE[id], "质量优先：定住2秒、膝对脚尖、无声落地", "60–90 s",
+        ex(id).cues + "；膝内扣、落地不稳或疼痛立即降级，不计入增强式跳次"));
+    };
+    /* 防伤强化（每课 1 项，收尾前）：腘绳离心、髌腱/跟腱等长、踝、内收、肩袖 */
+    const prehab = () => {
+      const pool = PREHAB_POOL[type];
+      if (drop >= .5 || !rows.length || !pool) return;
+      const typed = (T?.prehab || []).filter((id) => pool.includes(id));
+      const id = available([...(week % 2 === 0 ? typed : []), ...rotation(pool, (week - 1) % pool.length)])[0];
+      if (id) rows.push(simple(id, "prehab", "防伤强化", (drop ? 1 : 2) + "×" + PREHAB_DOSE[id], "低疲劳、动作标准、不力竭", "60 s", ex(id).cues));
+    };
+    /* 五维分型配套：每课至多 1 项，仅在非减量课、非初级时加入 */
+    const typedExtra = () => {
+      const x = T?.extra?.[type];
+      if (!x || drop || p.level === 0) return;
+      const group = "分型配套 · " + x.code + (typeof AthleteTyping !== "undefined" ? " " + AthleteTyping.TYPES[x.code][0] : "");
+      const id = available(x.ids)[0];
+      if (!id) return;
+      if (["barbell_squat_jump", "clean_pull", "high_pull"].includes(id)) add([id], group, "power", 3, 3, rir("type-" + x.code, false), { note: "五维分型配套项，轻快完成，输出下降即停" });
+      else rows.push(simple(id, "typed", group, "3×" + (JUMP_DOSE[id] || "3"), "快起跳、稳落地", "2 min", ex(id).cues + "；五维分型配套项，输出或落地变差即停"));
+    };
+    const lowerKeys = p.deficits.filter((k) => ["posterior", "unilateral", "ankle", "decel", "adductor", "squat"].includes(k));
     const upperPush = p.deficits.filter((k) => k === "push");
     const upperPull = p.deficits.filter((k) => k === "pull");
     let title = DRILLS[type][0];
+    // 高翻分地面/悬垂两种：档案「高翻主选变式」或「功率动作侧重=悬垂高翻」决定优先顺序（交替＝按周轮换），另一种作为同课降阶/替代。
+    const useHangClean = s.cleanVariant === "hang" || (!s.cleanVariant && s.olyFocus === "hang_clean") || (s.cleanVariant === "alternate" && week % 2 === 0);
+    const cleanIds = useHangClean ? ["hang_power_clean", "power_clean"] : ["power_clean", "hang_power_clean"];
     if (type === "lower") {
+      decel();
       plyo();
-      const clean = () => add(["power_clean", "hang_power_clean", "mid_thigh_pull", "kb_swing"], "高翻 / 功率主项", "power", 3, 3,
+      const clean = () => add([...cleanIds, "mid_thigh_pull", "kb_swing"], "高翻（地面/悬垂） / 功率主项", "power", 3, 3,
         progress("clean-traditional", phase === "gpp" ? 80 : 75, phase === "gpp" ? 85 : 90, { gate: phase !== "gpp", byExposure: true }), { note: "爆发动作前置，后接力量主项" });
       const addSquat = (ids, base) => {
         const [sets, reps, load] = squatPolicy(phase, w, len, block, base);
@@ -935,7 +1089,7 @@ const TrainingEngine = (function () {
       const hinge = (sets = 4) => add(["rdl", "single_leg_rdl", "hip_thrust", "kb_deadlift"], "后链辅助", "aux", sets, 8, rir("hinge"));
       const unilateral = (ids, sets = 4, reps = 8, max = reps) => add(ids, "单腿辅助", "aux", sets, reps, rir("single-leg"), { max, perSide: true });
       if (phase === "speed" || phase === "conversion") {
-        const pullIds = ["power_snatch", "high_pull", "mid_thigh_pull", "clean_pull", "hang_power_clean", "split_jerk", "mid_thigh_jump"];
+        const pullIds = ["power_snatch", "high_pull", "mid_thigh_pull", "clean_pull", cleanIds[1], "split_jerk", "mid_thigh_jump"];
         const choice = { snatch: "power_snatch", pull: "mid_thigh_pull", jerk: "split_jerk" }[s.olyFocus];
         const pool = choice && w % 2 === 1 ? [choice, ...pullIds.filter((k) => k !== choice)] : rotation(pullIds, (w - 1) % pullIds.length);
         add(pool, "举重衍生主项", "power", 3, 5, rir("derivative", false), { note: "按本动作速度和技术选负荷，推算重量只作起点，按技术与输出校准" });
@@ -965,9 +1119,10 @@ const TrainingEngine = (function () {
       if (!drop && p.level > 0) supplement(lowerKeys);
     } else if (type === "elastic") {
       title += week % 2 ? " · 快起跳" : " · 反应/落地";
+      decel();
       plyo();
-      const pool = phase === "gpp" && week % 2 ? ["kb_swing", "mid_thigh_pull", "mid_thigh_jump", "power_clean"]
-        : rotation(["mid_thigh_pull", "high_pull", "clean_pull", "mid_thigh_jump", "kb_swing", "power_clean"], (w - 1) % 6);
+      const pool = phase === "gpp" && week % 2 ? ["kb_swing", "mid_thigh_pull", "mid_thigh_jump", ...cleanIds]
+        : rotation(["mid_thigh_pull", "high_pull", "clean_pull", "mid_thigh_jump", "kb_swing", cleanIds[0]], (w - 1) % 6).concat(cleanIds[1]);
       add(pool, "下肢功率主项", "power", 3, phase === "gpp" ? 3 : 5, rir("elastic-derivative", false));
       if (phase !== "gpp" && drop < .3) {
         const useDeadlift = (measured(s, "deadlift") || p.deficits[0] === "posterior" && estimate(s, "deadlift", context)) && (p.deficits[0] === "posterior" ? w % 2 === 0 : !p.deficits.includes("squat") && w % 4 === 3);
@@ -1000,7 +1155,7 @@ const TrainingEngine = (function () {
       const rotationSlot = (week - 1) % 4;
       const withClean = hasWeighted && !drop && s.pullClean !== "never" && (rotationSlot === 0 || s.pullClean === "prefer" && rotationSlot !== 2);
       // High clean is the one intentional clean primer exception on a pull day; no other lower-body work here.
-      const clean = withClean && add(["power_clean"], "拉日前置功率", "power", 3, 3,
+      const clean = withClean && add(cleanIds, "拉日前置功率", "power", 3, 3,
         progress("clean-traditional", phase === "gpp" ? 80 : 75, phase === "gpp" ? 85 : 90, { byExposure: true }),
         { note: "高翻必须在引体之前；如临时取消，不自动改为重三段。" });
       const part = (segment, label, sets, reps, weight, holdIncrease = false) => {
@@ -1035,6 +1190,8 @@ const TrainingEngine = (function () {
       if (rows.filter((r) => r.kind === "aux").length < 2) warnings.push("可用拉类辅项不足2个，不混入其他区域动作。");
     }
     if (["lower", "elastic"].includes(type) && !rows.some((r) => r.kind === "power")) warnings.push("器材、禁忌或动作池限制，无法安全安排下肢功率项，请教练确认替代。");
+    typedExtra();
+    prehab();
     if (rows.length && drop < .5 && (week % 2 === 1 || type === "pushStrength" || p.deficits.includes("core"))) {
       const cores = ["dead_bug", "side_plank", "pallof_press"];
       const id = available(rotation(cores, (week - 1) % cores.length))[0];
@@ -1122,9 +1279,16 @@ const TrainingEngine = (function () {
     return [{ ...simple(id, "conditioning", "专项体能", dose, focus === "aerobic" ? "RPE 5–6" : "高质量，不追疲劳", focus === "speed" ? "2–3 min" : "见组次"),
       dateStr: day, weekday: weekday(day), phase, note: "独立于力量训练；同日若有上肢课，错时分开完成。" }];
   }
-  function generate(athlete, config) {
-    const c = { ...config, cond: { perWeek: 0, metcon: "none", ...config.cond }, deload: { mode: "phase", drop: 40, ...config.deload } };
-    const s = { ...athlete, schedule: scheduleFor(athlete, c) }, p = profile(s), days = [], calendar = [], conditioning = [], warnings = [...p.warnings], exposures = new Map();
+  function generate(athlete, config, extras = {}) {
+    const c = { ...config, cond: { perWeek: 0, metcon: "none", ...config.cond }, deload: { mode: "phase", drop: 40, ...config.deload },
+      clusterGen: { lifts: [], rest: 15, ...config.clusterGen } };
+    c.clusterGen.rest = Math.min(45, Math.max(10, Math.round(n(c.clusterGen.rest) || 15)));
+    // 五维分型：建档数据 + 同队（同性别）样本标准化；只用于调整补强顺序与侧重，不改变主课结构。
+    const typing = typeof AthleteTyping !== "undefined" ? AthleteTyping.classify(athlete, extras.team || [athlete]) : null;
+    const s = { ...athlete, schedule: scheduleFor(athlete, c), typingAdjust: typing ? typing.adjust : null };
+    if (typing?.adjust.olyFocus && (!s.olyFocus || s.olyFocus === "auto")) s.olyFocus = typing.adjust.olyFocus;
+    const p = profile(s), days = [], calendar = [], conditioning = [], warnings = [...p.warnings], exposures = new Map();
+    if (typing && typing.complete < 5) warnings.push("五维分型数据不全（" + typing.dims.filter((d) => !d.code).map((d) => "维度" + d.dim + "缺" + d.missing.join("/")).join("；") + "），对应维度不做配套调整。");
     if (c.reference && !(athlete.schedule || []).length && s.schedule.length) warnings.push("周一/三/五专项为参考表模板，并非已确认赛程；可在运动员档案填写实际安排。");
     if (c.cond.perWeek && s.schedule.some((x) => !/休息|不可训练/.test(x.content || ""))) warnings.push("已有专项安排：优先保留实际安排，不额外叠加专项体能间歇。");
     if (s.contrastMode && s.contrastMode !== "none") warnings.push("分课计划不自动插入PAPE/法式对比组；储备期遵守限定增强式动作池。");
@@ -1152,24 +1316,43 @@ const TrainingEngine = (function () {
         }) });
       }
     }
+    // 生成计划时预设群聚1×15：只作用于已开放切换（熟练、非减量）的颈后急推 / 高翻（地面·悬垂）/ 中腿拉。
+    const clusterLifts = new Set((c.clusterGen.lifts || []).flatMap((k) => k === "clean" ? ["power_clean", "hang_power_clean"] : [k]).filter((k) => DUAL.includes(k)));
+    let clustered = 0;
+    if (clusterLifts.size) for (const day of days) for (const row of day.rows) {
+      if (!row.olySwitch || !clusterLifts.has(row.liftId) || !mutable(day, row) || (s.exerciseHolds || []).includes(row.liftId)) continue;
+      setRowMode(s, day, row, "cluster15", "plan", 1);
+      clustered++;
+    }
+    if (clusterLifts.size && !clustered) warnings.push("已选择群聚组，但本计划没有可切换的颈后急推/高翻/中腿拉（需熟练度已确认且非减量课）。");
     return { engineVersion: VERSION, profile: p, warnings: [...new Set(warnings)], days, calendar, conditioning,
-      specialtySchedule: s.schedule.filter((x) => !/休息|不可训练/.test(x.content || "")) };
+      specialtySchedule: s.schedule.filter((x) => !/休息|不可训练/.test(x.content || "")), typing, clusterPlan: { lifts: [...clusterLifts], rest: c.clusterGen.rest, rows: clustered } };
   }
-  function setRowMode(s, day, row, preset, origin, clusterStartWeek) {
+  function setRowMode(s, day, row, preset, origin, clusterStartWeek, opts = {}) {
     const base = row.traditional;
     if (preset === "cluster15") {
       const start = ["gpp", "power"].includes(day.phaseKey) ? 80 : 75;
-      row.struct = { ...struct(1, 1), type: "cluster", segments: 15, intraRest: 20, preset };
+      row.struct = { ...struct(1, 1), type: "cluster", segments: 15, intraRest: row.struct?.type === "cluster" && row.struct.intraRest ? row.struct.intraRest : day.context?.clusterRest || 15, preset };
       row.repMin = row.repMax = 1;
       const gate = day.phaseKey !== "gpp";
       row.policy = progress("cluster", start, 90, { gate, index: Math.max(0, day.weekInPhase - clusterStartWeek) });
+      // 中腿拉群聚同样从 3×3 基线按普列平表取负荷（群聚15个单次按总次数落在80–90%带）。
+      row.policy = midThighOpening(s, row.liftId, 15, 1, row.policy, day.context);
       row.clusterStartWeek = clusterStartWeek;
+    } else if (preset === "custom") {
+      row.struct = { ...struct(opts.sets, opts.reps), preset };
+      row.repMin = row.repMax = opts.reps;
+      const mt = midThighOpening(s, row.liftId, opts.sets, opts.reps, base.policy, day.context);
+      row.policy = mt !== base.policy ? mt : { ...rir("coach-" + opts.sets + "x" + opts.reps, false), gate: base.policy.gate };
+      delete row.clusterStartWeek;
     } else {
       row.struct = preset === "default" ? { ...base.struct } : { ...struct(3, preset === "trad5" ? 5 : 3), preset };
       row.repMin = row.repMax = row.struct.reps;
       row.policy = preset === "trad5" && base.policy.start != null
         ? { ...base.policy, start: 77.5, key: base.policy.key + "-trad5" } : base.policy;
-      if (row.struct.reps === 3) row.policy = midThighOpening(s, row.liftId, 3, 3, row.policy, day.context, base.struct.reps !== 3);
+      // 中腿拉任一传统组次都以 3×3 = 150% 悬垂高翻为基线，经普列平表换算；缺高翻测试时沿用原规则。
+      const mt = midThighOpening(s, row.liftId, row.struct.sets, row.struct.reps, base.policy, day.context);
+      if (mt !== base.policy) row.policy = mt;
       delete row.clusterStartWeek;
     }
     row.modeSource = origin;
@@ -1185,19 +1368,21 @@ const TrainingEngine = (function () {
     day.started = true;
     return true;
   }
-  function chooseMode(s, plan, di, ri, preset) {
+  function chooseMode(s, plan, di, ri, preset, opts = {}) {
     const day = plan.days[di], row = day?.rows[ri];
+    const custom = preset === "custom" && Number.isInteger(opts.sets) && Number.isInteger(opts.reps) && opts.sets >= 1 && opts.sets <= 8 && opts.reps >= 1 && opts.reps <= 20;
     if (!currentPolicy(plan) || !row?.olySwitch || !DUAL.includes(row.liftId) || !mutable(day, row)
-      || !["cluster15", "trad3", "trad5"].includes(preset) || (s.exerciseHolds || []).includes(row.liftId)) return 0;
+      || !(["cluster15", "trad3", "trad5"].includes(preset) || custom) || (s.exerciseHolds || []).includes(row.liftId)) return 0;
     const oldAnchor = row.clusterStartWeek;
     startSession(s, plan, di);
     const anchor = oldAnchor ?? day.weekInPhase;
-    setRowMode(s, day, row, preset, "coach", anchor);
+    setRowMode(s, day, row, preset, "coach", anchor, opts);
     let changed = 1;
     for (const future of plan.days) {
       if (future.dateStr <= day.dateStr || future.started) continue;
       for (const r of future.rows) {
-        if (r.liftId !== row.liftId || !r.olySwitch || !mutable(future, r)) continue;
+        // 生成计划时预设的群聚（plan）由教练逐课改动，不被本课的切换覆盖。
+        if (r.liftId !== row.liftId || !r.olySwitch || !mutable(future, r) || r.modeSource === "plan") continue;
         if (preset !== "cluster15" && r.modeSource !== "preview") continue;
         if (preset === "cluster15") setRowMode(s, future, r, preset, "preview", future.phaseKey === day.phaseKey ? anchor : 1);
         else setRowMode(s, future, r, "default", "default");
@@ -1213,11 +1398,33 @@ const TrainingEngine = (function () {
     row.repMin = reps;
     row.repMax = reps;
     row.policy = row.segment ? { ...row.policy, key: row.policy.key + "-coach-" + sets + "x" + reps } : rir("coach-" + sets + "x" + reps);
-    row.baseNote = ex(row.liftId).cues + "；教练手动改组次，按RIR重新定重";
+    // 中腿拉改组次：以 3×3 = 150% 悬垂高翻为基线，经普列平表反推基线极限后取本组次负荷（不再按RIR估重）。
+    const mt = row.liftId === "mid_thigh_pull" && !row.segment
+      ? midThighOpening(s, row.liftId, sets, reps, progress("mid-thigh-traditional", day.phaseKey === "gpp" ? 80 : 75, 90, { index: row.policy?.index || 0, gate: day.phaseKey !== "gpp" && row.kind === "power" }), day.context)
+      : null;
+    if (mt && mt.key !== "mid-thigh-traditional") row.policy = mt;
+    row.baseNote = ex(row.liftId).cues + (mt && mt.prilepin ? "；教练手动改组次，按普列平表由3×3基线换算" : "；教练手动改组次，按RIR重新定重");
     row.traditional = { struct: { ...row.struct }, policy: row.policy };
     delete row.minimum5x5;
     applyLoad(s, row, day.context);
     return true;
+  }
+  /* 群聚组心率状态：支持实时监控记录（单次间歇被延长次数、平均单次间歇、本组峰值）以及常规峰值/1分钟恢复心率 vs 个人恢复上限。
+     心率只与RPE共同使用，单独不授权加重；缺心率记录时按原RPE规则。 */
+  function clusterHrStatus(hr, intraRest) {
+    if (!hr || typeof hr !== "object") return null;
+    const base = n(hr.baseRest) || n(intraRest) || 15, avg = n(hr.avgRest), max = n(hr.maxHr), rec = n(hr.recHr), target = n(hr.target);
+    const reps = Math.max(1, n(hr.reps) || 15), ext = Math.max(0, n(hr.extended) || 0);
+    if (avg == null && max == null && rec == null && n(hr.extended) == null) return null;
+    const over = target && max != null ? max - target : 0, recOver = target && rec != null ? rec - target : 0;
+    const reasons = [];
+    if (avg != null && avg >= base + 15) reasons.push("平均单次间歇" + Math.round(avg) + " s");
+    if (ext >= Math.ceil(reps / 3)) reasons.push(ext + "次因心率延长");
+    if (over >= 15) reasons.push("峰值超上限" + Math.round(over) + " bpm");
+    if (recOver > 0) reasons.push("恢复心率" + Math.round(rec) + " bpm高于上限" + Math.round(target));
+    if (reasons.length) return { status: "strained", label: "恢复不足", reason: reasons.join("、"), base, avg };
+    if ((avg == null || avg <= base + 5) && ext <= Math.floor(reps / 7) && over <= 5 && recOver <= 0) return { status: "good", label: "恢复良好", reason: "", base, avg };
+    return { status: "moderate", label: "恢复一般", reason: "", base, avg };
   }
   function feedback(s, plan, di, ri, actual) {
     if (!currentPolicy(plan)) return legacyFeedback(s, plan, di, ri, actual);
@@ -1236,9 +1443,14 @@ const TrainingEngine = (function () {
     if ((s.trainingHistory || []).some((h) => h.id === id)) throw Error("该动作已反馈，请保留原完成记录");
     const full = sets >= (isCluster ? 15 : row.struct.sets) && reps >= row.repMin;
     const impaired = !full || actual.quality === false || rpe >= row.targetRpe + 1 || firstRir === 0 || actual.sessionRpe >= 9 || actual.intensity === "high" || (q.gate && powerLoss != null && powerLoss > 5 + 1e-9);
-    const v6 = day.context?.loadModel === VERSION;
+    const v6 = modernLoad(day.context?.loadModel);
     const step = v6 ? increment(row.liftId, row.unit) : row.unit === "kg/手" ? 1 : 2.5, rm = row.rm || measured(s, row.liftId);
     const actualPct = q.start != null && rm ? (row.workingPct != null && weight === row.weight ? row.workingPct : weight / rm * 100) : null;
+    const pctStep = q.step ?? 2.5, rmLabel = q.referenceLabel || (q.referenceLift ? "高翻1RM" : "1RM");
+    // 群聚组：心率（实时间歇延长次数、平均单次间歇、峰值/恢复心率 vs 个人上限）与RPE共同决定下次负荷。
+    const hrInput = actual.clusterHR || ((n(actual.peakHR) != null || n(actual.recHR) != null) && n(actual.clusterTargetHR) != null
+      ? { target: n(actual.clusterTargetHR), maxHr: n(actual.peakHR), recHr: n(actual.recHR), baseRest: row.struct.intraRest, reps: sets } : null);
+    const hr = isCluster ? clusterHrStatus(hrInput, row.struct.intraRest) : null;
     let nextWeight = weight, nextReps = reps, nextPct = actualPct, action = "维持重量，继续验证动作与余量";
     if (actual.pain) {
       s.exerciseHolds = [...new Set([...(s.exerciseHolds || []), row.liftId])];
@@ -1254,6 +1466,12 @@ const TrainingEngine = (function () {
       action = v6 && weight === 0 && BODY_LOAD.has(row.liftId)
         ? "未达标准：保持0 kg外加，增加辅助或换更容易变式"
         : "未达质量、功率或完成标准：降负荷，复核技术与恢复";
+    } else if (hr?.status === "strained" && rpe > row.targetRpe - .5) {
+      if (rpe > row.targetRpe && actualPct != null) {
+        nextPct = Math.max(0, actualPct - pctStep);
+        nextWeight = round(rm * nextPct / 100, step);
+      } else if (rpe > row.targetRpe) nextWeight = Math.max(0, weight - step);
+      action = "群聚心率恢复不足（" + hr.reason + "）且RPE " + rpe + "接近/高于目标" + row.targetRpe + "：" + (nextWeight < weight ? "下调一档" : "维持重量") + "，下次单次间歇起点+5 s";
     } else if (power && (actual.quality !== true || (q.gate && powerLoss == null))) {
       action = q.gate ? "待确认输出质量与功率损失≤5%，维持重量" : "功率与技术未确认，维持重量";
     } else if (rpe <= row.targetRpe && full) {
@@ -1261,28 +1479,35 @@ const TrainingEngine = (function () {
         nextReps = Math.min(row.repMax, reps + 1);
         action = "保持重量，每组多做1次，达上限再加重";
       } else if (q.start != null && actualPct != null && weight > 0) {
-        nextPct = Math.min(q.cap, actualPct + 2.5);
+        const inc = hr?.status === "strained" ? 0 : hr?.status === "good" && rpe <= row.targetRpe - 1.5 ? pctStep * 2 : pctStep;
+        nextPct = Math.min(q.cap, actualPct + inc);
         nextWeight = round(rm * nextPct / 100, step);
         nextReps = row.repMin;
-        action = nextPct > actualPct ? "合格：下次目标加2.5个" + (q.referenceLift ? "高翻1RM" : "1RM") + "百分点（不超过计划上限）" : "已达到本组次负荷上限，保持或切换下一处方";
+        const hrNote = hr ? "（心率" + hr.label + "，RPE " + rpe + "）" : "";
+        action = inc === 0 ? "RPE达标但群聚心率恢复不足" + hrNote + "：维持负荷，先把单次间歇延长到能回落再加重"
+          : nextPct > actualPct ? "合格" + hrNote + "：下次目标加" + Math.round(inc * 100) / 100 + "个" + rmLabel + "百分点（不超过计划上限）" : "已达到本组次负荷上限，保持或切换下一处方";
       } else if (q.start != null && !(v6 && weight > 0 && rpe < row.targetRpe && firstRir !== 1)) {
         action = "未校准e1RM且余量不足以确认加重，先维持";
-      } else if (!q.holdIncrease && (weight > 0 || (v6 && ["landmine_press", "explosive_landmine_press", "weighted_pushup"].includes(row.liftId) && rpe < row.targetRpe)) && (!q.fixedRir || firstRir == null || firstRir >= 2)) {
+      } else if (!q.holdIncrease && hr?.status !== "strained" && (weight > 0 || (v6 && ["landmine_press", "explosive_landmine_press", "weighted_pushup"].includes(row.liftId) && rpe < row.targetRpe)) && (!q.fixedRir || firstRir == null || firstRir >= 2)) {
         nextWeight = row.unit === "kg减载" ? Math.max(0, weight - step) : Math.max(weight + step, round(weight * 1.025, step));
         nextReps = row.repMin;
         action = row.unit === "kg减载" ? "完成且保留余量，下次减小辅助" : "完成次数且保留余量，按器械最小增量递进";
       }
     }
+    const defaultRest = day.context?.clusterRest || 15;
+    const nextIntraRest = hr ? Math.min(45, hr.status === "strained" ? Math.max(hr.base, Math.round(hr.avg || hr.base)) + 5 : hr.status === "good" ? Math.max(defaultRest, hr.base - 5) : hr.base) : null;
     startSession(s, plan, di);
     const h = { id, exerciseId: row.liftId, mode: prescriptionMode(row), unit: row.unit, date: feedbackDate,
       time: new Date().toISOString(), phase: day.phaseKey, policyKey: q.key, deload: row.deload, weight, sets, reps, rpe,
-      firstRir, powerLoss, nextWeight, nextPct, nextReps, action, impaired, ...(v6 ? { rmAtFeedback: rm ?? null } : {}), quality: actual.quality === true, pain: !!actual.pain };
+      firstRir, powerLoss, nextWeight, nextPct, nextReps, action, impaired, ...(v6 ? { rmAtFeedback: rm ?? null } : {}), quality: actual.quality === true, pain: !!actual.pain,
+      ...(hr ? { hrStatus: hr.status, clusterHR: { ...hrInput }, nextIntraRest } : {}) };
     (s.trainingHistory ||= []).push(h);
     row.actual = { ...actual, weight, sets, reps, rpe, firstRir, bestPower: best, outputPower: output, powerLoss };
     row.status = "completed";
     let updated = 0;
     for (const d of plan.days) if (d.dateStr > feedbackDate) for (const r of d.rows) {
       if (r.liftId !== row.liftId || !mutable(d, r)) continue;
+      if (nextIntraRest && r.struct?.type === "cluster" && !actual.pain) { r.struct.intraRest = nextIntraRest; r.rest = clusterRest(nextIntraRest); }
       if (actual.pain) {
         r.status = "locked";
         r.note += "；疼痛反馈，暂停并待教练确认";
@@ -1304,5 +1529,6 @@ const TrainingEngine = (function () {
     return { ...h, updated };
   }
   return { VERSION, currentPolicy, DUAL, CURATED, INTRODUCED, NEW_DEFAULTS, POWER, TESTS, PHASE, FOCUS, RULES, profile, allowed, measured,
-    generate, feedback, chooseMode, startSession, editTraditional, repDose, prescriptionMode, mutable, mode, unit, plus, diff };
+    generate, feedback, chooseMode, startSession, editTraditional, repDose, prescriptionMode, mutable, mode, unit, plus, diff,
+    DECEL_IDS, PREHAB_IDS, ADDED_LIBRARY, DECEL_DEFAULTS: ADDED_LIBRARY, LIBRARY_VERSION, PRILEPIN, prilepin, hangAnchor, clusterHrStatus, MTP_BASE_PCT, SNATCH_FROM_CLEAN, HANG_FROM_FLOOR };
 })();

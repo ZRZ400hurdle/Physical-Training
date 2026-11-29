@@ -29,7 +29,8 @@ const EX_RAW = [
 
   /* ---------------- 主项 ---------------- */
   ['back_squat','杠铃背蹲','主项','主项,下肢,蹲,最大力量,力量','杠位稳定，膝盖朝脚尖，全脚掌着地，蹲至髋低于膝','barbell,rack','goblet_squat|box_squat','pause_squat|front_squat'],
-  ['power_clean','高翻','主项','主项,奥举,爆发,下肢,全身','髋膝踝三关节爆发伸展，接杠时肘部快速翻转，杠贴近身体','barbell,platform','kb_swing|hang_power_clean','clean_pull|power_snatch'],
+  ['power_clean','地面高翻','主项','主项,奥举,爆发,下肢,全身,高翻','杠铃从地面起始（一拉+二拉），髋膝踝三关节爆发伸展，接杠时肘部快速翻转，杠贴近身体','barbell,platform','kb_swing|hang_power_clean','clean_pull|power_snatch'],
+  ['hang_power_clean','悬垂高翻','主项','主项,奥举,爆发,下肢,速度,高翻','膝上/大腿中段悬垂起始，取消一拉，专注二拉速度与接杠；中腿拉3×3以本动作1RM的150%定基线','barbell,platform','kb_clean|kb_swing','power_clean'],
   ['deadlift','硬拉','主项','主项,下肢,髋,最大力量,力量','杠贴小腿，背部中立，髋膝同时伸展，锁定时顶髋不后仰','barbell','kb_deadlift|rdl','rack_pull|pause_deadlift'],
   ['bench_press','卧推','主项','主项,上肢,推,最大力量,力量','肩胛收紧下沉，脚蹬地，杠触乳线，肘部约45–70度','barbell,bench','pushup|db_bench','pause_bench|incline_bench'],
   ['push_press_behind_neck','颈后急推','主项','主项,上肢,推,爆发,奥举','杠置颈后，下肢驱动爆发上推，锁定后快速下放；肩活动度不足者慎用','barbell','push_press|ohp','split_jerk'],
@@ -41,7 +42,6 @@ const EX_RAW = [
   ['hang_snatch','悬垂抓举','奥举爆发','奥举,抓举,爆发,下肢,速度','从膝上或髋部起始，强化二拉功率与杠路控制','barbell,platform','db_snatch|kb_swing','power_snatch'],
   ['snatch_deadlift','抓举硬拉','奥举爆发','奥举,抓举,下肢,髋,最大力量','宽握慢速拉起至髋，发展抓举起始力量与背链','barbell','rdl|kb_deadlift','snatch_pull'],
   ['overhead_squat','过顶蹲','奥举爆发','奥举,抓举,核心,稳定,活动度','全程保持肩关节锁定，躯干直立，髋膝踝协调下蹲','barbell,rack','front_squat|goblet_squat','snatch'],
-  ['hang_power_clean','悬垂高翻','奥举爆发','奥举,爆发,下肢,速度','髋部起始，取消一拉，专注二拉速度与接杠','barbell,platform','kb_clean|kb_swing','power_clean'],
   ['clean_pull','高翻拉','奥举爆发','奥举,爆发,髋,最大力量','不翻腕，只做拉力，超载重量发展高翻基础力量','barbell','rdl|deadlift','power_clean'],
   ['snatch_pull','抓举拉','奥举爆发','奥举,抓举,髋,最大力量','宽握超负荷拉，强化抓举背链与伸展功率','barbell','snatch_deadlift|rdl','snatch'],
   ['kb_swing','壶铃摆动','奥举爆发','爆发,髋,体能,代谢,全身','髋部铰链发力而非手臂上抬，顶端臀部收紧，保持背部中立','kb','kb_deadlift|hip_thrust','kb_clean|db_snatch'],
@@ -189,7 +189,29 @@ const EX_RAW = [
   ['glute_activation','臀肌激活','活动恢复','活动度,稳定,下肢,康复','弹力带侧走/臀桥，激活臀中肌与臀大肌','band','',''],
   ['cat_cow','猫牛式','活动恢复','活动度,恢复,脊柱','脊柱逐节屈伸，配合呼吸，唤醒核心','body','',''],
   ['hip_90_90','90/90 髋切换','活动恢复','活动度,恢复,髋','前后腿均90度，交替翻转，改善髋内外旋','body','',''],
-  ['breathing_reset','呼吸重置','活动恢复','恢复,核心,稳定','仰卧90/90呼吸，呼气时肋骨下沉，重建腹压','body','','']
+  ['breathing_reset','呼吸重置','活动恢复','恢复,核心,稳定','仰卧90/90呼吸，呼气时肋骨下沉，重建腹压','body','',''],
+
+  /* ---------------- 减速制动（扣篮/弹跳专项防伤，按 低速→高速、双腿→单腿、封闭→开放 递进） ---------------- */
+  ['snap_down','快速下落制动（Snap Down）','减速防伤','减速,落地,下肢,基础,防伤','踮脚举臂→快速下落成运动员半蹲并定住2秒；双脚同时着地，膝对脚尖，躯干前倾，无声落地','body','drop_landing','sl_drop_landing'],
+  ['sl_drop_landing','单腿跌落着陆定住','减速防伤','减速,落地,单侧,下肢,防伤','低箱（20–30cm）迈下单腿落地，髋膝踝同步缓冲定住2–3秒；膝不内扣、骨盆水平','box','snap_down|drop_landing','lateral_bound_stick'],
+  ['lateral_bound_stick','侧向跨跳定住','减速防伤','减速,落地,侧向,单侧,防伤','侧向蹬伸跨跳，外侧腿单腿落地定住2秒；先距离后速度，躯干不倒向外侧','body','snap_down','lateral_bound'],
+  ['cut_45_stick','45°切入制动定住','减速防伤','减速,变向,专项,单侧,防伤','中速跑3–5步，外侧脚45°切入制动并定住；降重心、脚掌全掌着地、膝对脚尖','track','decel_drill','change_of_direction'],
+  ['penultimate_brake','倒数第二步制动起跳','减速防伤','减速,专项,弹跳,落地,防伤','2–4步助跑，倒数第二步降低重心、脚跟先着地制动，最后一步快速踏跳；先练节奏再加速','track','snap_down','approach_jump_stick'],
+  ['approach_jump_stick','扣篮助跑起跳·落地定住','减速防伤','减速,专项,弹跳,落地,防伤','2–3步助跑单/双脚起跳摸高，落地双脚定住2秒；记录起跳脚，落地质量不过关立即降级','body','penultimate_brake|snap_down','cm_jump'],
+  ['sprint_to_stop','短距离冲刺急停制动','减速防伤','速度,减速,制动,专项,防伤','5–10米加速后在2–3步内低重心急停定住2秒，增大胫骨后倾角与步频减速，提升水平制动力','track','decel_drill|snap_down','lateral_decel_cut'],
+  ['lateral_decel_cut','侧向减速急停变向','减速防伤','灵敏,减速,制动,变向,防伤','侧滑步或斜向加速后外侧脚强力制动定住并衔接反向起动，贴近实战攻防转换制动','track','lateral_bound_stick|decel_drill','reactive_agility'],
+
+  /* ---------------- 防伤强化（肌腱/后链/内收/踝/髋/肩袖） ---------------- */
+  ['eccentric_split_squat','慢离心分腿蹲（4s制动）','减速防伤','下肢,单侧,离心,制动,防伤','4秒缓慢控制离心下放，底部停顿1秒再快速蹬起；股四头肌离心制动力与髌腱负荷耐受','db','split_squat|reverse_lunge','bulgarian_split_squat'],
+  ['iso_soleus_hold','屈膝比目鱼肌慢离心/等长提踵','减速防伤','下肢,踝,离心,制动,防伤','屈膝位3秒慢离心控制与底部等长停顿；强化比目鱼肌与跟腱耐受（哑铃按每手记录）','db','seated_calf_raise|standing_calf_raise','pogo_jump'],
+  ['hip_airplane','单腿髋关节飞机（防膝内扣）','减速防伤','下肢,髋,单侧,稳定,防伤','单腿支撑控制骨盆内外旋，强化臀中肌与动态膝踝对线，降低着地与变向膝外翻风险','body','side_plank|glute_bridge','single_leg_rdl'],
+  ['spanish_squat_iso','西班牙蹲等长','减速防伤','防伤,等长,膝,下肢','弹力带固定于膝后，胫骨近垂直后坐至膝约60–90°，保持30–45秒；用于髌腱负荷管理与股四耐受','band','air_squat','reverse_nordic'],
+  ['reverse_nordic','反向北欧挺','减速防伤','防伤,离心,膝,下肢','跪姿髋伸直，躯干整体后倒至可控角度再回正；股四头肌离心，幅度循序渐进','body','spanish_squat_iso','nordic_curl'],
+  ['tib_raise','胫骨前肌勾脚','减速防伤','防伤,踝,下肢,基础','背靠墙、脚跟着地，脚尖尽力勾起顶端停1秒；平衡小腿前后侧，落地缓冲辅助','body','ankle_mobility','standing_calf_raise'],
+  ['soleus_iso','屈膝比目鱼肌等长','减速防伤','防伤,踝,等长,下肢','屈膝约45°踮脚，前脚掌支撑保持30秒（可负重）；跟腱与比目鱼肌耐受','body','standing_calf_raise','seated_calf_raise'],
+  ['sl_balance_reach','单腿平衡伸够（Y字）','减速防伤','防伤,踝,平衡,单侧,稳定','单腿站立，另一腿向前/后内/后外三个方向伸够，支撑膝对脚尖；降低踝扭伤风险','body','',''],
+  ['band_external_rotation','弹力带肩外旋','减速防伤','防伤,肩,上肢,稳定','肘贴身体屈90°，前臂向外旋转，慢回；肩袖耐力与盂肱稳定','band','','prone_ytw'],
+  ['prone_ytw','俯卧Y-T-W','减速防伤','防伤,肩,上肢,稳定','俯卧或俯身，拇指向上依次做Y、T、W，肩胛先后缩下沉再抬臂','body','band_external_rotation','face_pull']
 ];
 
 const EQUIPMENTS = [
@@ -433,7 +455,7 @@ const OLY_SLOT_PREF = {
 };
 
 /* 奥举主项元信息（用于计划横幅与档案提示） */
-const OLY_CORE_LABEL = { power_clean:'高翻', push_press_behind_neck:'颈后急推', split_jerk:'杠铃分腿挺举' };
+const OLY_CORE_LABEL = { power_clean:'地面高翻', hang_power_clean:'悬垂高翻', push_press_behind_neck:'颈后急推', split_jerk:'杠铃分腿挺举' };
 
 /* 体感修正：用于与 RPE 偏差叠加 */
 const FEEL_ADJUST = { '轻松':-0.5, '适中':0, '吃力':0.5, '非常吃力':1.0 };
@@ -540,5 +562,37 @@ const REFERENCES = [
   {
     "t": "E19 · The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial · DOI 10.1136/bjsports-2017-098937",
     "k": "渐进内收肌训练降低自报腹股沟问题，支持足球后链之外保留内收肌训练及短杠杆降阶。 适用边界：不是急性腹股沟痛的康复处方；本工具2组15–25秒等长支撑并非照搬该研究，不能宣称等效预防效果。"
+  },
+  {
+    "t": "E20 · Harper DJ et al. Biomechanical and Neuromuscular Performance Requirements of Horizontal Deceleration: A Review with Implications for Random Intermittent Multi-Directional Sports · Sports Med 2022 · DOI 10.1007/s40279-022-01693-0",
+    "k": "多向球类运动中高强度减速比高强度加速更频繁、冲击力与负荷率更高；离心肌力、反应力量与制动姿态（降重心、倒数第二步制动、膝踝对线）是关键决定因素，支持按基础落地控制→单腿/侧向→高速/专项切入与助跑起跳落地递进。 适用边界：叙述性综述而非干预RCT，出现膝痛须暂停高冲击制动并转康复评估。"
+  },
+  {
+    "t": "E21 · Negra Y et al. Effects of a horizontal speed deceleration training programme on measures of physical fitness in youth male handball players · J Sports Sci 2024 · DOI 10.1080/02640414.2024.2356440",
+    "k": "8周水平减速训练随机对照试验改善了CMJ纵跳、505变向与反复冲刺表现，支持在保留原力量/功率主课的同时加入专门减速制动练习。 适用边界：小样本青少年男子手球人群且未直接观察损伤发生率，外推成年篮球/扣篮人群需按恢复控制剂量。"
+  },
+  {
+    "t": "E22 · van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes · Br J Sports Med 2019 · DOI 10.1136/bjsports-2018-100045",
+    "k": "纳入北欧挺（NHE）的防伤方案显著降低腘绳肌损伤率，支持在下肢课与前链主导分型运动员中安排低疲劳腘绳离心训练。 适用边界：原始研究以足球等冲刺项目为主，效果高度依赖长期依从性与渐进低剂量。"
+  },
+  {
+    "t": "E23 · Lian ØB, Engebretsen L, Bahr R. Prevalence of Jumper's Knee Among Elite Athletes From Different Sports · Am J Sports Med 2005 · DOI 10.1177/0363546504270454；Rio E et al. Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy · Br J Sports Med 2015 · DOI 10.1136/bjsports-2014-094386",
+    "k": "排球与篮球等高频弹跳项目髌腱病患病率显著偏高；股四头肌等长负荷在急性期具有镇痛与负荷管理价值。 适用边界：Rio 2015为小样本急性交叉试验；西班牙蹲、胫骨前肌与屈膝比目鱼肌等长属常见体能与理疗实践，不能替代医疗诊断。"
+  },
+  {
+    "t": "E24 · Lauersen JB et al. The effectiveness of exercise interventions to prevent sports injuries · Br J Sports Med 2014 · DOI 10.1136/bjsports-2013-092538；Longo UG et al. FIFA 11+ in Elite Male Basketball Players · Am J Sports Med 2012 · DOI 10.1177/0363546512438761；McGuine TA & Keene JS · Am J Sports Med 2006 · DOI 10.1177/0363546505284191",
+    "k": "力量训练、神经肌肉落地控制与单腿平衡训练可降低运动损伤及篮球下肢/踝扭伤风险，支持每课保留低疲劳防伤强化。 适用边界：各RCT方案异质性大，不能宣称单一动作免疫损伤。"
+  },
+  {
+    "t": "E25 · Morin JB & Samozino P. Interpreting Power-Force-Velocity Profiles for Individualized and Specific Training · Int J Sports Physiol Perform 2016 · DOI 10.1123/ijspp.2015-0638；Jiménez-Reyes P et al. · Front Physiol 2017 · DOI 10.3389/fphys.2016.00677",
+    "k": "针对力-速曲线失衡（力量赤字 vs 速度/RFD滞后）以及发力矢量偏置进行个体化侧重，有助于缩小短板并提升跳跃表现，支持五维分型在不改动主课框架下调整补强与跳跃侧重。 适用边界：分型阈值受测试协议与队内样本影响，后续重复研究效应不一，应随复测动态更新。"
+  },
+  {
+    "t": "E26 · Suchomel TJ, Nimphius S, Stone MH. The Importance of Muscular Strength in Athletic Performance · Sports Med 2016 · DOI 10.1007/s40279-016-0486-0；Suchomel TJ, Comfort P, Lake JP. Weightlifting Derivatives · Strength Cond J 2017 · DOI 10.1519/SSC.0000000000000275",
+    "k": "相对最大力量是爆发与减速能力的底座；地面高翻、悬垂高翻、高翻拉、中腿拉等不同举重衍生动作覆盖力-速曲线不同区间。 适用边界：中腿拉3×3＝150%悬垂高翻1RM及高抓＝高翻×60%为教练设定的基线换算规则，实际执行须结合速度与技术校准。"
+  },
+  {
+    "t": "E27 · Sayers SP et al. Cross-validation of three jump power equations · Med Sci Sports Exerc 1999 · DOI 10.1097/00005768-199904000-00013；Tufano JJ, Brown LE, Haff GG. Cluster Set Structures · J Strength Cond Res 2017 · DOI 10.1519/JSC.0000000000001581",
+    "k": "纵跳与体重回归方程可用于无测力台条件下横向估算峰值功率（五维分型手册采用CMJ回归式）；组内间歇的群聚结构有助于维持每次动作速度与功率输出。 适用边界：回归功率不等同测力台实测；群聚1×15默认15 s间歇并结合心率+RPE调控负荷属教练可调实践方案，仍以动作速度与技术质量为硬门槛。"
   }
 ];

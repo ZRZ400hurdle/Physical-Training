@@ -2,7 +2,7 @@
   "name": "physical-training",
   "private": true,
   "scripts": {
-    "test": "node --test worker/*.test.* scripts/training.test.mjs"
+    "test": "node --test worker/*.test.* scripts/training.test.mjs scripts/typing.test.mjs scripts/ui-integration.test.cjs"
   },
   "devDependencies": {
     "fake-indexeddb": "6.2.8"

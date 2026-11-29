@@ -53,7 +53,7 @@ function harness(options = {}) {
     const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
     scripts.forEach((match) => vm.runInContext(match[1], context));
   } else {
-    for (const name of ['data.js', 'training.js', 'cloud-sync.js', 'app.js']) {
+    for (const name of ['data.js', 'typing.js', 'training.js', 'cloud-sync.js', 'app.js']) {
       vm.runInContext(fs.readFileSync(path.join(root, name), 'utf8'), context, { filename: name });
     }
   }

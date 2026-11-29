@@ -4,8 +4,8 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const load = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const { TrainingEngine: engine, EXERCISES: exercises, EQUIPMENTS: equipment } = vm.runInNewContext(
-  load('data.js') + '\n' + load('training.js') + '\n({TrainingEngine, EXERCISES, EQUIPMENTS})',
+const { TrainingEngine: engine, EXERCISES: exercises, EQUIPMENTS: equipment, AthleteTyping: typing } = vm.runInNewContext(
+  load('data.js') + '\n' + load('typing.js') + '\n' + load('training.js') + '\n({TrainingEngine, EXERCISES, EQUIPMENTS, AthleteTyping})',
 );
 const defaultAthlete = {
   id: 'fixture', specialty: '篮球', position: '后卫', years: 5, skills: 'advanced', readiness: 'normal',
@@ -55,7 +55,8 @@ test('all curated ids are real; 12-week workbook calendar splits five distinct s
 test('reserve anchor dose, ordering, four basic jumps only, rotated by week', () => {
   const [, p] = make();
   const d = days(p, 'gpp')[0];
-  assert.deepEqual(copy(d.rows.slice(2, 7).map((r) => [r.liftId, r.dose])), [
+  assert.equal(d.rows[0].kind, 'decel');
+  assert.deepEqual(copy(d.rows.slice(3, 8).map((r) => [r.liftId, r.dose])), [
     ['power_clean', '3×3'], ['back_squat','5×10'], ['front_squat','5×5'],
     ['bulgarian_split_squat','4×8/侧'], ['rdl','4×8'],
   ]);
@@ -84,11 +85,11 @@ test('max power/loading and speed-strength recipes use exercise-specific tests',
   const v = new Set();
   for (const day of speed) {
     assert.equal(day.rows.filter((r) => r.kind === 'plyometric').length, 3);
-    const deriv = day.rows[3];
+    const deriv = day.rows[4];
     assert.equal(deriv.dose, '3×5');
     assert.notEqual(deriv.liftId, 'power_clean');
     v.add(deriv.liftId);
-    assert.equal(day.rows[4].liftId, 'power_clean');
+    assert.equal(day.rows[5].liftId, 'power_clean');
     assert.equal(row(day, 'quarter_squat').dose, '4×8');
     assert.equal(row(day, 'box_squat').dose, '5×5');
     assert.equal(row(day, 'bulgarian_split_squat').dose, '4×8/侧');
@@ -161,12 +162,12 @@ test('power requires measured loss ≤5% to progress, not just operator quality 
     const h = engine.feedback(s,p,...locate(p,d,'power_clean'),completed(clean,powerResult));
     assert.equal(h.nextWeight, expected);
   }
-  const [s,p] = make({ olyFocus:'pull' });
+  const [s,p] = make({ olyFocus:'pull', hangClean:100 });
   const d = days(p,'speed')[0];
   const where = locate(p,d,'mid_thigh_pull');
   engine.chooseMode(s,p,...where,'cluster15');
   const r = row(d,'mid_thigh_pull');
-  assert.equal(r.weight,90);
+  assert.equal(r.weight,142.5); // 群聚15个单次：150%×85/90 ≈ 141.7% 悬垂高翻1RM
   assert.throws(() => engine.feedback(s,p,...where,completed(r,{ bestPower:900,outputPower:920 })),/最佳|最高功率/);
   assert.throws(() => engine.feedback(s,p,...where,completed(r,{ sets:16 })),/单次/);
   assert.equal(r.status,'planned');
@@ -262,8 +263,9 @@ test('lower power baseline, high-quality 5x5 precedence and poor completion exce
   const [s,p] = make({}, { phaseWeeks:{gpp:0,power:4,speed:0,conversion:0} });
   const lower=days(p,'power'), elastic=days(p,'power','elastic');
   assert.ok([...lower,...elastic].every(d=>d.rows.some(r=>r.kind==='power')));
-  assert.equal(lower[0].rows[0].exerciseId,'pogo_jump');
-  assert.ok(['single_leg_hop','bounds'].includes(elastic[0].rows[0].exerciseId));
+  assert.equal(lower[0].rows[0].kind,'decel');
+  assert.equal(lower[0].rows[1].exerciseId,'pogo_jump');
+  assert.ok(['single_leg_hop','bounds'].includes(elastic[0].rows[1].exerciseId));
   assert.ok(row(elastic[0],'barbell_squat_jump'));
   const later=row(elastic[1],'back_squat');
   assert.equal(later.dose,'3×3');
@@ -356,39 +358,150 @@ test('estimated power stays behind its projected load without confirming output'
   assert.equal(later.loadEstimate.method,'related');
 });
 
-test('traditional mid-thigh pull 3×3 uses 150% of measured power clean, not pull max', () => {
+test('traditional mid-thigh pull 3×3 uses 150% of measured hang power clean; other schemes via Prilepin baseline', () => {
   const config = { phaseWeeks: { gpp: 4, power: 0, speed: 0, conversion: 0 }, available: engine.CURATED.filter(id => id !== "kb_swing") };
-  const [s,p] = make({}, config);
+  const [s,p] = make({ hangClean: 100 }, config);
   const d = days(p,'gpp','elastic').find(x => row(x,'mid_thigh_pull'));
   const pull = row(d,'mid_thigh_pull');
   assert.equal(pull.dose, '3×3');
   assert.equal(pull.weight, 150);
   assert.equal(pull.plannedPct, 150);
-  assert.equal(pull.loadEstimate.anchorId, 'power_clean');
-  assert.match(pull.intensity, /150% 高翻实测1RM/);
+  assert.equal(pull.loadEstimate.anchorId, 'hang_power_clean');
+  assert.match(pull.intensity, /150% 悬垂高翻1RM/);
+  assert.match(pull.intensity, /基线极限≈166\.7 kg/);
   const at = locate(p,d,'mid_thigh_pull');
   assert.ok(engine.chooseMode(s,p,...at,'cluster15'));
-  assert.equal(pull.weight, 95); // 80% of the pull's own 120 kg, equipment rounding
+  assert.equal(pull.weight, 142.5); // 166.7 × 85%
   assert.ok(engine.chooseMode(s,p,...at,'trad5'));
   assert.equal(pull.dose, '3×5');
-  assert.equal(pull.weight, 92.5);
+  assert.equal(pull.weight, 130); // 166.7 × 77.5%
+  assert.ok(engine.chooseMode(s,p,...at,'custom',{ sets:5, reps:3 }));
+  assert.equal(pull.dose, '5×3');
+  assert.equal(pull.weight, 142.5); // 166.7 × 85%
   assert.ok(engine.chooseMode(s,p,...at,'trad3'));
   assert.equal(pull.weight, 150);
   const h = engine.feedback(s,p,...at,completed(pull,{rpe:9}));
   assert.ok(h.nextWeight < 150);
+  // 缺悬垂高翻实测：按地面高翻×82%推算悬垂高翻（100→82→3×3 123→122.5）
+  const [,floorOnly]=make({},config);
+  assert.equal(row(days(floorOnly,'gpp','elastic').find(x=>row(x,'mid_thigh_pull')),'mid_thigh_pull').weight,122.5);
+  // 没有任何高翻测试：中腿拉实测1RM 120 直接作基线极限，3×3取普列平90%
   const [,noClean]=make({clean:null},config);
   const fallback=days(noClean,'gpp','elastic').find(x=>row(x,'mid_thigh_pull'));
-  assert.equal(row(fallback,'mid_thigh_pull').weight,95);
+  assert.equal(row(fallback,'mid_thigh_pull').weight,107.5);
 });
 
-test('mid-thigh pull 3×5 is unchanged by default; switching to 3×3 gets the 150% opener and keeps the gate', () => {
-  const [s,p]=make({olyFocus:'pull'});
+test('mid-thigh pull 3×5 derives from the 3×3 hang-clean baseline and keeps the gate', () => {
+  const [s,p]=make({olyFocus:'pull', hangClean:100});
   const d=days(p,'speed')[0], r=row(d,'mid_thigh_pull'), at=locate(p,d,'mid_thigh_pull');
   assert.equal(r.dose,'3×5');
-  assert.equal(r.weight,90);
+  assert.equal(r.weight,130);
   assert.ok(engine.chooseMode(s,p,...at,'trad3'));
   assert.equal(r.weight,150);
   assert.equal(r.policy.gate,true);
   const result=engine.feedback(s,p,...at,completed(r));
   assert.equal(result.nextWeight,150);
+});
+
+test('Prilepin zones back-calculate the mid-thigh baseline and coach edits use it', () => {
+  assert.equal(engine.prilepin(3,3).pct, 90);
+  assert.equal(engine.prilepin(3,5).pct, 77.5);
+  assert.equal(engine.prilepin(15,1).pct, 85);
+  assert.equal(engine.prilepin(5,3).pct, 85);
+  assert.equal(engine.prilepin(4,3).pct, 88);
+  assert.equal(engine.prilepin(5,5).pct, 59.2);
+  const [s,p]=make({ skills:'basic', hangClean:100 }, { phaseWeeks:{gpp:4,power:0,speed:0,conversion:0}, available: engine.CURATED.filter(id=>id!=='kb_swing') });
+  const d=days(p,'gpp','elastic').find(x=>row(x,'mid_thigh_pull')), r=row(d,'mid_thigh_pull');
+  assert.equal(r.olySwitch,false);
+  assert.equal(r.weight,150);
+  assert.ok(engine.editTraditional(s,d,r,4,3));
+  assert.equal(r.weight,147.5); // 166.7 × 88%
+  assert.match(r.note,/普列平/);
+});
+
+test('power snatch defaults to 60% of the power clean 1RM when not tested', () => {
+  const [,p]=make({ olyFocus:'snatch', snatch:null });
+  const r=row(days(p,'speed')[0],'power_snatch');
+  assert.equal(r.loadEstimate.method,'derived');
+  assert.equal(r.loadEstimate.value,60);
+  const [,tested]=make({ olyFocus:'snatch', snatch:70 });
+  assert.equal(row(days(tested,'speed')[0],'power_snatch').loadEstimate.method,'measured');
+});
+
+test('floor and hang power clean are separate lifts and the clean variant preference is honored', () => {
+  assert.equal(exercises.find(e=>e.id==='power_clean').name,'地面高翻');
+  assert.equal(exercises.find(e=>e.id==='hang_power_clean').name,'悬垂高翻');
+  assert.equal(engine.TESTS.hang_power_clean,'hangClean');
+  assert.ok(engine.DUAL.includes('hang_power_clean'));
+  const [,p]=make({ cleanVariant:'hang', hangClean:90 });
+  const r=row(days(p,'gpp')[0],'hang_power_clean');
+  assert.ok(r);
+  assert.equal(r.loadEstimate.method,'measured');
+  assert.equal(r.weight,72.5); // 80% × 90
+  const [,alt]=make({ cleanVariant:'alternate', hangClean:90 });
+  const ids=days(alt,'gpp').map(d=>d.rows.find(x=>['power_clean','hang_power_clean'].includes(x.liftId))?.liftId);
+  assert.ok(ids.includes('power_clean') && ids.includes('hang_power_clean'));
+});
+
+test('cluster sets can be preset at plan generation for push press, cleans and mid-thigh pull', () => {
+  const [s,p]=make({ hangClean:100 }, { clusterGen:{ lifts:['push_press_behind_neck','clean','mid_thigh_pull'], rest:15 } });
+  const clusterRows=p.days.flatMap(d=>d.rows.filter(r=>r.struct?.type==='cluster').map(r=>[d,r]));
+  assert.ok(clusterRows.length>10);
+  assert.ok(clusterRows.every(([,r])=>r.modeSource==='plan' && r.struct.intraRest===15 && /默认15 s/.test(r.rest)));
+  for (const id of ['push_press_behind_neck','power_clean','mid_thigh_pull']) assert.ok(clusterRows.some(([,r])=>r.liftId===id), id);
+  assert.ok(p.days.filter(d=>d.deload).every(d=>!d.rows.some(r=>r.struct?.type==='cluster')));
+  const [day,r]=clusterRows.find(([d,x])=>x.liftId==='push_press_behind_neck');
+  assert.ok(engine.startSession(s,p,p.days.indexOf(day)));
+  assert.equal(r.struct.type,'cluster'); // 预设群聚不像预览那样被还原
+  const h=engine.feedback(s,p,p.days.indexOf(day),day.rows.indexOf(r),completed(r));
+  assert.equal(h.mode,'cluster15');
+  // 本课切换为传统，不影响后续预设群聚
+  const later=clusterRows.find(([d,x])=>x.liftId==='push_press_behind_neck' && d.dateStr>day.dateStr && !d.started);
+  const next=clusterRows.filter(([d,x])=>x.liftId==='push_press_behind_neck' && d.dateStr>later[0].dateStr)[0];
+  assert.ok(engine.chooseMode(s,p,p.days.indexOf(later[0]),later[0].rows.indexOf(later[1]),'trad3'));
+  assert.equal(next[1].struct.type,'cluster');
+  assert.equal(p.clusterPlan.rest,15);
+});
+
+test('cluster feedback combines heart-rate recovery and RPE for the next load and rest', () => {
+  const run = (hr, rpe) => {
+    const [s,p]=make({}, { clusterGen:{ lifts:['push_press_behind_neck'], rest:15 } });
+    const days2=p.days.filter(d=>d.rows.some(r=>r.liftId==='push_press_behind_neck'&&r.struct.type==='cluster'));
+    const d=days2[0], r=d.rows.find(x=>x.liftId==='push_press_behind_neck');
+    const h=engine.feedback(s,p,p.days.indexOf(d),d.rows.indexOf(r),completed(r,{ rpe, clusterHR:hr }));
+    const nextRow=days2[1].rows.find(x=>x.liftId==='push_press_behind_neck');
+    return [h,r,nextRow];
+  };
+  const [plain,r0]=run(undefined,7);
+  assert.equal(plain.nextPct, r0.workingPct+2.5);
+  const [good,r1]=run({ target:150, maxHr:148, avgRest:15, baseRest:15, extended:0, reps:15 },6);
+  assert.equal(good.hrStatus,'good');
+  assert.equal(good.nextPct, r1.workingPct+5);
+  const [held,r2,n2]=run({ target:150, maxHr:170, avgRest:28, baseRest:15, extended:7, reps:15 },7.5);
+  assert.equal(held.hrStatus,'strained');
+  assert.equal(held.nextPct, r2.workingPct);
+  assert.equal(held.nextIntraRest, 33);
+  assert.equal(n2.struct.intraRest, 33);
+  const [down,r3]=run({ target:150, maxHr:172, avgRest:30, baseRest:15, extended:8, reps:15 },8.5);
+  assert.equal(down.nextPct, r3.workingPct-2.5);
+  assert.match(down.action,/心率恢复不足/);
+  assert.equal(engine.clusterHrStatus(null,15),null);
+});
+
+test('deceleration and injury-prevention work is added without changing the main session structure', () => {
+  const [,p]=make();
+  for (const d of p.days.filter(x=>['lower','elastic'].includes(x.sessionType) && x.drop<.5)) {
+    assert.equal(d.rows[0].kind,'decel', d.dateStr);
+    assert.equal(d.rows[0].weight,0);
+  }
+  assert.ok(p.days.filter(d=>d.drop<.5).every(d=>d.rows.some(r=>r.kind==='prehab')));
+  const gppDecel=new Set(days(p,'gpp').concat(days(p,'gpp','elastic')).map(d=>d.rows[0].exerciseId));
+  assert.ok([...gppDecel].every(id=>['snap_down','drop_landing'].includes(id)));
+  const late=new Set(days(p,'conversion').concat(days(p,'speed')).filter(d=>d.drop<.3).map(d=>d.rows[0].exerciseId));
+  assert.ok([...late].some(id=>['decel_drill','cut_45_stick','penultimate_brake','approach_jump_stick'].includes(id)));
+  const pushPrehab=days(p,'gpp','pushPower')[0].rows.find(r=>r.kind==='prehab');
+  assert.ok(['band_external_rotation','prone_ytw'].includes(pushPrehab.exerciseId));
+  const [,knee]=make({ restrictions:'膝痛' });
+  assert.ok(knee.days.every(d=>!d.rows.some(r=>r.kind==='decel')));
+  assert.ok(engine.ADDED_LIBRARY.every(id=>engine.CURATED.includes(id) && exercises.some(e=>e.id===id)));
 });

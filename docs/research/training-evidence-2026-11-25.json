@@ -332,6 +332,138 @@
       ],
       "class": "research",
       "verified": "Europe PMC 原始论文题录与摘要，2026-11-25核对；未将预印本冒充正式研究"
+    },
+    {
+      "id": "E20",
+      "class": "research",
+      "title": "Harper DJ et al. Biomechanical and Neuromuscular Performance Requirements of Horizontal Deceleration: A Review with Implications for Random Intermittent Multi-Directional Sports",
+      "year": 2022,
+      "doi": "10.1007/s40279-022-01693-0",
+      "url": "https://doi.org/10.1007/s40279-022-01693-0",
+      "verified": "Crossref API 与 Sports Medicine 2022;52(10):2321-2354 核对（2026-11-29）",
+      "populationAndDesign": "多方向间歇性运动；生物力学与神经肌肉需求综述",
+      "finding": "高强度减速在多方向项目中比高强度加速更频繁，冲击力与负荷率更高；离心力量、反应力量与制动姿态是关键决定因素。",
+      "limit": "叙述性综述而非干预RCT；出现膝痛须暂停高冲击制动并转康复评估。",
+      "rules": [
+        "deceleration_progression",
+        "eccentric_landing_control"
+      ]
+    },
+    {
+      "id": "E21",
+      "class": "research",
+      "title": "Negra Y et al. Effects of a horizontal speed deceleration training programme on measures of physical fitness in youth male handball players",
+      "year": 2024,
+      "doi": "10.1080/02640414.2024.2356440",
+      "url": "https://doi.org/10.1080/02640414.2024.2356440",
+      "verified": "Crossref API 与 J Sports Sci 2024;42(7):638-645 核对（2026-11-29）",
+      "populationAndDesign": "39名青少年男子手球运动员，8周赛季中水平减速训练RCT",
+      "finding": "8周水平减速训练显著改善CMJ纵跳、505变向与反复冲刺表现。",
+      "limit": "小样本青少年手球人群且未直接报告损伤结局，外推成年篮球/扣篮需按恢复控制剂量。",
+      "rules": [
+        "deceleration_progression"
+      ]
+    },
+    {
+      "id": "E22",
+      "class": "research",
+      "title": "van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes",
+      "year": 2019,
+      "doi": "10.1136/bjsports-2018-100045",
+      "url": "https://doi.org/10.1136/bjsports-2018-100045",
+      "verified": "Crossref API 与 Br J Sports Med 2019;53(21):1362-1370 核对（2026-11-29）",
+      "populationAndDesign": "15项研究、8459名运动员的系统综述与荟萃分析",
+      "finding": "纳入北欧挺的防伤方案使腘绳肌损伤率约减半。",
+      "limit": "以足球等冲刺项目为主，效果高度依赖依从性。",
+      "rules": [
+        "posterior_eccentric_prehab"
+      ]
+    },
+    {
+      "id": "E23",
+      "class": "research",
+      "title": "Lian ØB, Engebretsen L, Bahr R. Prevalence of Jumper's Knee Among Elite Athletes From Different Sports",
+      "year": 2005,
+      "doi": "10.1177/0363546504270454",
+      "relatedDoi": "10.1136/bjsports-2014-094386",
+      "url": "https://doi.org/10.1177/0363546504270454",
+      "verified": "Crossref API 核对 AJSM 2005;33(4):561-567 与 Rio et al. BJSM 2015;49(19):1277-1283（2026-11-29）",
+      "populationAndDesign": "精英运动员横断面调查及排球髌腱病急性等长交叉研究",
+      "finding": "排球与篮球髌腱病患病率最高；股四头肌等长负荷具有急性镇痛与负荷管理价值。",
+      "limit": "Rio 2015仅6人急性试验；西班牙蹲与比目鱼肌等长属常见体能与理疗实践，不替代临床诊断。",
+      "rules": [
+        "tendon_isometric_prehab"
+      ]
+    },
+    {
+      "id": "E24",
+      "class": "research",
+      "title": "Lauersen JB et al. The effectiveness of exercise interventions to prevent sports injuries",
+      "year": 2014,
+      "doi": "10.1136/bjsports-2013-092538",
+      "relatedDois": [
+        "10.1177/0363546512438761",
+        "10.1177/0363546505284191"
+      ],
+      "url": "https://doi.org/10.1136/bjsports-2013-092538",
+      "verified": "Crossref API 核对 BJSM 2014;48(11):871-877、Longo AJSM 2012 与 McGuine AJSM 2006（2026-11-29）",
+      "populationAndDesign": "25项运动损伤预防RCT荟萃分析及精英男篮/高中篮球RCT",
+      "finding": "力量训练、神经肌肉落地控制与单腿平衡训练显著降低运动损伤与踝扭伤风险。",
+      "limit": "各方案异质性大，不能宣称单一动作免疫损伤。",
+      "rules": [
+        "neuromuscular_prehab",
+        "ankle_balance_prehab"
+      ]
+    },
+    {
+      "id": "E25",
+      "class": "research",
+      "title": "Morin JB & Samozino P. Interpreting Power-Force-Velocity Profiles for Individualized and Specific Training",
+      "year": 2016,
+      "doi": "10.1123/ijspp.2015-0638",
+      "relatedDoi": "10.3389/fphys.2016.00677",
+      "url": "https://doi.org/10.1123/ijspp.2015-0638",
+      "verified": "Crossref API 核对 IJSPP 2016;11(2):267-272 与 Jiménez-Reyes Front Physiol 2017;7:677（2026-11-29）",
+      "populationAndDesign": "力-速曲线方法学与受训运动员个体化跳跃训练干预研究",
+      "finding": "按力量赤字或速度滞后进行个体化侧重可提升跳跃表现并缩小力-速失衡。",
+      "limit": "分型阈值受测试协议与队内样本影响，后续重复研究结果不一，需随复测动态更新。",
+      "rules": [
+        "five_dimension_typing_adjustment"
+      ]
+    },
+    {
+      "id": "E26",
+      "class": "research",
+      "title": "Suchomel TJ, Nimphius S, Stone MH. The Importance of Muscular Strength in Athletic Performance",
+      "year": 2016,
+      "doi": "10.1007/s40279-016-0486-0",
+      "relatedDoi": "10.1519/SSC.0000000000000275",
+      "url": "https://doi.org/10.1007/s40279-016-0486-0",
+      "verified": "Crossref API 核对 Sports Med 2016;46(10):1419-1449 与 SCJ 2017;39(1):10-20（2026-11-29）",
+      "populationAndDesign": "肌力与举重衍生动作在运动表现中的综述",
+      "finding": "相对最大力量是爆发与减速的底座；地面高翻、悬垂高翻、中腿拉等衍生动作覆盖力-速曲线不同区间。",
+      "limit": "中腿拉3×3=150%悬垂高翻1RM及高抓=高翻×60%属教练基线换算规则，执行时按速度与技术校准。",
+      "rules": [
+        "floor_and_hang_clean_split",
+        "mid_thigh_pull_prilepin_baseline"
+      ]
+    },
+    {
+      "id": "E27",
+      "class": "research",
+      "title": "Sayers SP et al. Cross-validation of three jump power equations",
+      "year": 1999,
+      "doi": "10.1097/00005768-199904000-00013",
+      "relatedDoi": "10.1519/JSC.0000000000001581",
+      "url": "https://doi.org/10.1097/00005768-199904000-00013",
+      "verified": "Crossref API 核对 MSSE 1999;31(4):572-577 与 Tufano JSCR 2017;31(3):848-867（2026-11-29）",
+      "populationAndDesign": "纵跳峰值功率回归交叉验证及群聚组系统综述",
+      "finding": "纵跳与体重回归式可用于横向估算峰值功率；组内间歇群聚结构有助于维持动作速度。",
+      "limit": "回归式不替代测力台；群聚1×15默认15s心率监控与RPE联合调重属教练实践设定，动作质量与功率仍为硬门槛。",
+      "rules": [
+        "sayers_power_typing",
+        "cluster_hr_rpe_regulation"
+      ]
     }
   ],
   "implementationAmendment": {

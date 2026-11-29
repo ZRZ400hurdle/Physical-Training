@@ -1,0 +1,18 @@
+{
+  "name": "专项体能训练工作台（独立离线/线上版）",
+  "short_name": "体能工作台",
+  "description": "支持五维24型体能分型、群聚组心率+RPE双调控、普列平基线换算与扣篮减速防伤的体能训练工作台（本机存储，断网可用）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#172033",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

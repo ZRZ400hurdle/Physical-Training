@@ -67,12 +67,12 @@ a{color:var(--blue);text-decoration:none}
 
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{
-  height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;
-  justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:15;
+  min-height:66px;height:auto;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 30px;position:sticky;top:0;z-index:15;
 }
-.topbar h2{font-size:17px;font-weight:650}
+.topbar h2{font-size:17px;font-weight:650;white-space:nowrap}
 .topbar .sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
-.top-actions{display:flex;gap:9px;align-items:center}
+.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .content{padding:26px 30px 60px;max-width:1500px;width:100%}
 .view{display:none;animation:fade .25s ease}
 .view.active{display:block}
@@ -166,6 +166,7 @@ tbody tr:hover{background:#fbfcfe}
 .phase-seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;min-width:0;transition:.3s;position:relative;overflow:hidden;white-space:nowrap}
 .phase-seg span{overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .phase-config{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1500px){.g2 .phase-config{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .phase-box{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fff;border-top:3px solid var(--line)}
 .phase-box h5{font-size:13px;font-weight:650;margin-bottom:3px;display:flex;align-items:center;gap:6px}
 .phase-box .desc{font-size:11px;color:var(--muted);min-height:46px;line-height:1.5}
@@ -339,6 +340,13 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
 .week-preview table { min-width: 880px; }
 .week-preview td { min-width: 90px; }
 .oly-chip[aria-pressed="true"] { border-color: #ff8658; background: #ff865820; font-weight: 650; }
+.ex-row.ex-prehab { background: rgba(18, 165, 148, .05); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+.typing-inputs { padding: 8px 12px; border: 1px dashed var(--line); border-radius: 9px; background: var(--panel-2); margin: 8px 0 12px; font-weight: 500; }
+.typing-table td { vertical-align: top; line-height: 1.65; }
+.cluster-mon { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 12px; align-items: end; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel-2); }
+.cluster-mon .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.cluster-mon .cm-big { font-size: 28px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+@media(max-width:760px){ .cluster-mon { grid-template-columns: 1fr 1fr; } .cluster-mon .field { grid-column: 1 / -1; } }
 
 @media print{.cloud-blocker,.data-emergency{display:none!important}}
 
@@ -531,6 +539,12 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
                 </select></label>
               </div>
               <div class="hint" id="deloadHint" style="line-height:1.85;margin:2px 0 4px"></div>
+              <div class="spread" style="margin:16px 0 10px"><b class="small">群聚组 1×15（生成计划时预设）</b><span class="hint">仅熟练度已确认、非减量课生效</span></div>
+              <div class="flex-wrap" id="clusterGenBox" style="gap:14px"></div>
+              <div class="grid g2" style="margin-top:8px">
+                <label class="field"><span>单次间歇默认（秒）</span><input type="number" id="clusterGenRest" min="10" max="45" step="1" value="15"></label>
+                <div class="hint" style="line-height:1.8;align-self:center">实时心率高于个人恢复上限（见下方心率校准）时，每次延长5 s，单次最长45 s；课卡上可打开「群聚实时监控」计时。群聚反馈按 RPE＋心率 共同决定下次负荷与间歇起点。</div>
+              </div>
               <div class="hint" style="margin-bottom:12px;line-height:1.8">
                 GPP、功率、速度和转化期均保留功率、力量和适量跳跃；阶段改变剂量与重点。
                 辅助项先给首组重量和目标RPE；缺本动作数据时用相关主项估算或轻量起步，先达到次数上限再加重。
@@ -555,8 +569,8 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
           </div>
           <div class="card-body">
             <div class="hint" style="line-height:1.85;margin-bottom:12px">
-              中腿拉、高翻、颈后急推可选群聚1×15（15个单次）。单次间歇从15–30秒起，根据技术、输出与恢复延长，质量下降时提前结束。
-              心率参数保留为个人辅助提示，峰值乘系数属于待教练校准的经验值，尚无证据证明它是奥举单次的统一恢复阈值。不得因心率较低就加重或缩短休息。
+              中腿拉、高翻（地面/悬垂）、颈后急推可选群聚1×15（15个单次），也可在生成计划时预设。单次间歇默认15秒；间歇结束时若实时心率仍高于下方个人上限，每次延长5秒（单次最长45秒），技术或输出下降时提前结束。
+              心率参数为个人辅助指标，峰值乘系数属于待教练校准的经验值；群聚下次负荷由 RPE 与心率恢复情况共同决定，心率单独不授权加重。
             </div>
             <div class="grid g4">
               <label class="field"><span>本次实测峰值心率 bpm</span><input type="number" id="hrCalPeak" min="120" max="225" step="1" placeholder="例 185 / 200"></label>
@@ -602,7 +616,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
             <div class="card-body">
               <div class="grid g2">
                 <label class="field"><span>学生</span><select id="rpeStudent"></select></label>
-                <label class="field"><span>负重动作（含辅助）</span><select id="rpeLift"><option value="back_squat">深蹲</option><option value="power_clean">高翻</option><option value="deadlift">硬拉</option><option value="bench_press">卧推</option><option value="push_press_behind_neck">颈后急推</option><option value="split_jerk">杠铃分腿挺举</option></select></label>
+                <label class="field"><span>负重动作（含辅助）</span><select id="rpeLift"><option value="back_squat">深蹲</option><option value="power_clean">地面高翻</option><option value="hang_power_clean">悬垂高翻</option><option value="deadlift">硬拉</option><option value="bench_press">卧推</option><option value="push_press_behind_neck">颈后急推</option><option value="split_jerk">杠铃分腿挺举</option></select></label>
               </div>
               <label class="field" style="margin-bottom:8px"><span>关联训练日（只调整之后未完成的同动作负荷）</span><select id="rpeDay"></select></label>
               <div class="grid g3">
@@ -620,7 +634,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
                 <label class="field" style="display:none"><span>5+ 额外上限</span><input type="number" id="rpePlus" min="0" max="15" value="10"></label>
               </div>
               <div class="grid g2">
-                <label class="field" style="display:none"><span>组内间歇 s（群聚组）</span><input type="number" id="rpeIntraRest" min="0" max="120" step="5" value="20" disabled></label>
+                <label class="field" style="display:none"><span>组内间歇 s（群聚组）</span><input type="number" id="rpeIntraRest" min="0" max="120" step="5" value="15" disabled></label>
                 <label class="field" style="display:none"><span>每簇分段数（群聚组）</span><input type="number" id="rpeSegments" min="1" max="8" value="3" disabled></label>
               </div>
               <div class="grid g2">
@@ -634,7 +648,17 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
                 <label class="field"><span>1分钟恢复心率 bpm</span><input type="number" id="rpeRecHR" min="40" max="220" placeholder="选填"></label>
                 <label class="field"><span>预估最大心率</span><input type="text" id="rpeHRmax" readonly value="—"></label>
               </div>
-              <div class="hint" id="rpeHRhint">心率不换算力量RPE，不单独授权加重；群聚间歇结合输出、技术与教练校准的心率提示。</div><div class="grid g2"><label class="field"><span>本课强度/疲劳</span><select id="rpeIntensity"><option value="normal">符合预期</option><option value="high">超预期 / 疲劳偏高</option><option value="low">低于预期</option></select></label><label class="field"><span>动作 / 输出质量</span><select id="rpeQuality"><option value="unknown">未确认（功率不自动加重）</option><option value="good">技术稳定、输出保持</option><option value="poor">速度或技术明显下降</option><option value="pain">出现疼痛</option></select></label></div>
+              <div class="hint" id="rpeHRhint">心率不换算力量RPE；传统组心率只作记录。群聚组的心率恢复情况与RPE共同决定下次负荷（心率单独不授权加重）。</div>
+              <div id="rpeClusterFields" hidden>
+                <div class="spread" style="margin:12px 0 8px"><b class="small">群聚组心率监控（RPE＋心率调控下次负荷）</b><span class="hint">可由课卡「群聚实时监控」自动填入</span></div>
+                <div class="grid g4">
+                  <label class="field"><span>个人上限 / 间歇起点</span><input type="text" id="rpeClTarget" readonly></label>
+                  <label class="field"><span>实际平均单次间歇 s</span><input type="number" id="rpeClAvgRest" min="5" max="120" step="0.5" placeholder="如 17"></label>
+                  <label class="field"><span>本组最高心率 bpm</span><input type="number" id="rpeClMaxHr" min="60" max="230" placeholder="如 165"></label>
+                  <label class="field"><span>因心率延长间歇的次数</span><input type="number" id="rpeClExtended" min="0" max="15" step="1" placeholder="0–15"></label>
+                </div>
+                <p class="hint">规则：心率恢复良好且RPE≤目标−1.5 → 下次+2档；RPE≤目标 → +1档；心率恢复不足（≥1/3单次被延长、平均间歇≥起点+15 s或峰值超上限15 bpm）→ 维持，RPE高于目标则降1档，并把下次间歇起点+5 s。</p>
+              </div><div class="grid g2"><label class="field"><span>本课强度/疲劳</span><select id="rpeIntensity"><option value="normal">符合预期</option><option value="high">超预期 / 疲劳偏高</option><option value="low">低于预期</option></select></label><label class="field"><span>动作 / 输出质量</span><select id="rpeQuality"><option value="unknown">未确认（功率不自动加重）</option><option value="good">技术稳定、输出保持</option><option value="poor">速度或技术明显下降</option><option value="pain">出现疼痛</option></select></label></div>
               <div class="grid g3" style="margin-top:10px"><label class="field"><span>首组RIR（选填）</span><input type="number" id="rpeFirstRir" min="0" max="10" step="0.5" placeholder="如 2"></label></div>
               <div id="rpePowerFields" hidden>
                 <div class="grid g2">
@@ -744,8 +768,8 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
         <label class="field"><span>训练年限</span><input type="number" id="f_years" min="0" max="30" step="0.5"></label>
       </div>
       <div class="grid g4">
-        <label class="field"><span>身高 cm</span><input type="number" id="f_height" min="100" max="230"></label>
-        <label class="field"><span>体重 kg</span><input type="number" id="f_weight" min="25" max="200" step="0.1"></label>
+        <label class="field"><span>身高 cm ★</span><input type="number" id="f_height" min="100" max="230"></label>
+        <label class="field"><span>体重 kg ★</span><input type="number" id="f_weight" min="25" max="200" step="0.1"></label>
         <label class="field"><span>专项</span><select id="f_specialty"><option>篮球</option><option>足球</option><option>排球</option></select></label>
         <label class="field"><span>位置 / 角色</span><input type="text" id="f_position" placeholder="如 后卫 / 前锋 / 中锋"></label>
       </div>
@@ -760,7 +784,7 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
         <table><thead><tr><th style="width:110px">星期</th><th style="width:120px">时长(分钟)</th><th>内容</th><th style="width:130px">强度</th><th style="width:44px"></th></tr></thead><tbody id="schedBody"></tbody></table>
       </div>
 
-      <div class="spread" style="margin:18px 0 11px"><b class="small">体能测试数据</b><span class="hint">留空的项目不参与优缺点判定</span></div>
+      <div class="spread" style="margin:18px 0 11px"><b class="small">体能测试数据</b><span class="hint">留空的项目不参与优缺点判定；★ 为五维24型分型所需9项（含负重引体）</span></div>
       <div class="grid g3">
         <label class="field"><span>目标/薄弱环节（含上肢、下肢、速度、功率）</span><input id="f_goals" placeholder="如下肢力量、短加速、落地"></label>
         <label class="field"><span>限制（如肩痛、膝痛、腰痛、避免过顶）</span><input id="f_restrictions"></label>
@@ -771,35 +795,39 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
         <label class="field"><span>每周技术课跳次（估计，可选）</span><input type="number" id="f_jumpContacts" min="0" max="3000"></label>
         <label class="field"><span>实测力量测试日期</span><input type="date" id="f_testDate"></label>
         <label class="field"><span>首主块方式（旧计划记录）</span><select id="f_contrastMode" disabled><option value="none">新版按阶段分课</option><option value="pape">PAPE配对（旧设置）</option><option value="french">法式对比（旧设置）</option></select></label>
-        <label class="field"><span>优先补强部位</span><select id="f_weakness"><option value="">自动（结合目标、项目和位置）</option><option value="squat">蹲力 / 股四</option><option value="posterior">后链 / 腘绳</option><option value="unilateral">单腿 / 左右差</option><option value="ankle">踝 / 落地制动</option><option value="adductor">内收肌</option><option value="push">上肢推力</option><option value="pull">上肢拉力 / 肩胛</option><option value="core">躯干抗旋 / 稳定</option></select></label>
+        <label class="field"><span>优先补强部位</span><select id="f_weakness"><option value="">自动（结合目标、五维分型、项目和位置）</option><option value="squat">蹲力 / 股四</option><option value="posterior">后链 / 腘绳</option><option value="unilateral">单腿 / 左右差</option><option value="ankle">踝 / 落地制动</option><option value="decel">减速制动 / 防伤</option><option value="adductor">内收肌</option><option value="push">上肢推力</option><option value="pull">上肢拉力 / 肩胛</option><option value="core">躯干抗旋 / 稳定</option></select></label>
         <label class="field"><span>最大功率期主蹲变式</span><select id="f_squatVariant"><option value="back">背蹲</option><option value="box">箱蹲</option></select></label>
         <label class="field"><span>箱蹲实测1RM kg（选填）</span><input type="number" id="f_boxSquat" min="0" step="0.5"></label>
         <label class="field"><span>中腿拉实测1RM kg（选填）</span><input type="number" id="f_midThighPull" min="0" step="0.5"></label>
-        <label class="field"><span>高抓实测1RM kg（选填）</span><input type="number" id="f_snatch" min="0" step="0.5"></label>
+        <label class="field"><span>高抓实测1RM kg（留空＝地面高翻×60%）</span><input type="number" id="f_snatch" min="0" step="0.5"></label>
       </div>
+      <div class="typing-inputs hint" id="typingInputs">五维分型所需9项：身高、体重、深蹲、卧推、硬拉、地面高翻、CMJ、30米、负重引体</div>
       <label class="field"><span>本动作工作重量（用于给辅项和未测1RM的主项预排首组）</span><textarea id="f_liftCalibrations" rows="3" placeholder="每行一项，例如：保加利亚分腿蹲, 20, 8, 2"></textarea></label>
       <div class="hint">格式：动作名（与动作库一致）或ID, 重量kg, 每组次数, 首组RIR。哑铃按每手重量；负重引体请填下方专用测试栏；减载引体按减载kg。例：bulgarian_split_squat, 20, 8, 2；RDL可写 rdl。</div>
       <div id="holdInfo" class="hint"></div><label class="chk"><input type="checkbox" id="f_resumeHolds"><span>教练确认已恢复：保存时解除疼痛暂停，并重新校准负荷</span></label>
       <div class="hint">位置示例：篮球后卫/前锋/中锋；足球门将/中场/边锋/中卫；排球主攻/副攻/接应/二传/自由人。无本动作数据时可由相关主项推算起始e1RM（不是实测），用首课完成质量和RPE校准。中腿拉是动态爆发拉，不是等长IMTP。</div>
       <div class="grid g4">
-        <label class="field"><span>深蹲 1RM kg</span><input type="number" id="f_squat" step="0.5"></label>
-        <label class="field"><span>高翻 1RM kg</span><input type="number" id="f_clean" step="0.5"></label>
-        <label class="field"><span>卧推 1RM kg</span><input type="number" id="f_bench" step="0.5"></label>
-        <label class="field"><span>硬拉 1RM kg</span><input type="number" id="f_deadlift" step="0.5"></label>
+        <label class="field"><span>深蹲 1RM kg ★</span><input type="number" id="f_squat" step="0.5"></label>
+        <label class="field"><span>地面高翻 1RM kg ★</span><input type="number" id="f_clean" step="0.5"></label>
+        <label class="field"><span>悬垂高翻 1RM kg（中腿拉3×3=150%）</span><input type="number" id="f_hangClean" step="0.5" placeholder="留空＝地面高翻×82%推算"></label>
+        <label class="field"><span>高翻主选变式</span><select id="f_cleanVariant"><option value="floor">地面高翻为主（悬垂作替代）</option><option value="hang">悬垂高翻为主（地面作替代）</option><option value="alternate">按周交替</option></select></label>
+        <label class="field"><span>卧推 1RM kg ★</span><input type="number" id="f_bench" step="0.5"></label>
+        <label class="field"><span>硬拉 1RM kg ★</span><input type="number" id="f_deadlift" step="0.5"></label>
         <label class="field"><span>颈后急推 1RM kg</span><input type="number" id="f_pushpress" step="0.5"></label>
         <label class="field"><span>分腿挺举 1RM kg</span><input type="number" id="f_jerk" step="0.5"></label>
         <label class="field"><span>功率动作侧重</span><select id="f_olyFocus">
           <option value="auto">自动（按项目、位置及熟练度）</option>
-          <option value="clean">侧重高翻</option>
+          <option value="clean">侧重地面高翻</option>
+          <option value="hang_clean">侧重悬垂高翻</option>
           <option value="push">侧重颈后急推</option>
           <option value="jerk">偏好分腿挺举（仅传统）</option><option value="snatch">偏好高抓</option><option value="pull">偏好动态中腿拉</option>
         </select></label>
-        <label class="field"><span>纵跳 cm</span><input type="number" id="f_vj" step="0.5"></label>
+        <label class="field"><span>CMJ反向纵跳 cm ★</span><input type="number" id="f_vj" step="0.5" placeholder="固定协议：是否摆臂需一致"></label>
         <label class="field"><span>立定跳远 cm</span><input type="number" id="f_broad" step="1"></label>
-        <label class="field"><span>30米冲刺 s</span><input type="number" id="f_sprint30" step="0.01"></label>
+        <label class="field"><span>30米冲刺 s ★</span><input type="number" id="f_sprint30" step="0.01"></label>
         <label class="field"><span>5-10-5折返 s</span><input type="number" id="f_agility" step="0.01"></label>
         <label class="field"><span>标准自重引体最大次数</span><input type="number" id="f_pullup" min="0" step="1"></label>
-        <label class="field"><span>严格负重引体 · 外加 kg</span><input type="number" id="f_pullupLoad" min="0.5" step="0.5" placeholder="例：35"></label>
+        <label class="field"><span>严格负重引体 · 外加 kg ★</span><input type="number" id="f_pullupLoad" min="0.5" step="0.5" placeholder="例：35"></label>
         <label class="field"><span>该重量标准完成次数</span><input type="number" id="f_pullupLoadReps" min="1" max="10" step="1" placeholder="例：2（不是1RM）"></label>
         <label class="field"><span>拉日高翻前置</span><select id="f_pullClean"><option value="auto">自动轮换（默认传统组）</option><option value="never">不排高翻</option><option value="prefer">优先排高翻，保留容量日</option></select></label>
         <label class="field"><span>杠铃实力推实测1RM kg</span><input type="number" id="f_ohp" min="0" step="0.5"></label>
@@ -838,14 +866,32 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
     <div class="modal-head"><h3 id="structTitle">调整当日主项组次</h3><button class="x" id="closeStructModal">×</button></div>
     <div class="modal-body">
       <div class="hint" style="margin-bottom:14px;line-height:1.8">
-        只有中腿拉、高翻、颈后急推可选群聚1×15、传统3×3或3×5。选择群聚后，未来同动作只显示预览；新课开始仍默认传统。
-        组次变化后需重新用技术、输出和RIR校准负荷，不能套用普列平表作为所有动作的强制上限。已完成或锁定训练不会改变。
+        中腿拉、高翻（地面/悬垂）、颈后急推可选群聚1×15、传统3×3、3×5或自定义组次。本课选择群聚后，未来同动作只显示预览；生成计划时预设的群聚保持不变。
+        中腿拉任何组次都以 3×3＝150%悬垂高翻1RM 为基线，按普列平表反推“中腿拉基线极限”后取本组次负荷；其他动作改组次后按技术、输出和RIR校准。已完成或锁定训练不会改变。
       </div>
       <div class="table-wrap" style="max-height:52vh">
-        <table><thead><tr><th>动作</th><th style="width:104px">类型</th><th style="width:70px">组数</th><th style="width:78px">次数/组</th><th style="width:86px">说明</th><th style="width:76px">分段数</th><th style="width:88px">组内歇 s</th><th style="width:74px">总次数</th></tr></thead><tbody id="structBody"></tbody></table>
+        <table><thead><tr><th>动作</th><th style="width:118px">类型</th><th style="width:70px">组数</th><th style="width:78px">次数/组</th><th colspan="4">说明</th></tr></thead><tbody id="structBody"></tbody></table>
       </div>
     </div>
     <div class="modal-foot"><button class="btn" id="cancelStruct">取消</button><button class="btn primary" id="saveStruct">保存组次</button></div>
+  </div>
+</div>
+
+<!-- ============ 群聚实时监控弹窗 ============ -->
+<div class="mask" id="clusterMonMask">
+  <div class="modal" style="width:min(620px,96vw)">
+    <div class="modal-head"><h3 id="clusterMonTitle">群聚1×15 实时监控</h3><button class="x" id="clusterMonClose">×</button></div>
+    <div class="modal-body">
+      <div class="hint" id="clusterMonInfo" style="line-height:1.8;margin-bottom:12px"></div>
+      <div class="cluster-mon">
+        <div><div class="label">已完成单次</div><div class="cm-big" id="clusterMonRep">0 / 15</div></div>
+        <div><div class="label">间歇倒计时</div><div class="cm-big" id="clusterMonClock">—</div></div>
+        <label class="field"><span>当前心率 bpm（实时录入）</span><input type="number" id="clusterMonHr" min="40" max="230" placeholder="如 148"></label>
+      </div>
+      <div class="result-card" id="clusterMonStatus" style="margin-top:10px"></div>
+      <div class="hint" id="clusterMonSummary" style="margin-top:8px"></div>
+    </div>
+    <div class="modal-foot"><button class="btn primary lg" id="clusterMonDone">完成本次（开始间歇）</button><button class="btn" id="clusterMonFinish">完成并填入反馈</button></div>
   </div>
 </div>
 
@@ -883,7 +929,8 @@ const EX_RAW = [
 
   /* ---------------- 主项 ---------------- */
   ['back_squat','杠铃背蹲','主项','主项,下肢,蹲,最大力量,力量','杠位稳定，膝盖朝脚尖，全脚掌着地，蹲至髋低于膝','barbell,rack','goblet_squat|box_squat','pause_squat|front_squat'],
-  ['power_clean','高翻','主项','主项,奥举,爆发,下肢,全身','髋膝踝三关节爆发伸展，接杠时肘部快速翻转，杠贴近身体','barbell,platform','kb_swing|hang_power_clean','clean_pull|power_snatch'],
+  ['power_clean','地面高翻','主项','主项,奥举,爆发,下肢,全身,高翻','杠铃从地面起始（一拉+二拉），髋膝踝三关节爆发伸展，接杠时肘部快速翻转，杠贴近身体','barbell,platform','kb_swing|hang_power_clean','clean_pull|power_snatch'],
+  ['hang_power_clean','悬垂高翻','主项','主项,奥举,爆发,下肢,速度,高翻','膝上/大腿中段悬垂起始，取消一拉，专注二拉速度与接杠；中腿拉3×3以本动作1RM的150%定基线','barbell,platform','kb_clean|kb_swing','power_clean'],
   ['deadlift','硬拉','主项','主项,下肢,髋,最大力量,力量','杠贴小腿，背部中立，髋膝同时伸展，锁定时顶髋不后仰','barbell','kb_deadlift|rdl','rack_pull|pause_deadlift'],
   ['bench_press','卧推','主项','主项,上肢,推,最大力量,力量','肩胛收紧下沉，脚蹬地，杠触乳线，肘部约45–70度','barbell,bench','pushup|db_bench','pause_bench|incline_bench'],
   ['push_press_behind_neck','颈后急推','主项','主项,上肢,推,爆发,奥举','杠置颈后，下肢驱动爆发上推，锁定后快速下放；肩活动度不足者慎用','barbell','push_press|ohp','split_jerk'],
@@ -895,7 +942,6 @@ const EX_RAW = [
   ['hang_snatch','悬垂抓举','奥举爆发','奥举,抓举,爆发,下肢,速度','从膝上或髋部起始，强化二拉功率与杠路控制','barbell,platform','db_snatch|kb_swing','power_snatch'],
   ['snatch_deadlift','抓举硬拉','奥举爆发','奥举,抓举,下肢,髋,最大力量','宽握慢速拉起至髋，发展抓举起始力量与背链','barbell','rdl|kb_deadlift','snatch_pull'],
   ['overhead_squat','过顶蹲','奥举爆发','奥举,抓举,核心,稳定,活动度','全程保持肩关节锁定，躯干直立，髋膝踝协调下蹲','barbell,rack','front_squat|goblet_squat','snatch'],
-  ['hang_power_clean','悬垂高翻','奥举爆发','奥举,爆发,下肢,速度','髋部起始，取消一拉，专注二拉速度与接杠','barbell,platform','kb_clean|kb_swing','power_clean'],
   ['clean_pull','高翻拉','奥举爆发','奥举,爆发,髋,最大力量','不翻腕，只做拉力，超载重量发展高翻基础力量','barbell','rdl|deadlift','power_clean'],
   ['snatch_pull','抓举拉','奥举爆发','奥举,抓举,髋,最大力量','宽握超负荷拉，强化抓举背链与伸展功率','barbell','snatch_deadlift|rdl','snatch'],
   ['kb_swing','壶铃摆动','奥举爆发','爆发,髋,体能,代谢,全身','髋部铰链发力而非手臂上抬，顶端臀部收紧，保持背部中立','kb','kb_deadlift|hip_thrust','kb_clean|db_snatch'],
@@ -1043,7 +1089,29 @@ const EX_RAW = [
   ['glute_activation','臀肌激活','活动恢复','活动度,稳定,下肢,康复','弹力带侧走/臀桥，激活臀中肌与臀大肌','band','',''],
   ['cat_cow','猫牛式','活动恢复','活动度,恢复,脊柱','脊柱逐节屈伸，配合呼吸，唤醒核心','body','',''],
   ['hip_90_90','90/90 髋切换','活动恢复','活动度,恢复,髋','前后腿均90度，交替翻转，改善髋内外旋','body','',''],
-  ['breathing_reset','呼吸重置','活动恢复','恢复,核心,稳定','仰卧90/90呼吸，呼气时肋骨下沉，重建腹压','body','','']
+  ['breathing_reset','呼吸重置','活动恢复','恢复,核心,稳定','仰卧90/90呼吸，呼气时肋骨下沉，重建腹压','body','',''],
+
+  /* ---------------- 减速制动（扣篮/弹跳专项防伤，按 低速→高速、双腿→单腿、封闭→开放 递进） ---------------- */
+  ['snap_down','快速下落制动（Snap Down）','减速防伤','减速,落地,下肢,基础,防伤','踮脚举臂→快速下落成运动员半蹲并定住2秒；双脚同时着地，膝对脚尖，躯干前倾，无声落地','body','drop_landing','sl_drop_landing'],
+  ['sl_drop_landing','单腿跌落着陆定住','减速防伤','减速,落地,单侧,下肢,防伤','低箱（20–30cm）迈下单腿落地，髋膝踝同步缓冲定住2–3秒；膝不内扣、骨盆水平','box','snap_down|drop_landing','lateral_bound_stick'],
+  ['lateral_bound_stick','侧向跨跳定住','减速防伤','减速,落地,侧向,单侧,防伤','侧向蹬伸跨跳，外侧腿单腿落地定住2秒；先距离后速度，躯干不倒向外侧','body','snap_down','lateral_bound'],
+  ['cut_45_stick','45°切入制动定住','减速防伤','减速,变向,专项,单侧,防伤','中速跑3–5步，外侧脚45°切入制动并定住；降重心、脚掌全掌着地、膝对脚尖','track','decel_drill','change_of_direction'],
+  ['penultimate_brake','倒数第二步制动起跳','减速防伤','减速,专项,弹跳,落地,防伤','2–4步助跑，倒数第二步降低重心、脚跟先着地制动，最后一步快速踏跳；先练节奏再加速','track','snap_down','approach_jump_stick'],
+  ['approach_jump_stick','扣篮助跑起跳·落地定住','减速防伤','减速,专项,弹跳,落地,防伤','2–3步助跑单/双脚起跳摸高，落地双脚定住2秒；记录起跳脚，落地质量不过关立即降级','body','penultimate_brake|snap_down','cm_jump'],
+  ['sprint_to_stop','短距离冲刺急停制动','减速防伤','速度,减速,制动,专项,防伤','5–10米加速后在2–3步内低重心急停定住2秒，增大胫骨后倾角与步频减速，提升水平制动力','track','decel_drill|snap_down','lateral_decel_cut'],
+  ['lateral_decel_cut','侧向减速急停变向','减速防伤','灵敏,减速,制动,变向,防伤','侧滑步或斜向加速后外侧脚强力制动定住并衔接反向起动，贴近实战攻防转换制动','track','lateral_bound_stick|decel_drill','reactive_agility'],
+
+  /* ---------------- 防伤强化（肌腱/后链/内收/踝/髋/肩袖） ---------------- */
+  ['eccentric_split_squat','慢离心分腿蹲（4s制动）','减速防伤','下肢,单侧,离心,制动,防伤','4秒缓慢控制离心下放，底部停顿1秒再快速蹬起；股四头肌离心制动力与髌腱负荷耐受','db','split_squat|reverse_lunge','bulgarian_split_squat'],
+  ['iso_soleus_hold','屈膝比目鱼肌慢离心/等长提踵','减速防伤','下肢,踝,离心,制动,防伤','屈膝位3秒慢离心控制与底部等长停顿；强化比目鱼肌与跟腱耐受（哑铃按每手记录）','db','seated_calf_raise|standing_calf_raise','pogo_jump'],
+  ['hip_airplane','单腿髋关节飞机（防膝内扣）','减速防伤','下肢,髋,单侧,稳定,防伤','单腿支撑控制骨盆内外旋，强化臀中肌与动态膝踝对线，降低着地与变向膝外翻风险','body','side_plank|glute_bridge','single_leg_rdl'],
+  ['spanish_squat_iso','西班牙蹲等长','减速防伤','防伤,等长,膝,下肢','弹力带固定于膝后，胫骨近垂直后坐至膝约60–90°，保持30–45秒；用于髌腱负荷管理与股四耐受','band','air_squat','reverse_nordic'],
+  ['reverse_nordic','反向北欧挺','减速防伤','防伤,离心,膝,下肢','跪姿髋伸直，躯干整体后倒至可控角度再回正；股四头肌离心，幅度循序渐进','body','spanish_squat_iso','nordic_curl'],
+  ['tib_raise','胫骨前肌勾脚','减速防伤','防伤,踝,下肢,基础','背靠墙、脚跟着地，脚尖尽力勾起顶端停1秒；平衡小腿前后侧，落地缓冲辅助','body','ankle_mobility','standing_calf_raise'],
+  ['soleus_iso','屈膝比目鱼肌等长','减速防伤','防伤,踝,等长,下肢','屈膝约45°踮脚，前脚掌支撑保持30秒（可负重）；跟腱与比目鱼肌耐受','body','standing_calf_raise','seated_calf_raise'],
+  ['sl_balance_reach','单腿平衡伸够（Y字）','减速防伤','防伤,踝,平衡,单侧,稳定','单腿站立，另一腿向前/后内/后外三个方向伸够，支撑膝对脚尖；降低踝扭伤风险','body','',''],
+  ['band_external_rotation','弹力带肩外旋','减速防伤','防伤,肩,上肢,稳定','肘贴身体屈90°，前臂向外旋转，慢回；肩袖耐力与盂肱稳定','band','','prone_ytw'],
+  ['prone_ytw','俯卧Y-T-W','减速防伤','防伤,肩,上肢,稳定','俯卧或俯身，拇指向上依次做Y、T、W，肩胛先后缩下沉再抬臂','body','band_external_rotation','face_pull']
 ];
 
 const EQUIPMENTS = [
@@ -1287,7 +1355,7 @@ const OLY_SLOT_PREF = {
 };
 
 /* 奥举主项元信息（用于计划横幅与档案提示） */
-const OLY_CORE_LABEL = { power_clean:'高翻', push_press_behind_neck:'颈后急推', split_jerk:'杠铃分腿挺举' };
+const OLY_CORE_LABEL = { power_clean:'地面高翻', hang_power_clean:'悬垂高翻', push_press_behind_neck:'颈后急推', split_jerk:'杠铃分腿挺举' };
 
 /* 体感修正：用于与 RPE 偏差叠加 */
 const FEEL_ADJUST = { '轻松':-0.5, '适中':0, '吃力':0.5, '非常吃力':1.0 };
@@ -1394,27 +1462,317 @@ const REFERENCES = [
   {
     "t": "E19 · The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial · DOI 10.1136/bjsports-2017-098937",
     "k": "渐进内收肌训练降低自报腹股沟问题，支持足球后链之外保留内收肌训练及短杠杆降阶。 适用边界：不是急性腹股沟痛的康复处方；本工具2组15–25秒等长支撑并非照搬该研究，不能宣称等效预防效果。"
+  },
+  {
+    "t": "E20 · Harper DJ et al. Biomechanical and Neuromuscular Performance Requirements of Horizontal Deceleration: A Review with Implications for Random Intermittent Multi-Directional Sports · Sports Med 2022 · DOI 10.1007/s40279-022-01693-0",
+    "k": "多向球类运动中高强度减速比高强度加速更频繁、冲击力与负荷率更高；离心肌力、反应力量与制动姿态（降重心、倒数第二步制动、膝踝对线）是关键决定因素，支持按基础落地控制→单腿/侧向→高速/专项切入与助跑起跳落地递进。 适用边界：叙述性综述而非干预RCT，出现膝痛须暂停高冲击制动并转康复评估。"
+  },
+  {
+    "t": "E21 · Negra Y et al. Effects of a horizontal speed deceleration training programme on measures of physical fitness in youth male handball players · J Sports Sci 2024 · DOI 10.1080/02640414.2024.2356440",
+    "k": "8周水平减速训练随机对照试验改善了CMJ纵跳、505变向与反复冲刺表现，支持在保留原力量/功率主课的同时加入专门减速制动练习。 适用边界：小样本青少年男子手球人群且未直接观察损伤发生率，外推成年篮球/扣篮人群需按恢复控制剂量。"
+  },
+  {
+    "t": "E22 · van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes · Br J Sports Med 2019 · DOI 10.1136/bjsports-2018-100045",
+    "k": "纳入北欧挺（NHE）的防伤方案显著降低腘绳肌损伤率，支持在下肢课与前链主导分型运动员中安排低疲劳腘绳离心训练。 适用边界：原始研究以足球等冲刺项目为主，效果高度依赖长期依从性与渐进低剂量。"
+  },
+  {
+    "t": "E23 · Lian ØB, Engebretsen L, Bahr R. Prevalence of Jumper's Knee Among Elite Athletes From Different Sports · Am J Sports Med 2005 · DOI 10.1177/0363546504270454；Rio E et al. Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy · Br J Sports Med 2015 · DOI 10.1136/bjsports-2014-094386",
+    "k": "排球与篮球等高频弹跳项目髌腱病患病率显著偏高；股四头肌等长负荷在急性期具有镇痛与负荷管理价值。 适用边界：Rio 2015为小样本急性交叉试验；西班牙蹲、胫骨前肌与屈膝比目鱼肌等长属常见体能与理疗实践，不能替代医疗诊断。"
+  },
+  {
+    "t": "E24 · Lauersen JB et al. The effectiveness of exercise interventions to prevent sports injuries · Br J Sports Med 2014 · DOI 10.1136/bjsports-2013-092538；Longo UG et al. FIFA 11+ in Elite Male Basketball Players · Am J Sports Med 2012 · DOI 10.1177/0363546512438761；McGuine TA & Keene JS · Am J Sports Med 2006 · DOI 10.1177/0363546505284191",
+    "k": "力量训练、神经肌肉落地控制与单腿平衡训练可降低运动损伤及篮球下肢/踝扭伤风险，支持每课保留低疲劳防伤强化。 适用边界：各RCT方案异质性大，不能宣称单一动作免疫损伤。"
+  },
+  {
+    "t": "E25 · Morin JB & Samozino P. Interpreting Power-Force-Velocity Profiles for Individualized and Specific Training · Int J Sports Physiol Perform 2016 · DOI 10.1123/ijspp.2015-0638；Jiménez-Reyes P et al. · Front Physiol 2017 · DOI 10.3389/fphys.2016.00677",
+    "k": "针对力-速曲线失衡（力量赤字 vs 速度/RFD滞后）以及发力矢量偏置进行个体化侧重，有助于缩小短板并提升跳跃表现，支持五维分型在不改动主课框架下调整补强与跳跃侧重。 适用边界：分型阈值受测试协议与队内样本影响，后续重复研究效应不一，应随复测动态更新。"
+  },
+  {
+    "t": "E26 · Suchomel TJ, Nimphius S, Stone MH. The Importance of Muscular Strength in Athletic Performance · Sports Med 2016 · DOI 10.1007/s40279-016-0486-0；Suchomel TJ, Comfort P, Lake JP. Weightlifting Derivatives · Strength Cond J 2017 · DOI 10.1519/SSC.0000000000000275",
+    "k": "相对最大力量是爆发与减速能力的底座；地面高翻、悬垂高翻、高翻拉、中腿拉等不同举重衍生动作覆盖力-速曲线不同区间。 适用边界：中腿拉3×3＝150%悬垂高翻1RM及高抓＝高翻×60%为教练设定的基线换算规则，实际执行须结合速度与技术校准。"
+  },
+  {
+    "t": "E27 · Sayers SP et al. Cross-validation of three jump power equations · Med Sci Sports Exerc 1999 · DOI 10.1097/00005768-199904000-00013；Tufano JJ, Brown LE, Haff GG. Cluster Set Structures · J Strength Cond Res 2017 · DOI 10.1519/JSC.0000000000001581",
+    "k": "纵跳与体重回归方程可用于无测力台条件下横向估算峰值功率（五维分型手册采用CMJ回归式）；组内间歇的群聚结构有助于维持每次动作速度与功率输出。 适用边界：回归功率不等同测力台实测；群聚1×15默认15 s间歇并结合心率+RPE调控负荷属教练可调实践方案，仍以动作速度与技术质量为硬门槛。"
   }
 ];
+
+</script>
+<script>
+/* ============================================================
+ * typing.js — 运动员五维 24 型体能分类（纯计算，无 DOM / 存储）
+ * 依据：《运动员五维24型体能分类体系》参考手册（9 项基础体测 → 生物力学比率 + 队内标准分）
+ * 输出：每个维度 1 个标签 + 计划配套调整（只调整弱项补强顺序、跳跃侧重、减速/防伤顺序与一项分型配套动作，
+ *       不改变五类主课、阶段剂量和负荷推进的底层逻辑）。
+ * ============================================================ */
+"use strict";
+const AthleteTyping = (function () {
+  const n = (x) => (x === "" || x == null || !Number.isFinite(Number(x)) ? null : Number(x));
+  const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
+
+  /* 9 项输入：身高、体重、深蹲、卧推、硬拉、高翻、CMJ、30m、负重引体附加负重 */
+  const INPUTS = [
+    ["height", "身高 cm"], ["weight", "体重 kg"], ["squat", "深蹲1RM"], ["bench", "卧推1RM"], ["deadlift", "硬拉1RM"],
+    ["clean", "高翻1RM（地面/悬垂）"], ["vj", "CMJ反向纵跳 cm"], ["sprint30", "30米冲刺 s"], ["pullupLoad", "负重引体外加kg（含次数）"],
+  ];
+
+  /* 队内样本不足（同性别 <3 人）时的临时参考常模：成年竞技运动员粗略均值/标准差，仅作占位，建档人数够后自动改用队内 Z 分数 */
+  const REF = {
+    male: { SQrel: [1.6, .3], PCrel: [1.05, .18], DLrel: [1.9, .3], CMJ: [55, 8], v30: [7.06, .3], W: [85, 11], Ppeak: [5000, 650], Prel: [59, 6], p30: [600, 80], PUrel: [1.25, .15] },
+    female: { SQrel: [1.3, .25], PCrel: [.8, .15], DLrel: [1.6, .25], CMJ: [40, 6], v30: [6.19, .25], W: [68, 9], Ppeak: [3400, 450], Prel: [50, 6], p30: [421, 60], PUrel: [1.05, .12] },
+  };
+
+  function pullSystemMax(s, W) {
+    const load = n(s.pullupLoad), reps = n(s.pullupLoadReps), body = n(s.pullup);
+    if (load > 0 && reps >= 1 && reps <= 10) return { PU: (W + load) * (1 + reps / 30), basis: "负重引体 +" + load + "kg×" + reps + "（与引擎同一折算：总重×(1+次数/30)）" };
+    if (body >= 1) return { PU: W * (1 + Math.min(10, body) / 30), basis: "自重引体 " + body + " 次折算" };
+    return null;
+  }
+
+  function metrics(s) {
+    const H = n(s.height), W = n(s.weight), SQ = n(s.squat), BP = n(s.bench), DL = n(s.deadlift);
+    const PC = n(s.clean) > 0 ? n(s.clean) : n(s.hangClean) > 0 ? n(s.hangClean) : null;
+    const CMJ = n(s.vj), t30 = n(s.sprint30);
+    const m = { H, W, SQ, BP, DL, PC, CMJ, t30 };
+    if (W > 0) {
+      if (SQ > 0) { m.SQrel = SQ / W; m.SQallo = SQ / Math.pow(W, .67); }
+      if (PC > 0) m.PCrel = PC / W;
+      if (DL > 0) m.DLrel = DL / W;
+      if (H > 0) m.RPI = H / Math.cbrt(W);
+      if (t30 > 0) { m.v30 = 30 / t30; m.p30 = W * m.v30; }
+      if (CMJ > 0) { m.Ppeak = 51.9 * CMJ + 48.9 * W - 2007; m.Prel = m.Ppeak / W; }
+      const pu = pullSystemMax(s, W);
+      if (pu) { m.PU = pu.PU; m.PUbasis = pu.basis; m.PUrel = pu.PU / W; if (SQ > 0) m.PUsq = pu.PU / SQ; if (BP > 0) m.PPR = BP / pu.PU; }
+    }
+    if (PC > 0 && SQ > 0) m.CSR = PC / SQ;
+    if (DL > 0 && SQ > 0) m.HK = DL / SQ;
+    if (BP > 0 && SQ > 0) m.UL = BP / SQ;
+    return m;
+  }
+
+  const erf = (x) => { const t = 1 / (1 + .3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+  const cdf = (z) => .5 * (1 + erf(z / Math.SQRT2));
+
+  /* 计算单个指标的 Z 与百分位：同性别队内 ≥3 人用队内，否则参考常模 */
+  function standardizer(team, sex) {
+    const ref = REF[sex] || REF.male;
+    const pool = (team || []).filter((t) => (t.gender === "female" ? "female" : "male") === sex).map(metrics);
+    const cache = {};
+    function stats(key) {
+      if (cache[key]) return cache[key];
+      const vals = pool.map((m) => m[key]).filter((v) => Number.isFinite(v));
+      if (vals.length >= 3) {
+        const mu = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const sd = Math.sqrt(vals.reduce((a, b) => a + (b - mu) * (b - mu), 0) / (vals.length - 1));
+        if (sd > 1e-9) return (cache[key] = { mu, sd, vals, source: "队内" + vals.length + "人" });
+      }
+      const [mu, sd] = ref[key] || [null, null];
+      return (cache[key] = mu == null ? null : { mu, sd, vals: null, source: "参考常模" });
+    }
+    return {
+      z(key, v) { const st = stats(key); return st && Number.isFinite(v) ? (v - st.mu) / st.sd : null; },
+      pct(key, v) {
+        const st = stats(key);
+        if (!st || !Number.isFinite(v)) return null;
+        if (st.vals && st.vals.length >= 4) return 100 * st.vals.filter((x) => x < v).length / Math.max(1, st.vals.length - 1);
+        return 100 * cdf((v - st.mu) / st.sd);
+      },
+      source(key) { const st = stats(key); return st ? st.source : "缺"; },
+    };
+  }
+
+  /* 条件 → 余量（>0 满足），按尺度归一化以便在都不满足时找到最近类型 */
+  const ge = (v, t, sc) => (v == null ? null : (v - t) / sc);
+  const le = (v, t, sc) => (v == null ? null : (t - v) / sc);
+  const within = (v, a, b, sc) => (v == null ? null : Math.min(v - a, b - v) / sc);
+  const all = (...xs) => (xs.some((x) => x == null) ? null : Math.min(...xs));
+  const any = (...xs) => { const ok = xs.filter((x) => x != null); return ok.length ? Math.max(...ok) : null; };
+
+  const TYPES = {
+    "01": ["弹性力量赤字型", "肌腱弹性与神经募集极强，绝对力量底座偏弱。"],
+    "02": ["重甲慢速力量型", "最大肌力充沛，但发力率（RFD）和高速输出明显滞后。"],
+    "03": ["重负荷爆发断层型", "慢力与轻量自重弹跳尚可，中重负荷快速三伸展能力断层。"],
+    "04": ["轻量弹性滞后型", "擅长重负荷发力拉升，缺乏短触地快速牵张反射（SSC）。"],
+    "05": ["双弱基础待建型", "肌肉力量底座与神经速度驱动同步处于低位。"],
+    "06": ["高阶均衡峰值型", "最大力量向重爆发与轻量高速的各环节转化均已达高阶平衡。"],
+    "07": ["前链伸膝主导型", "股四头肌伸膝能力占优，髋伸展与后链力量相对薄弱。"],
+    "08": ["后链伸髋高效型", "臀大肌与腘绳肌强悍，且能有效转化为高速水平推进。"],
+    "09": ["静态后链低转化型", "慢速拉起重物能力突出，但高速奔跑中的扒地与后链刚性不足。"],
+    "10": ["前后链均衡型", "髋膝发力比例协调，无显著前后链结构失衡。"],
+    "11": ["垂直爆发主导型", "垂直方向冲量与起跳高度突出，水平前倾加速能力相对落后。"],
+    "12": ["水平加速主导型", "起跑水平投影与步频步幅推进强，垂直深蹲跳表现相对一般。"],
+    "13": ["双向高速爆发型", "垂直与水平两个矢量均处于高位，多向运动迁移能力强。"],
+    "14": ["双向低速偏弱型", "垂直与水平动态输出整体偏弱，尚无明显优势发力方向。"],
+    "15": ["长杠杆高效代偿型", "瘦高长肢体导致绝对杠杆吃亏，但异速力量与运动效率高。"],
+    "16": ["长杠杆力量赤字型", "瘦高且核心及下肢力值真正不足，做功行程长易产生力学代偿。"],
+    "17": ["短杠杆紧凑重炮型", "敦实短杠杆、力臂优势明显，单位体重的绝对力量与功率双高。"],
+    "18": ["重质量高动量型", "绝对输出与对抗冲击动量极大，但体重负担拖累相对功重比。"],
+    "19": ["轻量化高功重比型", "体重轻、对抗绝对动量吃亏，但自重控制与相对功率极其出色。"],
+    "20": ["前侧推力过载型", "卧推明显强于引体总重，上肢前侧肌群过强、后侧拉肌群滞后。"],
+    "21": ["后侧拉力主导型", "负重引体能力远超卧推，背部与屈肘拉力占优、水平推力不足。"],
+    "22": ["上重下轻失衡型", "上肢肌力与体量占比过高，下肢地面产力与上肢脱节。"],
+    "23": ["下强上弱断层型", "下肢底盘强劲，但上肢与躯干刚性弱，易在高速传导中漏力。"],
+    "24": ["上下肢高传导均衡型", "上肢推拉平衡且与下肢力量匹配，具备良好的全身力传导结构。"],
+  };
+
+  /* 计划配套：只改变「顺序/侧重/少量附加」，不改变主课结构与负荷推进
+     deficits → 弱项补强顺序（FOCUS 键）；jumps → 非储备期增强式前置；decel/prehab → 减速制动/防伤轮换前置；
+     extra → 每课最多 1 项分型配套动作；jumpVolume → 增强式组数系数；olyFocus → 档案未指定时的功率衍生侧重 */
+  const ADJUST = {
+    "01": { deficits: ["squat", "unilateral"], note: "强项弹性保持原增强式；弱项补蹲力与单腿力量（辅项优先）。" },
+    "02": { jumps: ["depth_jump", "tuck_jump", "box_jump", "pogo_jump"], olyFocus: "snatch", extra: { lower: ["barbell_squat_jump", "box_jump"] }, note: "强项最大力量维持；弱项RFD：前置快速增强式并在下肢力量日加轻负荷弹道跳。" },
+    "03": { olyFocus: "pull", extra: { lower: ["clean_pull", "high_pull"] }, note: "补中重负荷三伸展：下肢力量日加拉类举重衍生，速度期衍生项优先动态中腿拉。" },
+    "04": { deficits: ["ankle"], jumps: ["pogo_jump", "drop_jump", "depth_jump", "single_leg_hop"], extra: { elastic: ["pogo_jump", "straight_knee_jump"] }, note: "强项重负荷拉保持；弱项短触地SSC：反应性跳与踝刚度前置。" },
+    "05": { deficits: ["squat", "core"], jumpVolume: .75, decel: ["snap_down", "drop_landing"], note: "基础待建：力量与落地基础优先，增强式组数约×0.75。" },
+    "06": { decel: ["approach_jump_stick", "cut_45_stick"], note: "高阶均衡：维持结构，以专项减速/助跑起跳落地巩固转化。" },
+    "07": { deficits: ["posterior"], prehab: ["nordic_curl", "reverse_nordic"], note: "前链主导：后链（腘绳/臀）补强优先，北欧挺前置。" },
+    "08": { jumps: ["bounds", "broad_jump"], note: "后链高效：保留水平跨步跳/冲刺强项。" },
+    "09": { deficits: ["ankle"], jumps: ["bounds", "single_leg_hop", "pogo_jump"], note: "后链力量转速度不足：加跨步跳/单足跳与踝刚度。" },
+    "10": { note: "前后链均衡：不额外调整。" },
+    "11": { jumps: ["bounds", "broad_jump", "single_leg_hop"], decel: ["decel_drill", "cut_45_stick"], extra: { elastic: ["broad_jump", "bounds"] }, note: "强项垂直起跳保持；弱项水平加速：前置水平跳与直线减速。" },
+    "12": { jumps: ["box_jump", "cm_jump", "depth_jump", "tuck_jump"], decel: ["approach_jump_stick", "penultimate_brake"], extra: { elastic: ["box_jump", "cm_jump"] }, note: "强项水平加速保持；弱项垂直起跳（扣篮核心）：前置垂直跳与助跑起跳落地。" },
+    "13": { jumps: ["lateral_bound"], decel: ["lateral_bound_stick", "cut_45_stick"], extra: { elastic: ["lateral_bound"] }, note: "双向高速：发挥强项并补侧向迁移与高速减速保护。" },
+    "14": { deficits: ["squat"], jumpVolume: .85, decel: ["snap_down", "drop_landing"], note: "双向偏弱：先力量与基础落地，跳跃量约×0.85。" },
+    "15": { deficits: ["core"], note: "长杠杆高效：保持异速力量，强化躯干刚性。" },
+    "16": { deficits: ["squat", "core"], jumpVolume: .85, prehab: ["spanish_squat_iso", "soleus_iso"], note: "长杠杆力量赤字：力量与核心优先，跳跃量×0.85，强化髌腱/跟腱耐受。" },
+    "17": { jumps: ["depth_jump", "box_jump"], note: "短杠杆重炮：发挥功率强项，保持快速增强式。" },
+    "18": { deficits: ["unilateral"], jumpVolume: .75, prehab: ["spanish_squat_iso", "soleus_iso"], decel: ["snap_down", "sl_drop_landing"], note: "重质量：高冲击跳跃量×0.75，强化单腿控制与肌腱耐受。" },
+    "19": { deficits: ["push", "squat"], note: "轻量高功重比：补对抗所需的绝对力量（上肢推、蹲力）。" },
+    "20": { deficits: ["pull"], prehab: ["band_external_rotation", "prone_ytw"], note: "推力过载：上肢拉与肩袖/肩胛优先。" },
+    "21": { deficits: ["push"], note: "拉力主导：补上肢推。" },
+    "22": { deficits: ["squat", "unilateral"], note: "上重下轻：下肢力量与单腿优先。" },
+    "23": { deficits: ["push", "pull", "core"], note: "下强上弱：上肢推拉与躯干刚性优先。" },
+    "24": { note: "上下肢传导均衡：维持。" },
+  };
+
+  function classify(s, team) {
+    const sex = s.gender === "female" ? "female" : "male";
+    const youth = n(s.age) != null && n(s.age) < 18;
+    const st = standardizer(team, sex);
+    const m = metrics(s);
+    const Z = {
+      SQ: st.z("SQrel", m.SQrel), PC: st.z("PCrel", m.PCrel), DL: st.z("DLrel", m.DLrel),
+      CMJ: st.z("CMJ", m.CMJ), v: st.z("v30", m.v30),
+    };
+    Z.burst = Z.CMJ != null && Z.v != null ? (Z.CMJ + Z.v) / 2 : null;
+    const P = { Prel: st.pct("Prel", m.Prel), p30: st.pct("p30", m.p30), Ppeak: st.pct("Ppeak", m.Ppeak), W: st.pct("W", m.W), PUrel: st.pct("PUrel", m.PUrel) };
+    /* 手册：女性/青少年/跨专项可把固定常数阈值换成同队 Z 分数 —— 这里把男子固定阈值换算成参考 Z 再比较 */
+    const adaptive = sex === "female" || youth;
+    const sqT = (t) => adaptive ? { v: Z.SQ, t: (t - REF.male.SQrel[0]) / REF.male.SQrel[1], sc: .5 } : { v: m.SQrel, t, sc: .15 };
+    const sqGe = (t) => { const q = sqT(t); return ge(q.v, q.t, q.sc); };
+    const sqLt = (t) => { const q = sqT(t); return le(q.v, q.t, q.sc); };
+    const alloZ = (t) => (t / Math.pow(REF.male.W[0], .33) - REF.male.SQrel[0]) / REF.male.SQrel[1];
+    const alloT = (t) => adaptive ? ge(Z.SQ, alloZ(t), .5) : ge(m.SQallo, t, .5);
+    const alloLt = (t) => adaptive ? le(Z.SQ, alloZ(t), .5) : le(m.SQallo, t, .5);
+    const d = (a, b) => (a == null || b == null ? null : a - b);
+    const dims = [
+      { key: 1, title: "力-速曲线与爆发转化", need: ["weight", "squat", "clean", "vj", "sprint30"], rules: {
+        "01": all(sqLt(1.6), any(ge(m.CSR, .68, .04), ge(d(Z.burst, Z.SQ), .75, .5))),
+        "02": all(sqGe(2.0), le(m.CSR, .55, .04), ge(d(Z.SQ, Z.burst), .75, .5)),
+        "03": all(sqGe(1.7), ge(Z.CMJ, 0, .5), le(m.CSR, .55, .04)),
+        "04": all(sqGe(1.8), ge(m.CSR, .64, .04), ge(d(Z.PC, Z.burst), .75, .5)),
+        "05": all(sqLt(1.5), le(Z.CMJ, -.5, .5), le(Z.v, -.5, .5)),
+        "06": all(sqGe(2.0), within(m.CSR, .62, .68, .04), ge(Z.CMJ, .5, .5), ge(Z.v, .5, .5)),
+      } },
+      { key: 2, title: "下肢动力链前后侧主导", need: ["weight", "squat", "deadlift", "sprint30"], rules: {
+        "07": le(m.HK, 1.10, .08),
+        "08": all(ge(m.HK, 1.30, .08), ge(Z.v, .3, .5)),
+        "09": all(ge(m.HK, 1.30, .08), ge(d(Z.DL, Z.v), .75, .5)),
+        "10": within(m.HK, 1.10, 1.30, .08),
+      } },
+      { key: 3, title: "发力方向矢量偏置", need: ["weight", "vj", "sprint30"], rules: {
+        "11": ge(d(Z.CMJ, Z.v), .75, .5),
+        "12": ge(d(Z.v, Z.CMJ), .75, .5),
+        "13": all(ge(Z.CMJ, .5, .5), ge(Z.v, .5, .5), Z.CMJ == null || Z.v == null ? null : le(Math.abs(Z.CMJ - Z.v), .75, .5)),
+        "14": all(le(Z.CMJ, -.5, .5), le(Z.v, -.5, .5), Z.CMJ == null || Z.v == null ? null : le(Math.abs(Z.CMJ - Z.v), .75, .5)),
+      } },
+      { key: 4, title: "体型杠杆与功重比", need: ["height", "weight", "squat", "vj", "sprint30"], rules: {
+        "15": all(ge(m.RPI, 43.5, 1), le(Z.SQ, 0, .5), alloT(7.5), ge(Z.burst, .3, .5)),
+        "16": all(ge(m.RPI, 43.5, 1), alloLt(6.8), le(P.Prel, 30, 10)),
+        "17": all(le(m.RPI, 41.0, 1), sqGe(2.0), ge(P.Prel, 70, 10)),
+        "18": all(le(m.RPI, 40.5, 1), ge(P.p30, 75, 10), ge(P.Ppeak, 75, 10), le(Z.SQ, 0, .5), le(P.Prel, 50, 10)),
+        "19": all(le(P.W, 25, 10), le(P.p30, 50, 10), ge(P.Prel, 75, 10), P.PUrel == null ? ge(P.Prel, 75, 10) : ge(P.PUrel, 75, 10)),
+      } },
+      { key: 5, title: "上肢推拉与上下肢协同", need: ["weight", "squat", "bench", "pullupLoad"], rules: {
+        "20": ge(m.PPR, 1.08, .06),
+        "21": le(m.PPR, .85, .06),
+        "22": all(ge(m.UL, .82, .05), ge(m.PUsq, .82, .06)),
+        "23": all(le(m.UL, .58, .05), le(m.PUrel, 1.15, .06)),
+        "24": all(within(m.PPR, .90, 1.05, .06), within(m.UL, .62, .78, .05), m.CSR == null ? 0 : ge(m.CSR, .62, .04)),
+      } },
+    ];
+    const label = { weight: "体重", height: "身高", squat: "深蹲1RM", bench: "卧推1RM", deadlift: "硬拉1RM", clean: "高翻1RM", vj: "CMJ纵跳", sprint30: "30米冲刺", pullupLoad: "负重引体/自重引体" };
+    const result = dims.map((dim) => {
+      const missing = dim.need.filter((k) => k === "pullupLoad" ? m.PU == null : k === "clean" ? !(m.PC > 0) : !(n(s[k]) > 0)).map((k) => label[k]);
+      const scored = Object.entries(dim.rules).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]);
+      if (missing.length || !scored.length) return { dim: dim.key, title: dim.title, code: null, missing: missing.length ? missing : ["数据不足"] };
+      const [code, margin] = scored[0];
+      const exact = margin >= 0;
+      return { dim: dim.key, title: dim.title, code, name: TYPES[code][0], portrait: TYPES[code][1], exact, margin: Math.round(margin * 100) / 100,
+        applied: exact || margin >= -.5, runnerUp: scored[1] ? scored[1][0] : null };
+    });
+    const adjust = mergeAdjust(result);
+    return {
+      sex, adaptive, metrics: {
+        SQrel: r2(m.SQrel), SQallo: r2(m.SQallo), PCrel: r2(m.PCrel), DLrel: r2(m.DLrel), CSR: r2(m.CSR), HK: r2(m.HK), v30: r2(m.v30), p30: r2(m.p30),
+        Ppeak: m.Ppeak == null ? null : Math.round(m.Ppeak), Prel: r2(m.Prel), RPI: r2(m.RPI), PU: r2(m.PU), PPR: r2(m.PPR), UL: r2(m.UL), PUrel: r2(m.PUrel), PUsq: r2(m.PUsq),
+        zSQ: r2(Z.SQ), zPC: r2(Z.PC), zDL: r2(Z.DL), zCMJ: r2(Z.CMJ), zV: r2(Z.v), zBurst: r2(Z.burst),
+      },
+      zSource: st.source("CMJ"), dims: result, adjust,
+      code: result.map((x) => x.code || "--").join("-"),
+      complete: result.filter((x) => x.code).length,
+    };
+  }
+
+  function mergeAdjust(dims) {
+    const out = { deficits: [], jumps: [], decel: [], prehab: [], extra: {}, jumpVolume: 1, olyFocus: null, notes: [] };
+    for (const d of dims) {
+      if (!d.code || !d.applied) continue;
+      const a = ADJUST[d.code] || {};
+      (a.deficits || []).forEach((k) => { if (!out.deficits.includes(k)) out.deficits.push(k); });
+      ["jumps", "decel", "prehab"].forEach((key) => (a[key] || []).forEach((k) => { if (!out[key].includes(k)) out[key].push(k); }));
+      Object.entries(a.extra || {}).forEach(([type, ids]) => { if (!out.extra[type]) out.extra[type] = { ids, code: d.code }; });
+      if (a.jumpVolume) out.jumpVolume = Math.min(out.jumpVolume, a.jumpVolume);
+      if (a.olyFocus && !out.olyFocus) out.olyFocus = a.olyFocus;
+      if (a.note) out.notes.push(d.code + " " + TYPES[d.code][0] + "：" + a.note);
+    }
+    return out;
+  }
+
+  function inputStatus(s) {
+    const missing = INPUTS.filter(([k]) => k === "pullupLoad" ? !(n(s.pullupLoad) > 0 && n(s.pullupLoadReps) >= 1) && !(n(s.pullup) >= 1) : k === "clean" ? !(n(s.clean) > 0) && !(n(s.hangClean) > 0) : !(n(s[k]) > 0)).map(([, l]) => l);
+    return { filled: INPUTS.length - missing.length, total: INPUTS.length, missing };
+  }
+
+  return { classify, metrics, inputStatus, TYPES, ADJUST, INPUTS, REF };
+})();
+if (typeof module !== "undefined") module.exports = AthleteTyping;
 
 </script>
 <script>
 /* Pure training policy. Evidence identifiers refer to docs/research/. No DOM or storage. */
 "use strict";
 const TrainingEngine = (function () {
-  const VERSION = 6;
-  const currentPolicy = (plan) => [4, 5, VERSION].includes(plan?.engineVersion);
+  const VERSION = 7;
+  const currentPolicy = (plan) => [4, 5, 6, VERSION].includes(plan?.engineVersion);
+  const modernLoad = (m) => [6, VERSION].includes(m);
   const NEW_DEFAULTS = ["weighted_pullup", "rocket_push", "explosive_landmine_press", "tuck_jump"];
   const DUAL = [
     "mid_thigh_pull",
     "power_clean",
+    "hang_power_clean",
     "push_press_behind_neck",
   ];
+  /* 2026-11-29：扣篮/弹跳专项的减速制动与防伤强化动作（动作库新增，旧计划不受影响） */
+  const DECEL_IDS = ["snap_down", "sl_drop_landing", "lateral_bound_stick", "cut_45_stick", "penultimate_brake", "approach_jump_stick", "sprint_to_stop", "lateral_decel_cut"];
+  const PREHAB_IDS = ["spanish_squat_iso", "reverse_nordic", "tib_raise", "soleus_iso", "sl_balance_reach", "band_external_rotation", "prone_ytw", "eccentric_split_squat", "iso_soleus_hold", "hip_airplane"];
+  const ADDED_LIBRARY = [...DECEL_IDS, ...PREHAB_IDS];
+  const LIBRARY_VERSION = 8;
   const INTRODUCED = "weighted_step_up rack_quarter_squat high_pull jump_rope step_up clean_pull hang_power_clean push_press assisted_pullup".split(" ");
   const CURATED =
     "back_squat deadlift bench_press incline_bench db_bench db_deadbug_press weighted_pushup ohp push_press_behind_neck split_jerk landmine_press front_squat rdl single_leg_rdl bulgarian_split_squat reverse_lunge walking_lunge quarter_squat split_quarter_squat box_squat power_clean power_snatch mid_thigh_pull mid_thigh_jump barbell_squat_jump kb_swing db_snatch depth_jump drop_jump drop_landing bounds single_leg_hop pogo_jump straight_knee_jump box_jump squat_jump broad_jump cm_jump pullup lat_pulldown db_row barbell_row nordic_curl leg_curl standing_calf_raise seated_calf_raise copenhagen face_pull hip_thrust goblet_squat split_squat kb_deadlift pushup sprint_10m sprint_30m decel_drill change_of_direction reactive_agility lateral_bound sled_push mb_chest_pass mb_rotational_throw dead_bug plank side_plank pallof_press bear_crawl rowing air_bike interval_run".split(
       " ",
-    ).concat(INTRODUCED, NEW_DEFAULTS);
+    ).concat(INTRODUCED, NEW_DEFAULTS, ADDED_LIBRARY);
   const POWER = [
     "power_clean",
     "power_snatch",
@@ -1445,6 +1803,7 @@ const TrainingEngine = (function () {
     deadlift: "deadlift",
     bench_press: "bench",
     power_clean: "clean",
+    hang_power_clean: "hangClean",
     push_press_behind_neck: "pushpress",
     split_jerk: "jerk",
     power_snatch: "snatch",
@@ -1458,7 +1817,7 @@ const TrainingEngine = (function () {
     speed: { summary: "3种增强式 ×4组；一种举重衍生项3×5，再高翻；1/4蹲4×8、箱蹲5×5、保加利亚蹲与RDL各4×8。" },
     conversion: { summary: "保留专项跳、举重衍生和少量力量，用比赛距离与输出质量控制训练量。" },
   };
-  const RULES = "五类主课：上肢爆发推、上肢绝对力量推、下肢爆发、下肢绝对力量、上肢拉。核心与Met按需收尾，专项体能单列。先预排首组公斤数，后按RIR、完成度与功率校准。仅颈后急推、中腿拉、高翻可切换群聚1×15；新课默认传统组。";
+  const RULES = "五类主课：上肢爆发推、上肢绝对力量推、下肢爆发、下肢绝对力量、上肢拉。核心与Met按需收尾，专项体能单列。先预排首组公斤数，后按RIR、完成度与功率校准。颈后急推、高翻（地面/悬垂）、中腿拉可在生成计划时预设群聚1×15（单次间歇默认15 s，按实时心率延长），也可在本课切换；群聚下次负荷按RPE+心率共同调控。中腿拉3×3=150%悬垂高翻1RM，其他组次按普列平表反推基线后取负荷；高抓1RM缺测时默认=高翻1RM×60%。每节下肢课含减速制动、每节课含一项防伤强化；五维分型只调整补强顺序与侧重。";
   const n = (x) =>
     Number.isFinite(Number(x)) && x !== "" && x != null ? Number(x) : null;
   const round = (x, step = 2.5) => Math.round(x / step) * step;
@@ -1596,6 +1955,8 @@ const TrainingEngine = (function () {
           "mb_chest_pass",
           "mb_rotational_throw",
           "landmine_press",
+          "band_external_rotation",
+          "prone_ytw",
         ].includes(id))
     )
       return false;
@@ -1603,6 +1964,7 @@ const TrainingEngine = (function () {
       p.knee &&
       (e.tags.includes("弹跳") ||
         ["jump_rope", "bounds", "weighted_step_up", "step_up", "rack_quarter_squat", "nordic_curl", "copenhagen", ...POWER.filter((k) => !["mb_chest_pass", "mb_rotational_throw"].includes(k))].includes(id) ||
+        [...DECEL_IDS, "spanish_squat_iso", "reverse_nordic", "eccentric_split_squat", "drop_landing", "decel_drill"].includes(id) ||
         [
           "back_squat",
           "front_squat",
@@ -1645,6 +2007,10 @@ const TrainingEngine = (function () {
         "quarter_squat",
         "split_quarter_squat",
         "barbell_squat_jump",
+        "sl_drop_landing",
+        "approach_jump_stick",
+        "cut_45_stick",
+        "reverse_nordic",
       ].includes(id)
     )
       return false;
@@ -1662,6 +2028,8 @@ const TrainingEngine = (function () {
         "split_jerk",
         "push_press",
         "push_press_behind_neck",
+        "sl_drop_landing",
+        "approach_jump_stick",
       ].includes(id)
     )
       return false;
@@ -1699,12 +2067,14 @@ const TrainingEngine = (function () {
       "seated_calf_raise",
       "standing_calf_raise",
       "db_snatch",
+      "eccentric_split_squat",
+      "iso_soleus_hold",
     ].includes(id)
       ? "kg/手"
       : ["weighted_pushup", "weighted_pullup"].includes(id)
         ? "kg外加"
         : ["landmine_press", "explosive_landmine_press"].includes(id) ? "kg杠端加片"
-        : id === "assisted_pullup" ? "kg减载" : ["pullup", "nordic_curl", "copenhagen", "pushup", "inverted_row", "step_up"].includes(id)
+        : id === "assisted_pullup" ? "kg减载" : ["pullup", "nordic_curl", "copenhagen", "pushup", "inverted_row", "step_up", "hip_airplane"].includes(id)
           ? "自重/外加kg"
           : "kg总重";
   }
@@ -1890,11 +2260,27 @@ const TrainingEngine = (function () {
   const RESERVE_JUMPS = ["jump_rope", "pogo_jump", "bounds", "drop_jump"];
   const FAST_JUMPS = ["tuck_jump", "cm_jump", "broad_jump", "box_jump", "lateral_bound", "single_leg_hop", "depth_jump"];
   const JUMP_DOSE = { jump_rope: "20s", pogo_jump: "12", bounds: "6步", drop_jump: "4", lateral_bound: "4/侧", single_leg_hop: "4/侧" };
+  const DECEL_STAGE = {
+    gpp: ["snap_down", "drop_landing"],
+    power: ["sl_drop_landing", "lateral_bound_stick", "snap_down"],
+    speed: ["decel_drill", "cut_45_stick", "penultimate_brake"],
+    conversion: ["approach_jump_stick", "decel_drill", "cut_45_stick"],
+  };
+  const DECEL_DOSE = { snap_down: "4", drop_landing: "4", sl_drop_landing: "3/侧", lateral_bound_stick: "3/侧", decel_drill: "2（10–15 m加速→3步内制动）",
+    cut_45_stick: "2/侧", penultimate_brake: "3", approach_jump_stick: "2" };
+  const PREHAB_POOL = {
+    lower: ["nordic_curl", "spanish_squat_iso", "tib_raise", "copenhagen", "reverse_nordic", "soleus_iso", "sl_balance_reach"],
+    elastic: ["spanish_squat_iso", "soleus_iso", "tib_raise", "sl_balance_reach", "copenhagen"],
+    pushPower: ["band_external_rotation", "prone_ytw"], pushStrength: ["prone_ytw", "band_external_rotation"], pull: ["prone_ytw", "band_external_rotation"],
+  };
+  const PREHAB_DOSE = { nordic_curl: "4–6（慢放离心）", spanish_squat_iso: "30–45s", tib_raise: "15", copenhagen: "20–30s/侧", reverse_nordic: "6",
+    soleus_iso: "30s/侧", sl_balance_reach: "4/方向/侧", band_external_rotation: "12–15/侧", prone_ytw: "8（每个字母）" };
   const FOCUS = {
     squat: ["蹲力/下肢力量", /深蹲|下肢力量|股四|蹲力|膝主导/, ["reverse_lunge", "split_squat", "goblet_squat"]],
     posterior: ["后链/腘绳", /后链|腘绳|髋伸|臀弱/, ["nordic_curl", "leg_curl", "single_leg_rdl", "hip_thrust"]],
     unilateral: ["单腿/左右差", /单腿|单侧|左右差|不对称/, ["weighted_step_up", "single_leg_rdl", "reverse_lunge", "step_up"]],
-    ankle: ["踝弹性/落地制动", /脚踝|踝|小腿|落地|制动|缓冲/, ["standing_calf_raise", "seated_calf_raise"]],
+    ankle: ["踝弹性/落地制动", /脚踝|踝|小腿|落地|缓冲/, ["standing_calf_raise", "seated_calf_raise", "iso_soleus_hold"]],
+    decel: ["减速制动/防伤", /减速|制动|急停|变向|防伤|ACL|离心/, ["eccentric_split_squat", "nordic_curl", "copenhagen", "iso_soleus_hold", "hip_airplane"]],
     adductor: ["内收肌", /内收|腹股沟/, ["copenhagen"]],
     push: ["上肢推力", /上肢推|推力|卧推|推弱|对抗/, ["weighted_pushup", "incline_bench", "landmine_press", "pushup"]],
     pull: ["上肢拉力/肩胛", /上肢拉|拉力|拉弱|引体|肩胛|上背/, ["db_row", "lat_pulldown", "face_pull"]],
@@ -1905,7 +2291,7 @@ const TrainingEngine = (function () {
   };
   const weekday = (d) => WEEKDAYS[new Date(d + "T12:00:00Z").getUTCDay()];
   const rotation = (ids, seed) => ids.map((_, i) => ids[(i + seed) % ids.length]);
-  const UNILATERAL = new Set(["weighted_step_up", "step_up", "reverse_lunge", "split_squat", "bulgarian_split_squat", "single_leg_rdl", "db_row"]);
+  const UNILATERAL = new Set(["weighted_step_up", "step_up", "reverse_lunge", "split_squat", "bulgarian_split_squat", "single_leg_rdl", "db_row", "eccentric_split_squat", "hip_airplane"]);
   const pctLabel = (v) => Number(v.toFixed(1)) + "%";
   function weakness(s, sport, role) {
     const keys = Object.keys(FOCUS).filter((key) => FOCUS[key][1].test(s.goals || ""));
@@ -1915,6 +2301,8 @@ const TrainingEngine = (function () {
       keys.unshift(s.weakness);
     }
     if (n(s.pullup) !== null && n(s.pullup) < 5 && !keys.includes("pull")) keys.push("pull");
+    /* 五维分型配套：插在教练/目标指定之后、项目位置默认之前，只改变补强顺序 */
+    (s.typingAdjust?.deficits || []).forEach((k) => { if (Object.hasOwn(FOCUS, k) && !keys.includes(k)) keys.push(k); });
     const inferred = sport === "football" ? ["posterior", "adductor"] : sport === "volleyball" ? ["ankle", "pull"] : role === "inside" ? ["squat", "push"] : ["unilateral", "ankle"];
     return [...new Set([...keys, ...inferred])];
   }
@@ -2023,7 +2411,8 @@ const TrainingEngine = (function () {
     db_deadbug_press: [["bench_press", .15], ["ohp", .20]], weighted_pushup: [["bench_press", .13]],
     landmine_press: [["ohp", .40], ["bench_press", .21]], explosive_landmine_press: [["ohp", .36], ["bench_press", .18]],
     power_clean: [["hang_power_clean", .93], ["power_snatch", 1.06], ["back_squat", .42], ["deadlift", .36]],
-    power_snatch: [["power_clean", .64], ["back_squat", .30]], hang_power_clean: [["power_clean", .82], ["back_squat", .36]],
+    power_snatch: [["power_clean", .60], ["hang_power_clean", .60], ["back_squat", .30]], hang_power_clean: [["power_clean", .82], ["back_squat", .36]],
+    eccentric_split_squat: [["back_squat", .11], ["split_squat", .85]], iso_soleus_hold: [["back_squat", .11], ["seated_calf_raise", .90]],
     mid_thigh_pull: [["power_clean", 1.0], ["deadlift", .62], ["back_squat", .60]], clean_pull: [["power_clean", .95], ["deadlift", .55]],
     high_pull: [["power_clean", .74], ["deadlift", .40]], mid_thigh_jump: [["power_clean", .35], ["back_squat", .20]],
     barbell_squat_jump: [["back_squat", .27]], kb_swing: [["deadlift", .16], ["back_squat", .15], ["power_clean", .20]],
@@ -2036,7 +2425,7 @@ const TrainingEngine = (function () {
     db_row: [["barbell_row", .37], ["pull-system", .30]], face_pull: [["pull-system", .14], ["lat_pulldown", .22]],
     pallof_press: [["lat_pulldown", .15], ["bench_press", .10]],
   };
-  const BODY_LOAD = new Set(["pullup", "pushup", "nordic_curl", "copenhagen", "step_up", "inverted_row", "dead_bug", "side_plank", "plank", "bear_crawl"]);
+  const BODY_LOAD = new Set(["pullup", "pushup", "nordic_curl", "copenhagen", "step_up", "inverted_row", "dead_bug", "side_plank", "plank", "bear_crawl", "hip_airplane"]);
   const LIGHT_BARS = new Set(["power_clean", "hang_power_clean", "power_snatch", "split_jerk", "push_press", "push_press_behind_neck", "rocket_push", "barbell_squat_jump", "mid_thigh_jump"]);
   const increment = (id, u) => ex(id)?.equip.includes("mb") || u === "kg/手" ? 1 : 2.5;
   const pctForReps = (reps, target) => Math.min(.88, 30 / (30 + reps + (10 - target)));
@@ -2058,6 +2447,15 @@ const TrainingEngine = (function () {
   function estimate(s, id, context) {
     const own = directEstimate(s, id, context);
     if (own) return own;
+    if (id === "power_snatch") {
+      // 教练默认：高抓1RM缺测时 = 高翻1RM × 60%（按主选变式优先，否则地面高翻优先、其次悬垂高翻）。
+      const floor = !(s.exerciseHolds || []).includes("power_clean") ? measured(s, "power_clean") : null;
+      const hang = !(s.exerciseHolds || []).includes("hang_power_clean") ? measured(s, "hang_power_clean") : null;
+      const preferHang = s.cleanVariant === "hang" || (!s.cleanVariant && s.olyFocus === "hang_clean");
+      const pick = preferHang ? (hang || floor) : (floor || hang);
+      const useHang = preferHang ? !!hang : !floor && !!hang;
+      if (pick) return { value: pick * SNATCH_FROM_CLEAN, method: "derived", basis: "默认高抓1RM＝" + (useHang ? "悬垂" : "地面") + "高翻1RM×60%", anchorId: useHang ? "hang_power_clean" : "power_clean" };
+    }
     for (const [source, ratio] of LOAD_PRIORS[id] || []) {
       if ((s.exerciseHolds || []).includes(source)) continue;
       const anchor = source === "pull-system" ? pullSystem(s) : directEstimate(s, source, context);
@@ -2089,31 +2487,90 @@ const TrainingEngine = (function () {
       && !h.pain && !h.deload && n(h.nextWeight) != null && (!reset || h.time > reset))
       .sort((a, b) => b.date.localeCompare(a.date) || String(b.time).localeCompare(String(a.time)))[0];
   }
+  /* 普列平表（Prilepin）：强度带 → 每组次数、最佳总次数与总次数范围。
+     用途：中腿拉以 3×3 = 150% 悬垂高翻1RM 为基线，按 3×3 在表中的强度反推「中腿拉基线极限重量」，
+     再按目标组次在表中的强度取负荷。百分比在带内按总次数线性插值（少于最佳总次数→偏上沿，多于→偏下沿）。 */
+  const PRILEPIN = [
+    { lo: 90, hi: 95, reps: [1, 2], opt: 7, range: [4, 10], label: "≥90%（1–2次/组，总4–10，最佳7）" },
+    { lo: 80, hi: 90, reps: [2, 4], opt: 15, range: [10, 20], label: "80–90%（2–4次/组，总10–20，最佳15）" },
+    { lo: 70, hi: 80, reps: [3, 6], opt: 18, range: [12, 24], label: "70–80%（3–6次/组，总12–24，最佳18）" },
+    { lo: 55, hi: 65, reps: [3, 6], opt: 24, range: [18, 30], label: "55–65%（3–6次/组，总18–30，最佳24）" },
+  ];
+  function prilepin(sets, reps) {
+    const total = sets * reps, fits = (z) => reps >= z.reps[0] && reps <= z.reps[1];
+    // 先找每组次数与总次数都符合的最高强度带；群聚单次（reps=1）等少次数方案允许落在更低强度带；连续高次数（>6次/组）绝不跳回高强度带。
+    const zone = PRILEPIN.find((z) => fits(z) && total <= z.range[1])
+      || PRILEPIN.find((z) => reps <= z.reps[1] && total <= z.range[1])
+      || PRILEPIN.filter((z) => reps <= z.reps[1]).pop() || PRILEPIN[PRILEPIN.length - 1];
+    const mid = (zone.lo + zone.hi) / 2;
+    const raw = total <= zone.opt
+      ? mid + (zone.hi - mid) * Math.min(1, (zone.opt - total) / (zone.opt - zone.range[0]))
+      : mid - (mid - zone.lo) * Math.min(1, (total - zone.opt) / (zone.range[1] - zone.opt));
+    const pct = reps > 6 ? Math.max(50, raw - (reps - 6) * 2) : raw;
+    return { pct: Math.round(pct * 10) / 10, total, zone };
+  }
+  const MTP_BASE_PCT = 150; // 中腿拉 3×3 = 150% 悬垂高翻1RM（教练默认）
+  const HANG_FROM_FLOOR = .82; // 缺悬垂高翻实测时由地面高翻推算（与 LOAD_PRIORS 同一保守系数）
+  const SNATCH_FROM_CLEAN = .60; // 高抓1RM缺测时默认 = 高翻1RM × 60%
+  function hangAnchor(s) {
+    const hang = measured(s, "hang_power_clean");
+    if (hang) return { value: hang, basis: "悬垂高翻实测1RM", estimated: false };
+    const floor = measured(s, "power_clean");
+    if (floor) return { value: round(floor * HANG_FROM_FLOOR, .5), basis: "悬垂高翻缺测：地面高翻1RM×82%推算", estimated: true };
+    return null;
+  }
+  function anchorMax(s, lift) {
+    return lift === "hang_power_clean" ? hangAnchor(s)?.value || null : measured(s, lift);
+  }
+  const MTP_POLICY = /^(mid-thigh-traditional|cluster|coach-\d+x\d+)$/;
   function midThighOpening(s, id, sets, reps, policy, context, resetIndex = false) {
-    if (!context.midThighCleanOpening || id !== "mid_thigh_pull" || sets !== 3 || reps !== 3
-      || policy.key !== "mid-thigh-traditional" || !measured(s, "power_clean")) return policy;
-    // Use the clean as the percentage denominator, not as a middle-thigh-pull 1RM.
-    return { ...policy, key: "mid-thigh-3x3-clean", referenceLift: "power_clean", index: resetIndex ? 0 : policy.index, start: 150, cap: 150 + (policy.cap - policy.start) };
+    if (!context?.midThighCleanOpening || id !== "mid_thigh_pull" || !policy || !MTP_POLICY.test(policy.key)) return policy;
+    const cluster = policy.key === "cluster";
+    const base = prilepin(3, 3), scheme = cluster ? prilepin(15, 1) : prilepin(sets, reps);
+    const ratio = scheme.pct / base.pct, span = policy.start != null && policy.cap != null ? policy.cap - policy.start : 10;
+    const mode = cluster ? "cluster15" : sets + "x" + reps, index = resetIndex ? 0 : policy.index || 0;
+    const info = { basePct: MTP_BASE_PCT, baseZonePct: base.pct, schemePct: scheme.pct, zone: scheme.zone.label, total: scheme.total, mode };
+    const anchor = hangAnchor(s);
+    if (anchor) {
+      const r1 = (x) => Math.round(x * 10) / 10;
+      // 3×3 起点 150%；其他组次 = 150% × 普列平(本组次)/普列平(3×3)，推进步长同比例缩放。
+      return { ...policy, key: "mid-thigh-" + mode + "-hang", referenceLift: "hang_power_clean", referenceLabel: "悬垂高翻1RM", index,
+        start: r1(MTP_BASE_PCT * ratio), cap: r1((MTP_BASE_PCT + span) * ratio), step: Math.round(2.5 * ratio * 100) / 100, prilepin: info };
+    }
+    if (measured(s, "mid_thigh_pull")) {
+      // 无高翻测试但有中腿拉实测：直接把实测值当作基线极限，按普列平取本组次负荷。
+      return { ...policy, key: "mid-thigh-" + mode + "-own", index, start: scheme.pct, cap: Math.min(100, scheme.pct + span), step: 2.5, prilepin: { ...info, own: true } };
+    }
+    return policy;
+  }
+  function prilepinCue(q, e) {
+    const pr = q.prilepin;
+    if (!pr || !e) return "";
+    const baseline = pr.own ? e.value : e.value * pr.basePct / pr.baseZonePct;
+    return "；普列平反推：" + (pr.own ? "中腿拉实测1RM " + Math.round(baseline * 10) / 10 + " kg作基线极限"
+      : "3×3=" + pr.basePct + "%悬垂高翻（" + Math.round(e.value * pr.basePct / 10) / 10 + " kg）≈普列平" + pr.baseZonePct + "%强度 → 中腿拉基线极限≈" + Math.round(baseline * 10) / 10 + " kg")
+      + "；本处方" + (pr.mode === "cluster15" ? "群聚1×15" : pr.mode.replace("x", "×")) + "（总" + pr.total + "次）取" + pr.schemePct + "%基线（" + pr.zone + "）";
   }
   function plannedLoad(s, row, context, keepForecast) {
     const id = row.liftId, q = row.policy, power = row.kind === "power", step = increment(id, row.unit);
-    const ref = calibration(s, row, context), referenceMax = q.referenceLift && measured(s, q.referenceLift);
+    const ref = calibration(s, row, context), referenceMax = q.referenceLift && anchorMax(s, q.referenceLift);
     // If the coach has since cleared the clean test, keep the saved denominator rather than relabeling a pull max as a clean max.
     const cleanMax = referenceMax || (q.referenceLift && row.loadEstimate?.method === "anchor" && row.rm);
-    const e = q.referenceLift ? cleanMax ? { value: cleanMax, method: "anchor", basis: "高翻实测1RM（中腿拉开把基准）", anchorId: q.referenceLift } : null
+    const anchorBasis = q.referenceLift === "hang_power_clean" ? (hangAnchor(s)?.basis || "悬垂高翻1RM") + "（中腿拉3×3=150%基线）" : "高翻实测1RM（中腿拉开把基准）";
+    const e = q.referenceLift ? cleanMax ? { value: cleanMax, method: "anchor", basis: anchorBasis, anchorId: q.referenceLift } : null
       : estimate(s, id, context);
     const h = compareHistory(s, row, context);
     const carry = accessoryHistory(s, row, context);
     const level = profile(s).level;
     const provisional = !e || e.method === "related";
     const targetRpe = context.drop ? 6 : power ? (row.struct.type === "cluster" ? 8 : 7) : q.openingWeight == null && provisional && (!e || level === 0) ? 7 : 8;
-    const nominal = q.start == null ? null : Math.min(q.cap, q.start + (q.index || 0) * 2.5);
+    const nominal = q.start == null ? null : Math.min(q.cap, q.start + (q.index || 0) * (q.step ?? 2.5));
     const asKg = (pct) => Math.max(step, round(e.value * pct / 100, step));
     const baseline = lightStart(s, id, targetRpe);
     let kg, basis;
     if (q.openingWeight != null) { kg = q.openingWeight; basis = q.openingSource; }
     else if (e && nominal != null) { kg = asKg(nominal); basis = e.basis; }
-    else if (e?.method === "measured" || e?.method === "related" && !ref) {
+    else if (e?.method === "measured" || e?.method === "derived" && !ref || e?.method === "related" && !ref) {
       const fraction = power ? .60 : pctForReps(row.repMin, targetRpe);
       kg = asKg(fraction * 100);
       basis = e.basis;
@@ -2136,7 +2593,7 @@ const TrainingEngine = (function () {
       }
     } else if (e && nominal != null && basis === e.basis) {
       pct = q.gate ? q.start : nominal;
-      if (power && e.method !== "measured" && e.method !== "anchor") {
+      if (power && e.method !== "measured" && e.method !== "anchor" && e.method !== "derived") {
         const cap = e.method === "same" ? ref.weight / e.value * 100 : q.gate ? 65 : 75;
         pct = Math.min(pct, cap);
       }
@@ -2145,8 +2602,8 @@ const TrainingEngine = (function () {
     const plannedWeight = keepForecast && row.plannedWeight != null ? row.plannedWeight : scale(kg), weight = scale(current);
     const loadEstimate = keepForecast ? row.loadEstimate : e && q.openingWeight == null ? { ...e, value: Math.round(e.value * 10) / 10 } : null;
     const forecastSource = keepForecast && row.plannedSource ? row.plannedSource : basis;
-    const target = nominal != null && loadEstimate ? "目标 " + pctLabel(nominal) + (loadEstimate.method === "anchor" ? " 高翻实测1RM · " : loadEstimate.method === "measured" ? " 实测1RM · " : " e1RM · ") : "";
-    const cue = (e?.method === "anchor" && !use ? "；先用热身组验证，技术或速度下降就减重" : provisional && !use ? "；估算或轻量起点，首组按目标RPE和动作质量校准" : "") + (q.gate ? "；加重前须确认技术和功率损失≤5%" : power ? "；输出或技术变差即停" : "");
+    const target = nominal != null && loadEstimate ? "目标 " + pctLabel(nominal) + (loadEstimate.method === "anchor" ? " " + (q.referenceLabel || "高翻实测1RM") + " · " : loadEstimate.method === "measured" ? " 实测1RM · " : loadEstimate.method === "derived" ? " 默认1RM（高翻×60%） · " : " e1RM · ") : "";
+    const cue = (e?.method === "anchor" && !use ? "；先用热身组验证，技术或速度下降就减重" : provisional && !use ? "；估算或轻量起点，首组按目标RPE和动作质量校准" : "") + (q.gate ? "；加重前须确认技术和功率损失≤5%" : power ? "；输出或技术变差即停" : "") + prilepinCue(q, e);
     return { weight, plannedWeight, rm: e && q.openingWeight == null ? e.value : null, loadEstimate, plannedPct: nominal, workingPct: pct,
       source: use ? "同动作反馈 " + use.date : basis, plannedSource: forecastSource,
       intensity: target + "计划首组 " + formatLoad(id, plannedWeight, row.unit) + (weight !== plannedWeight ? " · 当前首组 " + formatLoad(id, weight, row.unit) : "")
@@ -2154,7 +2611,7 @@ const TrainingEngine = (function () {
       targetRpe, loadCue: context.drop ? "；减量课不推进" : "" };
   }
   function loadFor(s, row, context, keepForecast) {
-    if (context.loadModel === VERSION) return plannedLoad(s, row, context, keepForecast);
+    if (modernLoad(context.loadModel)) return plannedLoad(s, row, context, keepForecast);
     const q = row.policy, test = measured(s, row.liftId), h = compareHistory(s, row, context);
     const step = row.unit === "kg/手" ? 1 : 2.5;
     const reference = calibration(s, row, context);
@@ -2201,14 +2658,15 @@ const TrainingEngine = (function () {
   function applyLoad(s, row, context, keepForecast = false) {
     Object.assign(row, loadFor(s, row, context, keepForecast));
     if (row.repMax > row.repMin && row.weight != null && !context.drop) {
-      const h = compareHistory(s, row, context) || (context.loadModel === VERSION ? accessoryHistory(s, row, context) : null);
+      const h = compareHistory(s, row, context) || (modernLoad(context.loadModel) ? accessoryHistory(s, row, context) : null);
       if (h && h.nextReps != null) row.intensity += " · 目标每组" + Math.max(row.repMin, Math.min(row.repMax, h.nextReps)) + "次";
     }
     row.dose = repDose(row);
     row.note = row.baseNote + row.loadCue;
-    row.rest = row.struct.type === "cluster" ? "单次间15–30s起，按输出与技术延长" : row.kind === "aux" ? "≥2 min" : "≥5 min";
+    row.rest = row.struct.type === "cluster" ? clusterRest(row.struct.intraRest) : row.kind === "aux" ? "≥2 min" : "≥5 min";
     return row;
   }
+  const clusterRest = (sec) => "单次间歇默认" + (sec || 15) + " s；实时心率高于个人上限时每次+5 s（≤45 s）至回落，输出或技术下降即停";
   function lift(s, id, group, kind, sets, reps, policy, context, opts = {}) {
     const e = ex(id), perSide = !!opts.perSide;
     const st = struct(Math.max(1, Math.round(sets * (1 - context.drop))), reps);
@@ -2259,7 +2717,8 @@ const TrainingEngine = (function () {
       p.ready !== "normal" || (heavySpecial && type !== "core") ? .30 : 0,
       type === "elastic" && (jumpLoad >= 160 || c.specHours >= 14) ? .30 : 0,
       p.level === 0 && (type === "lower" || type === "elastic") ? .25 : 0);
-    const context = { phase, week: w, date, drop, loadModel: VERSION, midThighCleanOpening: true };
+    const context = { phase, week: w, date, drop, loadModel: VERSION, midThighCleanOpening: true, clusterRest: c.clusterGen?.rest || 15 };
+    const T = s.typingAdjust || null;
     const rows = [], warnings = [];
     const available = (ids) => ids.filter((id) => !rows.some((r) => r.exerciseId === id) && allowed(id, s, c));
     const add = (ids, group, kind, sets, reps, policy, opts) => {
@@ -2295,6 +2754,7 @@ const TrainingEngine = (function () {
         if (!chosen) continue;
         const group = "弱项补强 · " + FOCUS[k][0];
         if (chosen === "copenhagen") core([chosen], group, dip + "×20–30s/侧");
+        else if (chosen === "hip_airplane") core([chosen], group, dip + "×5/侧");
         else add(choices, group, "aux", sets, 8, rir("weak-" + k, false), { max: 10 });
         return;
       }
@@ -2316,18 +2776,63 @@ const TrainingEngine = (function () {
       const lead = type === "lower" ? (phase !== "gpp" && !drop && week % 2 === 0 ? ["tuck_jump", "pogo_jump"] : ["pogo_jump", "jump_rope"])
         : !drop && phase !== "gpp" && p.level > 0 ? (week % 2 ? ["single_leg_hop", "bounds"] : ["bounds", "single_leg_hop"]) : [];
       ordered = [...new Set([...lead.filter((id) => jumpIds.includes(id) && allowed(id, s, c)).slice(0, 1), ...ordered])];
+      // 五维分型：非储备期每课只前置 1 个分型偏好的跳跃，按周轮换，保留动作池与轮换规则。
+      const typed = phase !== "gpp" && T ? T.jumps.filter((id) => jumpIds.includes(id) && allowed(id, s, c)) : [];
+      if (typed.length) {
+        const pick = typed[(week - 1) % typed.length];
+        ordered = [...new Set([...ordered.slice(0, 1), pick, ...ordered])];
+      }
       const ids = available(ordered).slice(0, requested);
-      const count = Math.max(1, Math.round(4 * (1 - Math.max(drop, block.longReserve && w === 1 && type === "elastic" ? .25 : 0))));
+      const volume = T && T.jumpVolume < 1 ? T.jumpVolume : 1;
+      const count = Math.max(1, Math.round(4 * (1 - Math.max(drop, block.longReserve && w === 1 && type === "elastic" ? .25 : 0)) * volume));
       if (ids.length < requested) warnings.push("增强式动作不足，未越过周期动作池或禁忌补齐");
       ids.forEach((id) => rows.push(simple(id, "plyometric", "增强式跳跃", count + "×" + (JUMP_DOSE[id] || "4"), "快起跳、稳落地", "2–3 min", ex(id).cues + "；输出或落地变差即停")));
     };
-    const lowerKeys = p.deficits.filter((k) => ["posterior", "unilateral", "ankle", "adductor", "squat"].includes(k));
+    /* 减速制动（下肢两课，增强式之前）：低速→高速、双腿→单腿、预设→专项（Harper 制动表现框架）；减量/赛前退回基础层 */
+    const decel = () => {
+      if (drop >= .5) return;
+      const easy = drop >= .3 || match <= 2;
+      const unlocked = easy ? DECEL_STAGE.gpp : PHASE_ORDER.slice(0, PHASE_ORDER.indexOf(phase) + 1).flatMap((k) => DECEL_STAGE[k]);
+      const stage = easy ? DECEL_STAGE.gpp : DECEL_STAGE[phase];
+      const typed = (T?.decel || []).filter((id) => unlocked.includes(id));
+      const base = rotation(stage, (week - 1 + (type === "elastic" ? 1 : 0)) % stage.length);
+      const id = available([...(week % 2 === 0 ? typed : []), ...base, ...unlocked, ...DECEL_STAGE.gpp])[0];
+      if (!id) {
+        if (p.knee) warnings.push("膝部限制：减速制动落地练习暂停，待教练/康复评估后恢复");
+        return;
+      }
+      rows.push(simple(id, "decel", "减速制动 · 落地/变向防伤", (easy ? 2 : 3) + "×" + DECEL_DOSE[id], "质量优先：定住2秒、膝对脚尖、无声落地", "60–90 s",
+        ex(id).cues + "；膝内扣、落地不稳或疼痛立即降级，不计入增强式跳次"));
+    };
+    /* 防伤强化（每课 1 项，收尾前）：腘绳离心、髌腱/跟腱等长、踝、内收、肩袖 */
+    const prehab = () => {
+      const pool = PREHAB_POOL[type];
+      if (drop >= .5 || !rows.length || !pool) return;
+      const typed = (T?.prehab || []).filter((id) => pool.includes(id));
+      const id = available([...(week % 2 === 0 ? typed : []), ...rotation(pool, (week - 1) % pool.length)])[0];
+      if (id) rows.push(simple(id, "prehab", "防伤强化", (drop ? 1 : 2) + "×" + PREHAB_DOSE[id], "低疲劳、动作标准、不力竭", "60 s", ex(id).cues));
+    };
+    /* 五维分型配套：每课至多 1 项，仅在非减量课、非初级时加入 */
+    const typedExtra = () => {
+      const x = T?.extra?.[type];
+      if (!x || drop || p.level === 0) return;
+      const group = "分型配套 · " + x.code + (typeof AthleteTyping !== "undefined" ? " " + AthleteTyping.TYPES[x.code][0] : "");
+      const id = available(x.ids)[0];
+      if (!id) return;
+      if (["barbell_squat_jump", "clean_pull", "high_pull"].includes(id)) add([id], group, "power", 3, 3, rir("type-" + x.code, false), { note: "五维分型配套项，轻快完成，输出下降即停" });
+      else rows.push(simple(id, "typed", group, "3×" + (JUMP_DOSE[id] || "3"), "快起跳、稳落地", "2 min", ex(id).cues + "；五维分型配套项，输出或落地变差即停"));
+    };
+    const lowerKeys = p.deficits.filter((k) => ["posterior", "unilateral", "ankle", "decel", "adductor", "squat"].includes(k));
     const upperPush = p.deficits.filter((k) => k === "push");
     const upperPull = p.deficits.filter((k) => k === "pull");
     let title = DRILLS[type][0];
+    // 高翻分地面/悬垂两种：档案「高翻主选变式」或「功率动作侧重=悬垂高翻」决定优先顺序（交替＝按周轮换），另一种作为同课降阶/替代。
+    const useHangClean = s.cleanVariant === "hang" || (!s.cleanVariant && s.olyFocus === "hang_clean") || (s.cleanVariant === "alternate" && week % 2 === 0);
+    const cleanIds = useHangClean ? ["hang_power_clean", "power_clean"] : ["power_clean", "hang_power_clean"];
     if (type === "lower") {
+      decel();
       plyo();
-      const clean = () => add(["power_clean", "hang_power_clean", "mid_thigh_pull", "kb_swing"], "高翻 / 功率主项", "power", 3, 3,
+      const clean = () => add([...cleanIds, "mid_thigh_pull", "kb_swing"], "高翻（地面/悬垂） / 功率主项", "power", 3, 3,
         progress("clean-traditional", phase === "gpp" ? 80 : 75, phase === "gpp" ? 85 : 90, { gate: phase !== "gpp", byExposure: true }), { note: "爆发动作前置，后接力量主项" });
       const addSquat = (ids, base) => {
         const [sets, reps, load] = squatPolicy(phase, w, len, block, base);
@@ -2336,7 +2841,7 @@ const TrainingEngine = (function () {
       const hinge = (sets = 4) => add(["rdl", "single_leg_rdl", "hip_thrust", "kb_deadlift"], "后链辅助", "aux", sets, 8, rir("hinge"));
       const unilateral = (ids, sets = 4, reps = 8, max = reps) => add(ids, "单腿辅助", "aux", sets, reps, rir("single-leg"), { max, perSide: true });
       if (phase === "speed" || phase === "conversion") {
-        const pullIds = ["power_snatch", "high_pull", "mid_thigh_pull", "clean_pull", "hang_power_clean", "split_jerk", "mid_thigh_jump"];
+        const pullIds = ["power_snatch", "high_pull", "mid_thigh_pull", "clean_pull", cleanIds[1], "split_jerk", "mid_thigh_jump"];
         const choice = { snatch: "power_snatch", pull: "mid_thigh_pull", jerk: "split_jerk" }[s.olyFocus];
         const pool = choice && w % 2 === 1 ? [choice, ...pullIds.filter((k) => k !== choice)] : rotation(pullIds, (w - 1) % pullIds.length);
         add(pool, "举重衍生主项", "power", 3, 5, rir("derivative", false), { note: "按本动作速度和技术选负荷，推算重量只作起点，按技术与输出校准" });
@@ -2366,9 +2871,10 @@ const TrainingEngine = (function () {
       if (!drop && p.level > 0) supplement(lowerKeys);
     } else if (type === "elastic") {
       title += week % 2 ? " · 快起跳" : " · 反应/落地";
+      decel();
       plyo();
-      const pool = phase === "gpp" && week % 2 ? ["kb_swing", "mid_thigh_pull", "mid_thigh_jump", "power_clean"]
-        : rotation(["mid_thigh_pull", "high_pull", "clean_pull", "mid_thigh_jump", "kb_swing", "power_clean"], (w - 1) % 6);
+      const pool = phase === "gpp" && week % 2 ? ["kb_swing", "mid_thigh_pull", "mid_thigh_jump", ...cleanIds]
+        : rotation(["mid_thigh_pull", "high_pull", "clean_pull", "mid_thigh_jump", "kb_swing", cleanIds[0]], (w - 1) % 6).concat(cleanIds[1]);
       add(pool, "下肢功率主项", "power", 3, phase === "gpp" ? 3 : 5, rir("elastic-derivative", false));
       if (phase !== "gpp" && drop < .3) {
         const useDeadlift = (measured(s, "deadlift") || p.deficits[0] === "posterior" && estimate(s, "deadlift", context)) && (p.deficits[0] === "posterior" ? w % 2 === 0 : !p.deficits.includes("squat") && w % 4 === 3);
@@ -2401,7 +2907,7 @@ const TrainingEngine = (function () {
       const rotationSlot = (week - 1) % 4;
       const withClean = hasWeighted && !drop && s.pullClean !== "never" && (rotationSlot === 0 || s.pullClean === "prefer" && rotationSlot !== 2);
       // High clean is the one intentional clean primer exception on a pull day; no other lower-body work here.
-      const clean = withClean && add(["power_clean"], "拉日前置功率", "power", 3, 3,
+      const clean = withClean && add(cleanIds, "拉日前置功率", "power", 3, 3,
         progress("clean-traditional", phase === "gpp" ? 80 : 75, phase === "gpp" ? 85 : 90, { byExposure: true }),
         { note: "高翻必须在引体之前；如临时取消，不自动改为重三段。" });
       const part = (segment, label, sets, reps, weight, holdIncrease = false) => {
@@ -2436,6 +2942,8 @@ const TrainingEngine = (function () {
       if (rows.filter((r) => r.kind === "aux").length < 2) warnings.push("可用拉类辅项不足2个，不混入其他区域动作。");
     }
     if (["lower", "elastic"].includes(type) && !rows.some((r) => r.kind === "power")) warnings.push("器材、禁忌或动作池限制，无法安全安排下肢功率项，请教练确认替代。");
+    typedExtra();
+    prehab();
     if (rows.length && drop < .5 && (week % 2 === 1 || type === "pushStrength" || p.deficits.includes("core"))) {
       const cores = ["dead_bug", "side_plank", "pallof_press"];
       const id = available(rotation(cores, (week - 1) % cores.length))[0];
@@ -2523,9 +3031,16 @@ const TrainingEngine = (function () {
     return [{ ...simple(id, "conditioning", "专项体能", dose, focus === "aerobic" ? "RPE 5–6" : "高质量，不追疲劳", focus === "speed" ? "2–3 min" : "见组次"),
       dateStr: day, weekday: weekday(day), phase, note: "独立于力量训练；同日若有上肢课，错时分开完成。" }];
   }
-  function generate(athlete, config) {
-    const c = { ...config, cond: { perWeek: 0, metcon: "none", ...config.cond }, deload: { mode: "phase", drop: 40, ...config.deload } };
-    const s = { ...athlete, schedule: scheduleFor(athlete, c) }, p = profile(s), days = [], calendar = [], conditioning = [], warnings = [...p.warnings], exposures = new Map();
+  function generate(athlete, config, extras = {}) {
+    const c = { ...config, cond: { perWeek: 0, metcon: "none", ...config.cond }, deload: { mode: "phase", drop: 40, ...config.deload },
+      clusterGen: { lifts: [], rest: 15, ...config.clusterGen } };
+    c.clusterGen.rest = Math.min(45, Math.max(10, Math.round(n(c.clusterGen.rest) || 15)));
+    // 五维分型：建档数据 + 同队（同性别）样本标准化；只用于调整补强顺序与侧重，不改变主课结构。
+    const typing = typeof AthleteTyping !== "undefined" ? AthleteTyping.classify(athlete, extras.team || [athlete]) : null;
+    const s = { ...athlete, schedule: scheduleFor(athlete, c), typingAdjust: typing ? typing.adjust : null };
+    if (typing?.adjust.olyFocus && (!s.olyFocus || s.olyFocus === "auto")) s.olyFocus = typing.adjust.olyFocus;
+    const p = profile(s), days = [], calendar = [], conditioning = [], warnings = [...p.warnings], exposures = new Map();
+    if (typing && typing.complete < 5) warnings.push("五维分型数据不全（" + typing.dims.filter((d) => !d.code).map((d) => "维度" + d.dim + "缺" + d.missing.join("/")).join("；") + "），对应维度不做配套调整。");
     if (c.reference && !(athlete.schedule || []).length && s.schedule.length) warnings.push("周一/三/五专项为参考表模板，并非已确认赛程；可在运动员档案填写实际安排。");
     if (c.cond.perWeek && s.schedule.some((x) => !/休息|不可训练/.test(x.content || ""))) warnings.push("已有专项安排：优先保留实际安排，不额外叠加专项体能间歇。");
     if (s.contrastMode && s.contrastMode !== "none") warnings.push("分课计划不自动插入PAPE/法式对比组；储备期遵守限定增强式动作池。");
@@ -2553,24 +3068,43 @@ const TrainingEngine = (function () {
         }) });
       }
     }
+    // 生成计划时预设群聚1×15：只作用于已开放切换（熟练、非减量）的颈后急推 / 高翻（地面·悬垂）/ 中腿拉。
+    const clusterLifts = new Set((c.clusterGen.lifts || []).flatMap((k) => k === "clean" ? ["power_clean", "hang_power_clean"] : [k]).filter((k) => DUAL.includes(k)));
+    let clustered = 0;
+    if (clusterLifts.size) for (const day of days) for (const row of day.rows) {
+      if (!row.olySwitch || !clusterLifts.has(row.liftId) || !mutable(day, row) || (s.exerciseHolds || []).includes(row.liftId)) continue;
+      setRowMode(s, day, row, "cluster15", "plan", 1);
+      clustered++;
+    }
+    if (clusterLifts.size && !clustered) warnings.push("已选择群聚组，但本计划没有可切换的颈后急推/高翻/中腿拉（需熟练度已确认且非减量课）。");
     return { engineVersion: VERSION, profile: p, warnings: [...new Set(warnings)], days, calendar, conditioning,
-      specialtySchedule: s.schedule.filter((x) => !/休息|不可训练/.test(x.content || "")) };
+      specialtySchedule: s.schedule.filter((x) => !/休息|不可训练/.test(x.content || "")), typing, clusterPlan: { lifts: [...clusterLifts], rest: c.clusterGen.rest, rows: clustered } };
   }
-  function setRowMode(s, day, row, preset, origin, clusterStartWeek) {
+  function setRowMode(s, day, row, preset, origin, clusterStartWeek, opts = {}) {
     const base = row.traditional;
     if (preset === "cluster15") {
       const start = ["gpp", "power"].includes(day.phaseKey) ? 80 : 75;
-      row.struct = { ...struct(1, 1), type: "cluster", segments: 15, intraRest: 20, preset };
+      row.struct = { ...struct(1, 1), type: "cluster", segments: 15, intraRest: row.struct?.type === "cluster" && row.struct.intraRest ? row.struct.intraRest : day.context?.clusterRest || 15, preset };
       row.repMin = row.repMax = 1;
       const gate = day.phaseKey !== "gpp";
       row.policy = progress("cluster", start, 90, { gate, index: Math.max(0, day.weekInPhase - clusterStartWeek) });
+      // 中腿拉群聚同样从 3×3 基线按普列平表取负荷（群聚15个单次按总次数落在80–90%带）。
+      row.policy = midThighOpening(s, row.liftId, 15, 1, row.policy, day.context);
       row.clusterStartWeek = clusterStartWeek;
+    } else if (preset === "custom") {
+      row.struct = { ...struct(opts.sets, opts.reps), preset };
+      row.repMin = row.repMax = opts.reps;
+      const mt = midThighOpening(s, row.liftId, opts.sets, opts.reps, base.policy, day.context);
+      row.policy = mt !== base.policy ? mt : { ...rir("coach-" + opts.sets + "x" + opts.reps, false), gate: base.policy.gate };
+      delete row.clusterStartWeek;
     } else {
       row.struct = preset === "default" ? { ...base.struct } : { ...struct(3, preset === "trad5" ? 5 : 3), preset };
       row.repMin = row.repMax = row.struct.reps;
       row.policy = preset === "trad5" && base.policy.start != null
         ? { ...base.policy, start: 77.5, key: base.policy.key + "-trad5" } : base.policy;
-      if (row.struct.reps === 3) row.policy = midThighOpening(s, row.liftId, 3, 3, row.policy, day.context, base.struct.reps !== 3);
+      // 中腿拉任一传统组次都以 3×3 = 150% 悬垂高翻为基线，经普列平表换算；缺高翻测试时沿用原规则。
+      const mt = midThighOpening(s, row.liftId, row.struct.sets, row.struct.reps, base.policy, day.context);
+      if (mt !== base.policy) row.policy = mt;
       delete row.clusterStartWeek;
     }
     row.modeSource = origin;
@@ -2586,19 +3120,21 @@ const TrainingEngine = (function () {
     day.started = true;
     return true;
   }
-  function chooseMode(s, plan, di, ri, preset) {
+  function chooseMode(s, plan, di, ri, preset, opts = {}) {
     const day = plan.days[di], row = day?.rows[ri];
+    const custom = preset === "custom" && Number.isInteger(opts.sets) && Number.isInteger(opts.reps) && opts.sets >= 1 && opts.sets <= 8 && opts.reps >= 1 && opts.reps <= 20;
     if (!currentPolicy(plan) || !row?.olySwitch || !DUAL.includes(row.liftId) || !mutable(day, row)
-      || !["cluster15", "trad3", "trad5"].includes(preset) || (s.exerciseHolds || []).includes(row.liftId)) return 0;
+      || !(["cluster15", "trad3", "trad5"].includes(preset) || custom) || (s.exerciseHolds || []).includes(row.liftId)) return 0;
     const oldAnchor = row.clusterStartWeek;
     startSession(s, plan, di);
     const anchor = oldAnchor ?? day.weekInPhase;
-    setRowMode(s, day, row, preset, "coach", anchor);
+    setRowMode(s, day, row, preset, "coach", anchor, opts);
     let changed = 1;
     for (const future of plan.days) {
       if (future.dateStr <= day.dateStr || future.started) continue;
       for (const r of future.rows) {
-        if (r.liftId !== row.liftId || !r.olySwitch || !mutable(future, r)) continue;
+        // 生成计划时预设的群聚（plan）由教练逐课改动，不被本课的切换覆盖。
+        if (r.liftId !== row.liftId || !r.olySwitch || !mutable(future, r) || r.modeSource === "plan") continue;
         if (preset !== "cluster15" && r.modeSource !== "preview") continue;
         if (preset === "cluster15") setRowMode(s, future, r, preset, "preview", future.phaseKey === day.phaseKey ? anchor : 1);
         else setRowMode(s, future, r, "default", "default");
@@ -2614,11 +3150,33 @@ const TrainingEngine = (function () {
     row.repMin = reps;
     row.repMax = reps;
     row.policy = row.segment ? { ...row.policy, key: row.policy.key + "-coach-" + sets + "x" + reps } : rir("coach-" + sets + "x" + reps);
-    row.baseNote = ex(row.liftId).cues + "；教练手动改组次，按RIR重新定重";
+    // 中腿拉改组次：以 3×3 = 150% 悬垂高翻为基线，经普列平表反推基线极限后取本组次负荷（不再按RIR估重）。
+    const mt = row.liftId === "mid_thigh_pull" && !row.segment
+      ? midThighOpening(s, row.liftId, sets, reps, progress("mid-thigh-traditional", day.phaseKey === "gpp" ? 80 : 75, 90, { index: row.policy?.index || 0, gate: day.phaseKey !== "gpp" && row.kind === "power" }), day.context)
+      : null;
+    if (mt && mt.key !== "mid-thigh-traditional") row.policy = mt;
+    row.baseNote = ex(row.liftId).cues + (mt && mt.prilepin ? "；教练手动改组次，按普列平表由3×3基线换算" : "；教练手动改组次，按RIR重新定重");
     row.traditional = { struct: { ...row.struct }, policy: row.policy };
     delete row.minimum5x5;
     applyLoad(s, row, day.context);
     return true;
+  }
+  /* 群聚组心率状态：支持实时监控记录（单次间歇被延长次数、平均单次间歇、本组峰值）以及常规峰值/1分钟恢复心率 vs 个人恢复上限。
+     心率只与RPE共同使用，单独不授权加重；缺心率记录时按原RPE规则。 */
+  function clusterHrStatus(hr, intraRest) {
+    if (!hr || typeof hr !== "object") return null;
+    const base = n(hr.baseRest) || n(intraRest) || 15, avg = n(hr.avgRest), max = n(hr.maxHr), rec = n(hr.recHr), target = n(hr.target);
+    const reps = Math.max(1, n(hr.reps) || 15), ext = Math.max(0, n(hr.extended) || 0);
+    if (avg == null && max == null && rec == null && n(hr.extended) == null) return null;
+    const over = target && max != null ? max - target : 0, recOver = target && rec != null ? rec - target : 0;
+    const reasons = [];
+    if (avg != null && avg >= base + 15) reasons.push("平均单次间歇" + Math.round(avg) + " s");
+    if (ext >= Math.ceil(reps / 3)) reasons.push(ext + "次因心率延长");
+    if (over >= 15) reasons.push("峰值超上限" + Math.round(over) + " bpm");
+    if (recOver > 0) reasons.push("恢复心率" + Math.round(rec) + " bpm高于上限" + Math.round(target));
+    if (reasons.length) return { status: "strained", label: "恢复不足", reason: reasons.join("、"), base, avg };
+    if ((avg == null || avg <= base + 5) && ext <= Math.floor(reps / 7) && over <= 5 && recOver <= 0) return { status: "good", label: "恢复良好", reason: "", base, avg };
+    return { status: "moderate", label: "恢复一般", reason: "", base, avg };
   }
   function feedback(s, plan, di, ri, actual) {
     if (!currentPolicy(plan)) return legacyFeedback(s, plan, di, ri, actual);
@@ -2637,9 +3195,14 @@ const TrainingEngine = (function () {
     if ((s.trainingHistory || []).some((h) => h.id === id)) throw Error("该动作已反馈，请保留原完成记录");
     const full = sets >= (isCluster ? 15 : row.struct.sets) && reps >= row.repMin;
     const impaired = !full || actual.quality === false || rpe >= row.targetRpe + 1 || firstRir === 0 || actual.sessionRpe >= 9 || actual.intensity === "high" || (q.gate && powerLoss != null && powerLoss > 5 + 1e-9);
-    const v6 = day.context?.loadModel === VERSION;
+    const v6 = modernLoad(day.context?.loadModel);
     const step = v6 ? increment(row.liftId, row.unit) : row.unit === "kg/手" ? 1 : 2.5, rm = row.rm || measured(s, row.liftId);
     const actualPct = q.start != null && rm ? (row.workingPct != null && weight === row.weight ? row.workingPct : weight / rm * 100) : null;
+    const pctStep = q.step ?? 2.5, rmLabel = q.referenceLabel || (q.referenceLift ? "高翻1RM" : "1RM");
+    // 群聚组：心率（实时间歇延长次数、平均单次间歇、峰值/恢复心率 vs 个人上限）与RPE共同决定下次负荷。
+    const hrInput = actual.clusterHR || ((n(actual.peakHR) != null || n(actual.recHR) != null) && n(actual.clusterTargetHR) != null
+      ? { target: n(actual.clusterTargetHR), maxHr: n(actual.peakHR), recHr: n(actual.recHR), baseRest: row.struct.intraRest, reps: sets } : null);
+    const hr = isCluster ? clusterHrStatus(hrInput, row.struct.intraRest) : null;
     let nextWeight = weight, nextReps = reps, nextPct = actualPct, action = "维持重量，继续验证动作与余量";
     if (actual.pain) {
       s.exerciseHolds = [...new Set([...(s.exerciseHolds || []), row.liftId])];
@@ -2655,6 +3218,12 @@ const TrainingEngine = (function () {
       action = v6 && weight === 0 && BODY_LOAD.has(row.liftId)
         ? "未达标准：保持0 kg外加，增加辅助或换更容易变式"
         : "未达质量、功率或完成标准：降负荷，复核技术与恢复";
+    } else if (hr?.status === "strained" && rpe > row.targetRpe - .5) {
+      if (rpe > row.targetRpe && actualPct != null) {
+        nextPct = Math.max(0, actualPct - pctStep);
+        nextWeight = round(rm * nextPct / 100, step);
+      } else if (rpe > row.targetRpe) nextWeight = Math.max(0, weight - step);
+      action = "群聚心率恢复不足（" + hr.reason + "）且RPE " + rpe + "接近/高于目标" + row.targetRpe + "：" + (nextWeight < weight ? "下调一档" : "维持重量") + "，下次单次间歇起点+5 s";
     } else if (power && (actual.quality !== true || (q.gate && powerLoss == null))) {
       action = q.gate ? "待确认输出质量与功率损失≤5%，维持重量" : "功率与技术未确认，维持重量";
     } else if (rpe <= row.targetRpe && full) {
@@ -2662,28 +3231,35 @@ const TrainingEngine = (function () {
         nextReps = Math.min(row.repMax, reps + 1);
         action = "保持重量，每组多做1次，达上限再加重";
       } else if (q.start != null && actualPct != null && weight > 0) {
-        nextPct = Math.min(q.cap, actualPct + 2.5);
+        const inc = hr?.status === "strained" ? 0 : hr?.status === "good" && rpe <= row.targetRpe - 1.5 ? pctStep * 2 : pctStep;
+        nextPct = Math.min(q.cap, actualPct + inc);
         nextWeight = round(rm * nextPct / 100, step);
         nextReps = row.repMin;
-        action = nextPct > actualPct ? "合格：下次目标加2.5个" + (q.referenceLift ? "高翻1RM" : "1RM") + "百分点（不超过计划上限）" : "已达到本组次负荷上限，保持或切换下一处方";
+        const hrNote = hr ? "（心率" + hr.label + "，RPE " + rpe + "）" : "";
+        action = inc === 0 ? "RPE达标但群聚心率恢复不足" + hrNote + "：维持负荷，先把单次间歇延长到能回落再加重"
+          : nextPct > actualPct ? "合格" + hrNote + "：下次目标加" + Math.round(inc * 100) / 100 + "个" + rmLabel + "百分点（不超过计划上限）" : "已达到本组次负荷上限，保持或切换下一处方";
       } else if (q.start != null && !(v6 && weight > 0 && rpe < row.targetRpe && firstRir !== 1)) {
         action = "未校准e1RM且余量不足以确认加重，先维持";
-      } else if (!q.holdIncrease && (weight > 0 || (v6 && ["landmine_press", "explosive_landmine_press", "weighted_pushup"].includes(row.liftId) && rpe < row.targetRpe)) && (!q.fixedRir || firstRir == null || firstRir >= 2)) {
+      } else if (!q.holdIncrease && hr?.status !== "strained" && (weight > 0 || (v6 && ["landmine_press", "explosive_landmine_press", "weighted_pushup"].includes(row.liftId) && rpe < row.targetRpe)) && (!q.fixedRir || firstRir == null || firstRir >= 2)) {
         nextWeight = row.unit === "kg减载" ? Math.max(0, weight - step) : Math.max(weight + step, round(weight * 1.025, step));
         nextReps = row.repMin;
         action = row.unit === "kg减载" ? "完成且保留余量，下次减小辅助" : "完成次数且保留余量，按器械最小增量递进";
       }
     }
+    const defaultRest = day.context?.clusterRest || 15;
+    const nextIntraRest = hr ? Math.min(45, hr.status === "strained" ? Math.max(hr.base, Math.round(hr.avg || hr.base)) + 5 : hr.status === "good" ? Math.max(defaultRest, hr.base - 5) : hr.base) : null;
     startSession(s, plan, di);
     const h = { id, exerciseId: row.liftId, mode: prescriptionMode(row), unit: row.unit, date: feedbackDate,
       time: new Date().toISOString(), phase: day.phaseKey, policyKey: q.key, deload: row.deload, weight, sets, reps, rpe,
-      firstRir, powerLoss, nextWeight, nextPct, nextReps, action, impaired, ...(v6 ? { rmAtFeedback: rm ?? null } : {}), quality: actual.quality === true, pain: !!actual.pain };
+      firstRir, powerLoss, nextWeight, nextPct, nextReps, action, impaired, ...(v6 ? { rmAtFeedback: rm ?? null } : {}), quality: actual.quality === true, pain: !!actual.pain,
+      ...(hr ? { hrStatus: hr.status, clusterHR: { ...hrInput }, nextIntraRest } : {}) };
     (s.trainingHistory ||= []).push(h);
     row.actual = { ...actual, weight, sets, reps, rpe, firstRir, bestPower: best, outputPower: output, powerLoss };
     row.status = "completed";
     let updated = 0;
     for (const d of plan.days) if (d.dateStr > feedbackDate) for (const r of d.rows) {
       if (r.liftId !== row.liftId || !mutable(d, r)) continue;
+      if (nextIntraRest && r.struct?.type === "cluster" && !actual.pain) { r.struct.intraRest = nextIntraRest; r.rest = clusterRest(nextIntraRest); }
       if (actual.pain) {
         r.status = "locked";
         r.note += "；疼痛反馈，暂停并待教练确认";
@@ -2705,7 +3281,8 @@ const TrainingEngine = (function () {
     return { ...h, updated };
   }
   return { VERSION, currentPolicy, DUAL, CURATED, INTRODUCED, NEW_DEFAULTS, POWER, TESTS, PHASE, FOCUS, RULES, profile, allowed, measured,
-    generate, feedback, chooseMode, startSession, editTraditional, repDose, prescriptionMode, mutable, mode, unit, plus, diff };
+    generate, feedback, chooseMode, startSession, editTraditional, repDose, prescriptionMode, mutable, mode, unit, plus, diff,
+    DECEL_IDS, PREHAB_IDS, ADDED_LIBRARY, DECEL_DEFAULTS: ADDED_LIBRARY, LIBRARY_VERSION, PRILEPIN, prilepin, hangAnchor, clusterHrStatus, MTP_BASE_PCT, SNATCH_FROM_CLEAN, HANG_FROM_FLOOR };
 })();
 
 </script>
@@ -2849,10 +3426,13 @@ root.TrainingSync=TrainingSync;root.TrainingIndexedDB=TrainingIndexedDB;
 
 const ONLINE_SHARED = location.hostname==='physical-training.y6756428.workers.dev';
 var sharedSync=null;
+var clusterLogs={};   /* 群聚实时监控记录（本页会话内），反馈时自动填入 */
 const STORE_KEY = 'basketball_snc_workbench_v2';
 const LEGACY_KEY = 'basketball_snc_workbench_v1';
-const MAIN_IDS = ['back_squat','power_clean','deadlift','bench_press','push_press_behind_neck','split_jerk'];
-const MAIN_LABEL = { back_squat:'深蹲', power_clean:'高翻', deadlift:'硬拉', bench_press:'卧推', push_press_behind_neck:'颈后急推', split_jerk:'杠铃分腿挺举' };
+const MAIN_IDS = ['back_squat','power_clean','hang_power_clean','deadlift','bench_press','push_press_behind_neck','split_jerk'];
+const MAIN_LABEL = { back_squat:'深蹲', power_clean:'地面高翻', hang_power_clean:'悬垂高翻', deadlift:'硬拉', bench_press:'卧推', push_press_behind_neck:'颈后急推', split_jerk:'杠铃分腿挺举' };
+const CLUSTER_GEN_LIFTS = [['push_press_behind_neck','颈后急推'],['power_clean','地面高翻'],['hang_power_clean','悬垂高翻'],['mid_thigh_pull','中腿拉']];
+const CLUSTER_GEN_VALID = new Set(['clean'].concat(CLUSTER_GEN_LIFTS.map(function(x){return x[0];})));
 const WEEKDAYS = ['周日','周一','周二','周三','周四','周五','周六'];
 
 function defaultState(){
@@ -2876,6 +3456,8 @@ function defaultState(){
     migrationNotices:[],
     cond: { perWeek:1, venue:'both', focus:'auto', metcon:'once', discrete:false },
     deload: { mode:'phase', drop:40 },
+    clusterGen: { lifts:[], rest:15 },
+    libraryVersion: TrainingEngine.LIBRARY_VERSION,
     libCat: '全部',
     libKeyword: '',
     libOnlyActive: false,
@@ -2959,15 +3541,26 @@ function validateState(input){
     out.available=Array.from(new Set(out.available.concat(defaults)));
   }
   out.plannerVersion=TrainingEngine.VERSION;
+  /* 动作库升级：减速制动与防伤强化动作按现有器械条件自动加入动作池（教练仍可在动作库取消勾选） */
+  if((input.libraryVersion??0)<TrainingEngine.LIBRARY_VERSION){
+    const eq=new Set(out.equip);
+    const added=TrainingEngine.ADDED_LIBRARY.filter(function(k){const e=getEx(k);return e&&e.equip.every(function(x){return eq.has(x);});});
+    out.available=Array.from(new Set(out.available.concat(added)));
+  }
+  out.libraryVersion=TrainingEngine.LIBRARY_VERSION;
+  object(out.clusterGen,'群聚组设置');
+  if(!Array.isArray(out.clusterGen.lifts)||out.clusterGen.lifts.some(function(k){return !CLUSTER_GEN_VALID.has(k);}))fail('群聚组动作');
+  out.clusterGen={lifts:Array.from(new Set(out.clusterGen.lifts.flatMap(function(k){return k==='clean'?['power_clean','hang_power_clean']:[k];}))),rest:clamp(Math.round(Number(out.clusterGen.rest)||15),10,45)};
   out.reference=out.reference===true;
   if(out.cond.perWeek>1){ out.cond.perWeek=1; out.migrationNotices=(out.migrationNotices||[]).concat('旧设置每周多次专项体能已改为最多1次；已存计划保留，重新生成后生效'); }
   out.schemaVersion=3;
   unique(out.students,'学生');
   out.students.forEach(function(s){
     text(s.name,'学生姓名');
-    strings(s,['gender','level','position','specialty','planText','notes','clustermode','olyFocus','goals','restrictions','skills','readiness','matchDates','testDate','contrastMode','weakness','squatVariant','pullClean'],'学生');
-    numbers(s,['age','years','height','weight','squat','clean','bench','deadlift','pushpress','jerk','vj','broad','sprint30','agility','pullup','plank','bodyfat','hr','hrmax','hrpeak','clusterhr','clusterpct','snatch','jumpContacts','matchMinutes','midThighPull','boxSquat','ohp','pullupLoad','pullupLoadReps'],'学生');
+    strings(s,['gender','level','position','specialty','planText','notes','clustermode','olyFocus','goals','restrictions','skills','readiness','matchDates','testDate','contrastMode','weakness','squatVariant','pullClean','cleanVariant'],'学生');
+    numbers(s,['age','years','height','weight','squat','clean','hangClean','bench','deadlift','pushpress','jerk','vj','broad','sprint30','agility','pullup','plank','bodyfat','hr','hrmax','hrpeak','clusterhr','clusterpct','snatch','jumpContacts','matchMinutes','midThighPull','boxSquat','ohp','pullupLoad','pullupLoadReps'],'学生');
     if(s.pullClean && !['auto','never','prefer'].includes(s.pullClean))fail('拉日高翻偏好');
+    if(s.cleanVariant && !['floor','hang','alternate'].includes(s.cleanVariant))fail('高翻主选变式');
     if(s.liftCalibrations!=null){
       object(s.liftCalibrations,'动作工作重量');
       Object.entries(s.liftCalibrations).forEach(function([k,v]){
@@ -3018,7 +3611,7 @@ function validateState(input){
         w.days.forEach(function(d){object(d,'日期格');text(d.date,'日历日期');text(d.label,'日历内容');});
       });
     }
-    if([5,TrainingEngine.VERSION].includes(p.engineVersion)){
+    if([5,6,TrainingEngine.VERSION].includes(p.engineVersion)){
       array(p.conditioning,'独立专项体能',64);
       p.conditioning.forEach(function(r){object(r,'独立专项体能');strings(r,['name','dateStr','weekday','dose','intensity','rest','note'],'独立专项体能');numbers(r,['week'],'独立专项体能');});
       array(p.specialtySchedule,'专项安排快照',1000);
@@ -3040,7 +3633,7 @@ function validateState(input){
           object(r.policy,'负荷规则');text(r.policy.key,'负荷规则标识');numbers(r.policy,['start','cap','index'],'负荷规则');
           object(r.traditional,'默认传统处方');object(r.traditional.policy,'默认负荷规则');structure(r.traditional.struct);
           if(r.struct.type==='cluster'&&(!TrainingEngine.DUAL.includes(r.liftId)||r.struct.sets!==1||r.struct.reps!==1||r.struct.segments!==15))fail('群聚单次处方');
-          if(!['default','coach','preview'].includes(r.modeSource))fail('组次来源');
+          if(!['default','coach','preview','plan'].includes(r.modeSource))fail('组次来源');
         }
         numbers(r,['weight','plannedWeight','targetRpe','repMin','repMax'],'处方负荷');
         if(r.loadEstimate){object(r.loadEstimate,'e1RM');numbers(r.loadEstimate,['value'],'e1RM');strings(r.loadEstimate,['method','basis','anchorId'],'e1RM');}
@@ -3222,9 +3815,9 @@ function renderStudentDetail(){
   box.style.display='block';
   const rows = (s.schedule||[]).map(function(x){ return '<tr><td>'+esc(x.day)+'</td><td>'+esc(x.minutes)+' 分钟</td><td>'+esc(x.content)+'</td><td>'+esc(x.level)+'</td></tr>'; }).join('') || '<tr><td colspan="4" class="muted">未填写专项训练安排</td></tr>';
   const phys = [
-    ['深蹲 1RM',s.squat,'kg'],['高翻 1RM',s.clean,'kg'],['卧推 1RM',s.bench,'kg'],['硬拉 1RM',s.deadlift,'kg'],
-    ['颈后急推 1RM',s.pushpress,'kg'],['分腿挺举 1RM',s.jerk,'kg'],
-    ['纵跳',s.vj,'cm'],['立定跳远',s.broad,'cm'],['30米冲刺',s.sprint30,'s'],['5-10-5折返',s.agility,'s'],
+    ['深蹲 1RM',s.squat,'kg'],['地面高翻 1RM',s.clean,'kg'],['悬垂高翻 1RM',s.hangClean,'kg'],['卧推 1RM',s.bench,'kg'],['硬拉 1RM',s.deadlift,'kg'],
+    ['颈后急推 1RM',s.pushpress,'kg'],['分腿挺举 1RM',s.jerk,'kg'],['高抓 1RM',s.snatch!=null&&s.snatch!==''?s.snatch:(num(s.clean)||num(s.hangClean)?Math.round((num(s.clean)||num(s.hangClean))*6)/10+'（默认）':null),'kg'],
+    ['CMJ纵跳',s.vj,'cm'],['立定跳远',s.broad,'cm'],['30米冲刺',s.sprint30,'s'],['5-10-5折返',s.agility,'s'],
     ['引体向上',s.pullup,'次'],['平板支撑',s.plank,'s'],['体脂',s.bodyfat,'%'],['静息心率',s.hr,'bpm'],
     ['群聚组心率上限',clusterHRInfo(s).target,'bpm']
   ].map(function(p){ return '<div class="stat" style="box-shadow:none"><div class="label">'+p[0]+'</div><div class="value" style="font-size:19px">'+(p[1]!==null&&p[1]!==undefined&&p[1]!==''?esc(p[1]):'—')+'<span class="unit">'+p[2]+'</span></div></div>'; }).join('');
@@ -3235,11 +3828,35 @@ function renderStudentDetail(){
     '<h4 class="small" style="margin:15px 0 7px">专项训练安排与强度</h4>'+
     '<div class="table-wrap" style="max-height:210px"><table><thead><tr><th>星期</th><th>时长</th><th>内容</th><th>强度</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<h4 class="small" style="margin:15px 0 7px">体能测试数据</h4><div class="grid g4">'+phys+'</div>'+
+    typingHtml(s)+
     (regLifts.length?'<h4 class="small" style="margin:15px 0 7px">历史版阶梯记录（不再参与新处方）</h4><div class="flex-wrap">'+regLifts.map(function(k){
       const r=s.regState[k]; const b=AUTO_REG_BLOCKS[clamp(num(r.block)||0,0,3)]||AUTO_REG_BLOCKS[0];
       return '<span class="tag green">'+esc(MAIN_LABEL[k]||k)+'：'+b.id+' 第'+esc((num(r.step)||0)+1)+'/6 档 · '+esc(r.lastWeight)+' kg</span>';
     }).join('')+'</div>':'')+
     (s.notes?'<p class="small" style="margin-top:14px"><b>备注：</b>'+esc(s.notes)+'</p>':'');
+}
+/* ---------------- 五维 24 型分类（建档后自动分型；只调整计划侧重，不改主课结构） ---------------- */
+function typingOf(s){ try{ return AthleteTyping.classify(s, state.students); }catch(e){ return null; } }
+function typingHtml(s){
+  const t=typingOf(s); if(!t) return '';
+  const st=AthleteTyping.inputStatus(s), m=t.metrics;
+  const fmt=function(v){return v==null?'—':v;};
+  const rows=t.dims.map(function(d){
+    return '<tr><td><b>维度'+d.dim+'</b><br><span class="small muted">'+esc(d.title)+'</span></td>'+
+      (d.code?'<td><span class="tag '+(d.exact?'orange':'gray')+'">'+esc(d.code)+' '+esc(d.name)+'</span>'+(d.exact?'':'<div class="hint">未完全达阈值，最接近（余量 '+esc(d.margin)+'）'+(d.applied?'，按接近型轻度配套':'，不做配套')+'</div>')+'</td><td class="small">'+esc(d.portrait)+'</td>'
+        :'<td colspan="2" class="small muted">数据不足：缺 '+esc(d.missing.join('、'))+'</td>')+'</tr>';
+  }).join('');
+  return '<h4 class="small" style="margin:15px 0 7px">五维 24 型体能分型 <span class="hint">（标准分来源：'+esc(t.zSource)+(t.adaptive?'；女性/青少年按Z分数换算阈值':'')+'）</span></h4>'+
+    '<div class="hint" style="margin-bottom:6px">分型建档数据 '+st.filled+'/'+st.total+(st.missing.length?'，缺：'+esc(st.missing.join('、')):'，已齐全')+'</div>'+
+    '<div class="table-wrap"><table class="typing-table"><thead><tr><th style="width:150px">维度</th><th style="width:210px">分型</th><th>体能画像</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="flex-wrap" style="margin-top:8px">'+[['SQrel',m.SQrel],['SQallo',m.SQallo],['翻蹲比CSR',m.CSR],['硬蹲比H/K',m.HK],['v30 m/s',m.v30],['P峰值 W',m.Ppeak],['P/W',m.Prel],['RPI',m.RPI],['推拉比PPR',m.PPR],['上下肢比U/L',m.UL],['Z(爆发)',m.zBurst]].map(function(x){return '<span class="tag gray">'+x[0]+' '+esc(fmt(x[1]))+'</span>';}).join('')+'</div>'+
+    (t.adjust.notes.length?'<div class="analysis-box strong" style="margin-top:10px"><h5 style="color:var(--green)">◆ 分型配套（生成计划时自动应用）</h5><ul>'+t.adjust.notes.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul></div>':'');
+}
+function typingInputHint(){
+  const el=$('#typingInputs'); if(!el) return;
+  const probe={}; ['height','weight','squat','bench','deadlift','clean','hangClean','vj','sprint30','pullupLoad','pullupLoadReps','pullup'].forEach(function(k){const f=$('#f_'+k);probe[k]=f?num(f.value):null;});
+  const st=AthleteTyping.inputStatus(probe);
+  el.textContent='五维分型所需9项：'+st.filled+'/'+st.total+(st.missing.length?' · 还缺：'+st.missing.join('、'):' · 已齐全，保存后自动分型');
 }
 function addSchedRow(data){
   data = data || {day:'周一',minutes:90,content:'',level:'中等'};
@@ -3259,7 +3876,7 @@ function addSchedRow(data){
 }
 const STUDENT_FIELDS = {
   name:'f_name',gender:'f_gender',age:'f_age',years:'f_years',height:'f_height',weight:'f_weight',
-  specialty:'f_specialty',position:'f_position',planText:'f_planText',squat:'f_squat',clean:'f_clean',
+  specialty:'f_specialty',position:'f_position',planText:'f_planText',squat:'f_squat',clean:'f_clean',hangClean:'f_hangClean',cleanVariant:'f_cleanVariant',
   bench:'f_bench',deadlift:'f_deadlift',pushpress:'f_pushpress',jerk:'f_jerk',vj:'f_vj',broad:'f_broad',
   sprint30:'f_sprint30',agility:'f_agility',pullup:'f_pullup',plank:'f_plank',bodyfat:'f_bodyfat',hr:'f_hr',notes:'f_notes',
   hrmax:'f_hrmax',hrpeak:'f_hrpeak',clustermode:'f_clustermode',clusterhr:'f_clusterhr',clusterpct:'f_clusterpct',
@@ -3270,7 +3887,7 @@ function readCalibrations(text, previous){
  const result={};
  for(const line of text.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean)){
   const fields=line.split(/[,，]/).map(function(v){return v.trim();});
-  const e=EXERCISES.find(function(x){return x.id===fields[0]||x.name===fields[0];});
+  const e=EXERCISES.find(function(x){return x.id===fields[0]||x.name===fields[0]||(fields[0]==='高翻'&&x.id==='power_clean');});
   const v={weight:num(fields[1]),reps:num(fields[2]),rir:num(fields[3])};
   if(fields.length!==4||!e||!TrainingEngine.CURATED.includes(e.id)||e.id==='weighted_pullup'||!validCalibration(v))throw Error('工作重量无法识别：'+line+'。请用动作名/ID, kg, 次数, RIR。');
   if(result[e.id])throw Error('同一动作请只填写一行：'+e.name);
@@ -3286,6 +3903,7 @@ function openStudentModal(id){
   $('#delStudentBtn').style.display = s?'':'none';
   Object.keys(STUDENT_FIELDS).forEach(function(k){ $('#'+STUDENT_FIELDS[k]).value = s&&s[k]!==null&&s[k]!==undefined ? s[k] : ''; });
   $('#f_pullClean').value=s?.pullClean||'auto';
+  $('#f_cleanVariant').value=s?.cleanVariant||'floor';
   $('#f_liftCalibrations').value=Object.entries(s?.liftCalibrations||{}).map(function([id,v]){return [exName(id),v.weight,v.reps,v.rir].join(', ');}).join('\n');
   $('#f_gender').value = s?s.gender:'male';
   $('#f_specialty').value = s?s.specialty:'篮球';
@@ -3302,6 +3920,7 @@ function openStudentModal(id){
   else addSchedRow({day:'周一',minutes:0,content:'',level:'中等'});
   state.editingStudentId = id||null;
   $('#f_resumeHolds').checked=false;$('#holdInfo').textContent=s&&(s.exerciseHolds||[]).length?'已暂停：'+s.exerciseHolds.map(exName).join('、'):'当前无疼痛暂停动作';
+  typingInputHint();
   $('#studentMask').classList.add('on');
 }
 function closeStudentModal(){ $('#studentMask').classList.remove('on'); }
@@ -3311,7 +3930,8 @@ function saveStudent(){
   if(!name){ toast('请填写学生姓名','err'); return; }
   const obj = Object.assign({},getStudent(state.editingStudentId)||{}, { id: state.editingStudentId || uid() });
   Object.keys(STUDENT_FIELDS).forEach(function(k){ obj[k] = $('#'+STUDENT_FIELDS[k]).value.trim(); });
-  ['age','years','height','weight','squat','clean','bench','deadlift','pushpress','jerk','vj','broad','sprint30','agility','pullup','plank','bodyfat','hr','hrmax','hrpeak','clusterhr','clusterpct','snatch','jumpContacts','matchMinutes','midThighPull','boxSquat','ohp','pullupLoad','pullupLoadReps'].forEach(function(k){ obj[k] = num(obj[k]); });
+  ['age','years','height','weight','squat','clean','hangClean','bench','deadlift','pushpress','jerk','vj','broad','sprint30','agility','pullup','plank','bodyfat','hr','hrmax','hrpeak','clusterhr','clusterpct','snatch','jumpContacts','matchMinutes','midThighPull','boxSquat','ohp','pullupLoad','pullupLoadReps'].forEach(function(k){ obj[k] = num(obj[k]); });
+  if(!['floor','hang','alternate'].includes(obj.cleanVariant)) obj.cleanVariant='floor';
   if((obj.pullupLoad!=null||obj.pullupLoadReps!=null)&&(!(obj.pullupLoad>0)||!Number.isInteger(obj.pullupLoadReps)||obj.pullupLoadReps<1||obj.pullupLoadReps>10)){toast('严格负重引体请同时填写外加重量及1–10次标准次数','err');return;}
   try{obj.liftCalibrations=readCalibrations($('#f_liftCalibrations').value,obj.liftCalibrations);}catch(e){toast(e.message,'err');return;}
   obj.level = $('#f_level').value;
@@ -3330,7 +3950,9 @@ function saveStudent(){
     state.selectedId = obj.id;
   }
   return finishStateSave(function(){
-    renderStudents();renderOverview();fillRpeStudents();closeStudentModal();toast('档案已保存：'+name,'ok');
+    renderStudents();renderOverview();fillRpeStudents();closeStudentModal();
+    const t=typingOf(obj);
+    toast('档案已保存：'+name+(t?' · 五维分型 '+t.code+(t.complete<5?'（'+t.complete+'/5维有数据）':''):''),'ok');
   },function(){state=JSON.parse(before);});
 }
 function deleteStudent(id){
@@ -3350,6 +3972,7 @@ $('#closeStudentModal').addEventListener('click',closeStudentModal);
 $('#cancelStudentBtn').addEventListener('click',closeStudentModal);
 $('#saveStudentBtn').addEventListener('click',saveStudent);
 $('#addSchedRow').addEventListener('click',function(){ addSchedRow(); });
+['height','weight','squat','bench','deadlift','clean','hangClean','vj','sprint30','pullupLoad','pullupLoadReps','pullup'].forEach(function(k){const el=$('#f_'+k);if(el)el.addEventListener('input',typingInputHint);});
 $('#delStudentBtn').addEventListener('click',function(){ deleteStudent(state.editingStudentId); });
 $('#editSelectedBtn').addEventListener('click',function(){ openStudentModal(state.selectedId); });
 $('#delSelectedBtn').addEventListener('click',function(){ deleteStudent(state.selectedId); });
@@ -3427,13 +4050,16 @@ function renderOverview(){
 
 /* ---------------- 优缺点诊断 ---------------- */
 function analyzeStudent(s){
- const p=TrainingEngine.profile(s);
+ const t=typingOf(s);
+ const p=TrainingEngine.profile(Object.assign({},s,{typingAdjust:t?t.adjust:null}));
  const weak=p.deficits.map(function(k){return {key:k,text:'补强优先：'+TrainingEngine.FOCUS[k][0]};}).concat(p.warnings.map(function(t){return {key:'profile',text:t};}));
  const strong=['项目 '+(s.specialty||'篮球')+' / 位置 '+(s.position||'待确认')+'；依据训练年限与技术熟练度安排'];
+ if(t)t.dims.filter(function(d){return d.code;}).forEach(function(d){(d.exact?strong:weak).push(d.exact?'五维分型 '+d.code+' '+d.name+'：'+d.portrait:{key:'typing',text:'维度'+d.dim+'接近 '+d.code+' '+d.name+'（未完全达阈值）'});});
+ if(t&&t.complete<5)weak.push({key:'typing',text:'五维分型缺数据：'+t.dims.filter(function(d){return !d.code;}).map(function(d){return '维度'+d.dim+'（'+d.missing.join('/')+'）';}).join('；')});
  ['vj','sprint30','agility'].forEach(function(k){if(num(s[k])) strong.push(({vj:'纵跳',sprint30:'30m',agility:'5-10-5折返（不是505）'})[k]+'：'+s[k]+'；同协议复测后判断变化');});
  if((s.exerciseHolds||[]).length)weak.push({key:'holds',text:'疼痛反馈暂停动作：'+s.exerciseHolds.map(exName).join('、')+'；请教练确认恢复后再解除'});
  if(s.goals)weak.push({key:'goal',text:'教练/运动员目标：'+s.goals});
- return {weak:weak,strong:strong,profile:p};
+ return {weak:weak,strong:strong,profile:p,typing:t?{code:t.code,dims:t.dims,notes:t.adjust.notes}:null};
 }
 function renderAnalysis(){
   const s=selectedStudent();
@@ -3493,10 +4119,25 @@ function clusterHRInfo(s){
  return {target:target,basis:mode==='manual'?'教练校准':peak?'个人峰值×系数（待校准）':'未校准经验提示',pctMax:Math.round(target/hm*100),pctHRR:Math.round((target-rest)/(hm-rest)*100),zone:'心率仅为辅助提示；输出与技术优先，无已验证的统一恢复区间',hrMax:hm,rest:rest,estimated:hrMaxEstimated(s),mode:mode,ratio:ratio,peak:peak};
 }
 function clusterHRPhrase(s){const i=clusterHRInfo(s);return '个人心率提示 ≤'+i.target+' bpm（'+i.basis+'），仅辅助判断；仍需足够间歇并确认技术/输出恢复';}
-function clusterRestText(s){return '单次间15–30s起，可延长；心率参考≤'+clusterHRInfo(s).target+' bpm，输出优先';}
+function clusterRestText(s,r){const sec=r&&r.struct&&r.struct.intraRest||15;return '单次间歇默认'+sec+' s；实时心率>'+clusterHRInfo(s).target+' bpm时每次+5 s（≤45 s）至回落，输出优先';}
 /* 已生成计划也随心率参数实时刷新（不必重新生成） */
-function syncClusterHR(day,s){if(!day||!day.rows)return;day.rows.forEach(function(r){if(!r.struct||r.struct.type!=='cluster'||!TrainingEngine.DUAL.includes(r.liftId)||!TrainingEngine.mutable(day,r))return;r.rest=clusterRestText(s);r.hrCue=clusterHRPhrase(s);});}
-/* 群聚组：1 组 15 个单次，每个之间按心率决定间歇（15–30 s） */
+function syncClusterHR(day,s){if(!day||!day.rows)return;day.rows.forEach(function(r){if(!r.struct||r.struct.type!=='cluster'||!TrainingEngine.DUAL.includes(r.liftId)||!TrainingEngine.mutable(day,r))return;r.rest=clusterRestText(s,r);r.hrCue=clusterHRPhrase(s);});}
+/* 群聚组：1 组 15 个单次，单次间歇默认 15 s，按实时心率延长 */
+function clusterGenConfig(){
+  const c=state.clusterGen||{};
+  return {lifts:(c.lifts||[]).filter(function(k){return CLUSTER_GEN_LIFTS.some(function(x){return x[0]===k;});}),rest:clamp(Math.round(num(c.rest)||15),10,45)};
+}
+function renderClusterGen(){
+  const host=$('#clusterGenBox'); if(!host) return;
+  const c=clusterGenConfig();
+  host.innerHTML=CLUSTER_GEN_LIFTS.map(function(x){return '<label class="chk"><input type="checkbox" class="cg-lift" value="'+x[0]+'"'+(c.lifts.includes(x[0])?' checked':'')+'><span>'+x[1]+'</span></label>';}).join('');
+  $$('#clusterGenBox .cg-lift').forEach(function(cb){cb.addEventListener('change',function(){
+    const lifts=$$('#clusterGenBox .cg-lift').filter(function(x){return x.checked;}).map(function(x){return x.value;});
+    state.clusterGen={lifts:lifts,rest:clusterGenConfig().rest};saveState();
+  });});
+  if($('#clusterGenRest'))$('#clusterGenRest').value=c.rest;
+}
+if($('#clusterGenRest'))$('#clusterGenRest').addEventListener('change',function(){state.clusterGen={lifts:clusterGenConfig().lifts,rest:clamp(Math.round(num(this.value)||15),10,45)};this.value=state.clusterGen.rest;saveState();});
 /* ---------------- 减载（deload） ---------------- */
 function deloadConfig(){
   const d = state.deload || {};
@@ -3508,8 +4149,8 @@ function generatePlan(){
  if(totalWeeks()<=0){toast('请设置周期周数','err');return;}
  if(!state.available.length){toast('动作池为空','err');return;}
  if(state.plans.length>=1000){toast('已达1000份计划，请先备份并整理历史计划','err');return;}
- const config={reference:state.reference,phaseWeeks:state.phaseWeeks,sessionDays:state.sessionDays,startDate:state.startDate,competitionDate:state.competitionDate,specHours:state.specHours,specScheduleText:state.specScheduleText,cond:condConfig(),deload:deloadConfig(),available:state.available,equip:state.equip};
- const result=TrainingEngine.generate(s,config);
+ const config={reference:state.reference,phaseWeeks:state.phaseWeeks,sessionDays:state.sessionDays,startDate:state.startDate,competitionDate:state.competitionDate,specHours:state.specHours,specScheduleText:state.specScheduleText,cond:condConfig(),deload:deloadConfig(),clusterGen:clusterGenConfig(),available:state.available,equip:state.equip};
+ const result=TrainingEngine.generate(s,config,{team:state.students});
  const before=JSON.stringify(state);
  if(!result.days.length){toast('可用日期与比赛冲突，未生成训练日','err');return;}
  const plan=Object.assign(result,{id:uid(),studentId:s.id,studentName:s.name,createdAt:new Date().toLocaleString('zh-CN'),level:studentLevel(s),config:JSON.parse(JSON.stringify(config)),analysis:analyzeStudent(s)});
@@ -3543,13 +4184,16 @@ function renderPlan(){
  $('#planMeta').textContent=p.studentName+' · '+p.days.length+' 个训练日 · '+p.level+' · '+p.createdAt;
  const v4=TrainingEngine.currentPolicy(p);
  const warnings=(p.warnings||[]).concat(p.engineVersion===TrainingEngine.VERSION?[]:['这是历史版计划：原始内容保留；重新生成可使用新版规则']);
- $('#planPreview').innerHTML='<div class="rule-banner">'+esc(TrainingEngine.RULES)+(warnings.length?'<br>'+warnings.map(esc).join('<br>'):'')+'</div>'+renderWeekPreview(p)+renderConditioning(p)+p.days.map(function(d,di){
+ const typingLine=p.typing?'<br><b>五维分型 '+esc(p.typing.code)+'</b>：'+p.typing.dims.filter(function(d){return d.code;}).map(function(d){return esc(d.code+' '+d.name+(d.exact?'':'（接近）'));}).join('、')+(p.typing.adjust&&p.typing.adjust.notes.length?'<br>配套：'+p.typing.adjust.notes.map(esc).join('；'):''):'';
+ const clusterLine=p.clusterPlan&&p.clusterPlan.lifts.length?'<br><b>预设群聚1×15</b>：'+p.clusterPlan.lifts.map(exName).map(esc).join('、')+' · 单次间歇默认'+esc(p.clusterPlan.rest)+' s，按实时心率延长 · 共'+esc(p.clusterPlan.rows)+'处':'';
+ $('#planPreview').innerHTML='<div class="rule-banner">'+esc(TrainingEngine.RULES)+typingLine+clusterLine+(warnings.length?'<br>'+warnings.map(esc).join('<br>'):'')+'</div>'+renderWeekPreview(p)+renderConditioning(p)+p.days.map(function(d,di){
   return '<div class="day-card"><div class="day-head"><div class="t">第'+esc(d.week)+'周 '+esc(d.dateStr)+' '+esc(d.weekday)+' · '+esc(d.title)+' · '+esc(d.phaseName)+(d.blockName?' · '+esc(d.blockName):'')+'</div>'+(v4&&d.status!=='locked'&&d.status!=='completed'?(!d.started&&d.rows.some(function(r){return r.olySwitch;})?'<button class="btn sm" data-start="'+di+'">按传统组开始</button>':'')+'<button class="btn sm" data-struct="'+di+'">计划组次</button>':'')+'<button class="btn sm" data-lock="'+di+'">'+(d.status==='locked'?'解除锁定':'锁定本课')+'</button></div><div class="hint">'+(!p.conditioning&&d.specialty?'专项：'+esc(d.specialty)+' · ':'')+esc(d.rationale||'')+'</div><div class="day-body">'+d.rows.map(function(r,ri){
    const mutable=TrainingEngine.mutable(d,r),dual=v4&&mutable&&TrainingEngine.DUAL.includes(r.liftId)&&r.olySwitch;
-   const modes=dual?'<div class="oly-opts">'+[['cluster15','群聚1×15'],['trad3','传统3×3'],['trad5','传统3×5']].map(function(x){return '<button type="button" class="oly-chip" data-day="'+di+'" data-row="'+ri+'" data-set="'+x[0]+'" aria-pressed="'+(r.struct.type==='cluster'?x[0]==='cluster15':x[0]===(r.struct.reps===5?'trad5':'trad3'))+'">'+x[1]+'</button>';}).join('')+'</div>'+(r.modeSource==='preview'?'<div class="hint">群聚预览；新课开始时恢复传统，做群聚请本课重新确认。</div>':''):'';
+   const modes=dual?'<div class="oly-opts">'+[['cluster15','群聚1×15'],['trad3','传统3×3'],['trad5','传统3×5']].map(function(x){return '<button type="button" class="oly-chip" data-day="'+di+'" data-row="'+ri+'" data-set="'+x[0]+'" aria-pressed="'+(r.struct.type==='cluster'?x[0]==='cluster15':r.struct.preset!=='custom'&&x[0]===(r.struct.reps===5?'trad5':'trad3'))+'">'+x[1]+'</button>';}).join('')+'</div>'+(r.modeSource==='preview'?'<div class="hint">群聚预览；新课开始时恢复传统，做群聚请本课重新确认。</div>':r.modeSource==='plan'?'<div class="hint">生成计划时预设的群聚组：单次间歇默认'+esc(r.struct.intraRest||15)+' s，心率超上限自动延长；可点下方按钮实时监控。</div>':''):'';
+   const monitor=mutable&&r.struct&&r.struct.type==='cluster'&&r.modeSource!=='preview'?'<button class="btn sm" data-monitor="'+di+'" data-row="'+ri+'">群聚实时监控（心率/间歇）</button>':'';
    const feedback=mutable&&r.liftId?'<button class="btn sm" data-feedback="'+di+'" data-row="'+ri+'">记录实际负荷/反馈</button>':'';
    const alt=r.alt?'<div class="alt-line">↓ '+esc((r.alt.down||[]).join(' / '))+'　↑ '+esc((r.alt.up||[]).join(' / '))+'</div>':'';
-   return '<div class="ex-group">'+esc(r.group||r.g||'')+'</div><div class="ex-row"><div class="nm">'+esc(r.name)+modes+alt+feedback+(r.status==='completed'?'<div>已完成：'+esc(r.actual.weight)+' '+esc(r.unit||'kg')+' · '+esc(r.actual.sets)+'×'+esc(r.actual.reps)+' · RPE '+esc(r.actual.rpe)+(r.actual.powerLoss==null?'':' · 功率损失 '+esc(r.actual.powerLoss.toFixed(1))+'%')+'</div>':'')+'</div><div>'+esc(r.dose)+'</div><div>'+esc(r.intensity)+(r.plannedSource?'<div class="hint">'+esc(r.plannedSource)+(r.loadEstimate?' · '+esc(r.loadEstimate.value)+' '+esc(r.unit):'')+(r.source&&r.source!==r.plannedSource?'；'+esc(r.source):'')+'</div>':'')+'</div><div>'+esc(r.rest)+'</div><div class="ex-cues">'+esc(r.note)+'</div></div>';
+   return '<div class="ex-group">'+esc(r.group||r.g||'')+'</div><div class="ex-row'+(r.kind==='decel'||r.kind==='prehab'?' ex-prehab':'')+'"><div class="nm">'+esc(r.name)+modes+alt+monitor+feedback+(r.status==='completed'?'<div>已完成：'+esc(r.actual.weight)+' '+esc(r.unit||'kg')+' · '+esc(r.actual.sets)+'×'+esc(r.actual.reps)+' · RPE '+esc(r.actual.rpe)+(r.actual.powerLoss==null?'':' · 功率损失 '+esc(r.actual.powerLoss.toFixed(1))+'%')+'</div>':'')+'</div><div>'+esc(r.dose)+'</div><div>'+esc(r.intensity)+(r.plannedSource?'<div class="hint">'+esc(r.plannedSource)+(r.loadEstimate?' · '+esc(r.loadEstimate.value)+' '+esc(r.unit):'')+(r.source&&r.source!==r.plannedSource?'；'+esc(r.source):'')+'</div>':'')+'</div><div>'+esc(r.rest)+'</div><div class="ex-cues">'+esc(r.note)+'</div></div>';
   }).join('')+'</div></div>';
  }).join('');
  if(!renderPlan._delegated){renderPlan._delegated=true;$('#planPreview').addEventListener('click',function(ev){
@@ -3557,6 +4201,7 @@ function renderPlan(){
   let b=t.closest('[data-start]');if(b){startPlanDay(+b.dataset.start,true);return;}
   b=t.closest('[data-struct]');if(b){openStructModal(+b.dataset.struct);return;}
   b=t.closest('[data-set]');if(b){setOlyPreset(+b.dataset.day,+b.dataset.row,b.dataset.set);return;}
+  b=t.closest('[data-monitor]');if(b){openClusterMonitor(+b.dataset.monitor,+b.dataset.row);return;}
   b=t.closest('[data-feedback]');if(b){openFeedback(+b.dataset.feedback,+b.dataset.row);return;}
   b=t.closest('[data-lock]');if(b){const d=currentPlan().days[+b.dataset.lock];if(d.status==='completed')return;const previous=d.status;d.status=d.status==='locked'?'planned':'locked';finishStateSave(renderPlan,function(){d.status=previous;renderPlan();});}
  });}
@@ -3583,9 +4228,11 @@ function openStructModal(di){
  $('#structBody').innerHTML=d.rows.flatMap(function(r,ri){
   if(!r.liftId||!TrainingEngine.mutable(d,r))return [];
   const dual=r.olySwitch&&TrainingEngine.DUAL.includes(r.liftId);
-  const preset=r.struct.type==='cluster'?'cluster15':r.struct.reps===5?'trad5':'trad3';
-  return '<tr data-row="'+ri+'"><td>'+esc(r.name+(r.segment?' · '+r.group:''))+'</td><td>'+(dual?'<select class="st-oly" data-current="'+preset+'"><option value="trad3"'+(preset==='trad3'?' selected':'')+'>传统3×3</option><option value="trad5"'+(preset==='trad5'?' selected':'')+'>传统3×5</option><option value="cluster15"'+(preset==='cluster15'?' selected':'')+'>群聚1×15</option></select>':'传统组')+'</td><td><input type="number" class="st-sets" min="1" max="8" value="'+r.struct.sets+'"'+(dual?' disabled':'')+'></td><td><input type="number" class="st-reps" min="1" max="20" value="'+(r.struct.type==='cluster'?15:r.struct.reps)+'"'+(dual?' disabled':'')+'></td><td colspan="4">'+(dual?'群聚预览：请在课卡上明确确认当次组次':'更改后按RIR重新定重')+'</td></tr>';
+  const preset=r.struct.type==='cluster'?'cluster15':r.struct.preset==='custom'?'custom':r.struct.reps===5?'trad5':'trad3';
+  const mtp=r.liftId==='mid_thigh_pull';
+  return '<tr data-row="'+ri+'"><td>'+esc(r.name+(r.segment?' · '+r.group:''))+'</td><td>'+(dual?'<select class="st-oly" data-current="'+preset+'"><option value="trad3"'+(preset==='trad3'?' selected':'')+'>传统3×3</option><option value="trad5"'+(preset==='trad5'?' selected':'')+'>传统3×5</option><option value="cluster15"'+(preset==='cluster15'?' selected':'')+'>群聚1×15</option><option value="custom"'+(preset==='custom'?' selected':'')+'>自定义组次</option></select>':'传统组')+'</td><td><input type="number" class="st-sets" min="1" max="8" value="'+r.struct.sets+'"'+(dual&&preset!=='custom'?' disabled':'')+'></td><td><input type="number" class="st-reps" min="1" max="20" value="'+(r.struct.type==='cluster'?15:r.struct.reps)+'"'+(dual&&preset!=='custom'?' disabled':'')+'></td><td colspan="4">'+(mtp?'中腿拉：3×3=150%悬垂高翻1RM，其他组次按普列平表反推基线后取负荷':dual?'选“自定义组次”后可改组数/次数；群聚请在课卡确认':'更改后按RIR重新定重')+'</td></tr>';
  }).join('');$('#structMask').classList.add('on');
+ $$('#structBody .st-oly').forEach(function(sel){sel.addEventListener('change',function(){const tr=sel.closest('tr');const on=sel.value==='custom';tr.querySelector('.st-sets').disabled=!on;tr.querySelector('.st-reps').disabled=!on;});});
 }
 function saveStruct(){
  const p=currentPlan(),day=p&&p.days[structDayIndex],s=p&&getStudent(p.studentId);
@@ -3596,6 +4243,12 @@ function saveStruct(){
   const ri=Number(tr.dataset.row),row=day.rows[ri];
   if(!row||!TrainingEngine.mutable(day,row))continue;
   const select=tr.querySelector('.st-oly');
+  if(select&&select.value==='custom'){
+   const cs=Number(tr.querySelector('.st-sets').value),cr=Number(tr.querySelector('.st-reps').value);
+   if(!Number.isInteger(cs)||cs<1||cs>8||!Number.isInteger(cr)||cr<1||cr>20){state=JSON.parse(before);toast('组数必须为1–8，次数必须为1–20的整数','err');return;}
+   if(select.dataset.current!=='custom'||cs!==row.struct.sets||cr!==row.struct.reps)changed=!!TrainingEngine.chooseMode(s,p,structDayIndex,ri,'custom',{sets:cs,reps:cr})||changed;
+   continue;
+  }
   if(select){if(select.value!==select.dataset.current)changed=!!TrainingEngine.chooseMode(s,p,structDayIndex,ri,select.value)||changed;continue;}
   const sets=Number(tr.querySelector('.st-sets').value),reps=Number(tr.querySelector('.st-reps').value);
   if(!Number.isInteger(sets)||sets<1||sets>8||!Number.isInteger(reps)||reps<1||reps>20){state=JSON.parse(before);toast('组数必须为1–8，次数必须为1–20的整数','err');return;}
@@ -3716,10 +4369,11 @@ function calcRPE(){
  const backup=JSON.stringify(state);
  try{
  const actual={weight:num($('#rpePlanned').value),sets:num($('#rpeSets').value),reps:num($('#rpeRepsPerSet').value),rpe:num($('#rpeActual').value),sessionRpe:num($('#rpeSession').value),intensity:state.rpe.feel==='非常吃力'?'high':$('#rpeIntensity').value,quality:$('#rpeQuality').value==='good'?true:$('#rpeQuality').value==='poor'?false:null,pain:$('#rpeQuality').value==='pain',firstRir:num($('#rpeFirstRir').value),bestPower:row.policy?.gate?num($('#rpeBestPower').value):null,outputPower:row.policy?.gate?num($('#rpeOutputPower').value):null,date:p.days[di].dateStr};
+ if(row.struct&&row.struct.type==='cluster'){const hr=clusterHRFromForm(s,row,actual.sets);if(hr)actual.clusterHR=hr;}
  const h=TrainingEngine.feedback(s,p,di,ri,actual);
- state.rpeHistory.unshift({id:h.id,time:h.time,studentId:s.id,studentName:s.name,lift:row.liftId,unit:h.unit,planned:h.weight,extra:null,target:row.targetRpe||8,actual:h.rpe,feel:state.rpe.feel,next:h.nextWeight,pct:h.weight?Math.round((h.nextWeight/h.weight-1)*1000)/10:0,action:h.action,struct:TrainingEngine.mode(row.struct),peakHR:num($('#rpePeakHR').value)});
+ state.rpeHistory.unshift({id:h.id,time:h.time,studentId:s.id,studentName:s.name,lift:row.liftId,unit:h.unit,planned:h.weight,extra:null,target:row.targetRpe||8,actual:h.rpe,feel:state.rpe.feel,next:h.nextWeight,pct:h.weight?Math.round((h.nextWeight/h.weight-1)*1000)/10:0,action:h.action,struct:TrainingEngine.mode(row.struct),peakHR:num($('#rpePeakHR').value)??(actual.clusterHR?actual.clusterHR.maxHr:null)});
  return finishStateSave(function(){
- $('#rpeResult').innerHTML='<div class="result-card">'+esc(h.action)+'；下次参考 '+esc(h.nextWeight)+' '+esc(h.unit)+' × '+esc(h.nextReps)+'；更新 '+h.updated+' 条后续同动作记录。实测1RM保留。</div>';
+ $('#rpeResult').innerHTML='<div class="result-card">'+esc(h.action)+'；下次参考 '+esc(h.nextWeight)+' '+esc(h.unit)+' × '+esc(h.nextReps)+(h.nextIntraRest?'；下次单次间歇起点 '+esc(h.nextIntraRest)+' s（心率'+esc({good:'恢复良好',moderate:'恢复一般',strained:'恢复不足'}[h.hrStatus]||'')+'）':'')+'；更新 '+h.updated+' 条后续同动作记录。实测1RM保留。</div>';
  renderPlan();renderRpeHistory();renderStudents();toast('已保存实际训练反馈','ok');
  },function(){state=JSON.parse(backup);});
  }catch(e){state=JSON.parse(backup);toast(e.message,'err');}
@@ -3808,8 +4462,10 @@ function renderStats(){
   const avail=new Set(state.available||[]);
   const plyo=EXERCISES.filter(function(e){ return e.tags.indexOf('增强式')>=0&&avail.has(e.id); }).length;
   const speed=EXERCISES.filter(function(e){ return e.cat==='速度灵敏'&&avail.has(e.id); }).length;
+  const decel=EXERCISES.filter(function(e){ return e.cat==='减速防伤'&&avail.has(e.id); }).length;
   const main=EXERCISES.filter(function(e){ return e.main&&avail.has(e.id); }).length;
-  el.innerHTML='<span class="tag orange">主项 '+main+'/6</span><span class="tag purple">增强式 '+plyo+'</span><span class="tag">速度灵敏 '+speed+'</span><span class="tag green">总计 '+avail.size+'</span>';
+  const mainTotal=EXERCISES.filter(function(e){ return e.main; }).length;
+  el.innerHTML='<span class="tag orange">主项 '+main+'/'+mainTotal+'</span><span class="tag purple">增强式 '+plyo+'</span><span class="tag">减速防伤 '+decel+'</span><span class="tag">速度灵敏 '+speed+'</span><span class="tag green">总计 '+avail.size+'</span>';
 }
 if($('#libSearch')) $('#libSearch').addEventListener('input',function(){ state.libKeyword=this.value; renderLibrary(); });
 if($('#libOnlyActive')) $('#libOnlyActive').addEventListener('change',function(){ state.libOnlyActive=this.checked; renderLibrary(); });
@@ -3983,6 +4639,8 @@ function planSheets(p){
  const calendar=[['周次','阶段','分期','周一','周二','周三','周四','周五','周六','周日']].concat((p.calendar||[]).map(function(w){return [w.week,w.phaseName,w.blockName].concat(w.days.map(function(d){return d.date+' '+d.label;}));}));
  const overview=[[{__title:'专项体能训练 · 周期化计划'}],['运动员',p.studentName,'专项',s.specialty||'篮球','位置',s.position||'—'],['教练',state.coach.name||'—','生成时间',p.createdAt],['引擎版本',p.engineVersion||'历史版'],['规则',TrainingEngine.RULES],['专项侧重',p.profile?p.profile.focus:'历史记录'],['负荷原则','优先本动作实测或同动作记录；缺失时由相关动作估算e1RM，无参考时用轻量/减载/自重起步。按实际RPE和完成质量更新，功率项仍有独立输出门槛。'],['群聚心率',clusterHRPhrase(s)],['限制',s.restrictions||s.notes||'—']];
  (p.warnings||[]).forEach(function(w){overview.push(['提示',w]);});
+ if(p.typing){overview.push(['五维分型',p.typing.code]);p.typing.dims.forEach(function(d){overview.push(['维度'+d.dim+' '+d.title,d.code?d.code+' '+d.name+(d.exact?'':'（接近）')+'：'+d.portrait:'数据不足：缺 '+d.missing.join('、')]);});(p.typing.adjust.notes||[]).forEach(function(n){overview.push(['分型配套',n]);});}
+ if(p.clusterPlan&&p.clusterPlan.lifts.length)overview.push(['预设群聚1×15',p.clusterPlan.lifts.map(exName).join('、')+'；单次间歇默认'+p.clusterPlan.rest+' s，按实时心率延长；下次负荷按RPE+心率调控']);
  const daily=[['阶段','分期','周','日期','主题','板块','动作','组次','计划%1RM','1RM/e1RM参考值','初始负荷依据','目标RPE','计划首组公斤数','当前首组公斤数','强度/重量','单位','间歇','依据/要点','状态','实际重量','实际组数','实际最低次数','实际RPE','首组RIR','功率损失%','负荷来源','排课理由']];
  p.days.forEach(function(d){d.rows.forEach(function(r){daily.push([d.phaseName,d.blockName||'',d.week,d.dateStr,d.title,r.group||r.g,r.name,r.dose+(r.modeSource==='preview'?'（预览，需本课确认）':''),r.plannedPct??'',r.loadEstimate?.value??'',r.plannedSource??'',r.targetRpe??'',r.plannedWeight??'',r.weight??'',r.intensity,r.unit||'—',r.rest,r.note,r.status||'planned',r.actual?r.actual.weight:'',r.actual?r.actual.sets:'',r.actual?r.actual.reps:'',r.actual?r.actual.rpe:'',r.actual?.firstRir??'',r.actual?.powerLoss??'',r.source||'',d.rationale||'']);});});
  const progress=[['时间','动作','重量','单位','组数','次数','RPE','下次重量','下次次数','处理']];
@@ -4053,7 +4711,7 @@ function init(){
   renderCoach();
   renderPhaseConfig(); renderTimelines(); renderOverview(); renderStudents();
   fillRpeStudents(); buildRpeButtons(); syncRpeStruct(); renderRpeTable(); renderRpeHistory();
-  renderEquip(); renderLibrary(); renderCondConfig(); bindCondInputs(); renderRefs(); renderPlan();
+  renderEquip(); renderLibrary(); renderCondConfig(); bindCondInputs(); renderClusterGen(); renderRefs(); renderPlan();
   renderRegTable();
   if(!state.coach.name) showLogin();
   else if(!state.students.length) setTimeout(function(){ toast('先从「学生档案」新建学生开始'); },700);
@@ -4093,7 +4751,7 @@ function fillHRCal(){
 }
 function calcHRCal(){
  const i=clusterHRInfo(hrCalObj());if(!$('#hrCalOut'))return;
- $('#hrCalOut').innerHTML='<div class="hr-cal-num">'+esc(i.target)+'<small>bpm</small></div><div class="hr-cal-meta">个人恢复心率参考（待校准）：'+esc(i.basis)+'；约'+esc(i.pctMax)+'% HRmax。<br>'+esc(i.zone)+'<br>单次间15–30s起，输出或技术下降即停止/延长休息；心率达到数值不能单独证明已恢复。1×15与心率公式均不是现有研究验证的普适最优处方。</div>';
+ $('#hrCalOut').innerHTML='<div class="hr-cal-num">'+esc(i.target)+'<small>bpm</small></div><div class="hr-cal-meta">个人恢复心率参考（待校准）：'+esc(i.basis)+'；约'+esc(i.pctMax)+'% HRmax。<br>'+esc(i.zone)+'<br>单次间歇默认15 s；间歇结束时实时心率仍高于该数值则每次+5 s（≤45 s），输出或技术下降即停止；群聚下次负荷按RPE＋心率恢复共同调控，心率单独不授权加重。1×15与心率公式均不是现有研究验证的普适最优处方。</div>';
 }
 function applyHRCal(){
   const s=selectedStudent();
@@ -4128,12 +4786,88 @@ function syncSelectedFeedback(){
  $('#rpeActual').value='';state.rpe.actual=null;state.rpe.feel='适中';
  $('#rpeQuality').value='unknown';$('#rpeIntensity').value='normal';$('#rpeSession').value='';
  $('#rpePowerFields').hidden=!r?.policy?.gate; $('#rpeBestPower').value='';$('#rpeOutputPower').value='';$('#rpeFirstRir').value='';
+ const cluster=!!(r&&r.struct&&r.struct.type==='cluster');
+ if($('#rpeClusterFields')){
+  $('#rpeClusterFields').hidden=!cluster;
+  const log=cluster?clusterLogs[p.id+'|'+d.dateStr+'|'+r.id]:null;
+  $('#rpeClAvgRest').value=log?log.avgRest:'';$('#rpeClMaxHr').value=log?log.maxHr:'';$('#rpeClExtended').value=log?log.extended:'';
+  if($('#rpeClTarget'))$('#rpeClTarget').value=cluster?clusterHRInfo(getStudent(p.studentId)).target+' bpm · 起点 '+(r.struct.intraRest||15)+' s':'';
+ }
  if(!r){buildRpeButtons();return;}
  $('#rpePlanned').value=r.weight==null?'':r.weight;$('#rpeSets').value=r.struct.type==='cluster'?r.struct.segments:r.struct.sets;$('#rpeRepsPerSet').value=r.struct.reps;
+ if(cluster){const log=clusterLogs[p.id+'|'+d.dateStr+'|'+r.id];if(log)$('#rpeSets').value=log.reps;}
  state.rpe.target=r.targetRpe||8;buildRpeButtons();
  $('#rpeLoadUnit').textContent='实际负荷单位：'+(r.unit||TrainingEngine.unit(r.liftId))+'；记录工作组最低完成次数。'+(r.modeSource==='preview'?' 群聚预览未确认。':'')+(r.source?' 负荷来源：'+r.source+'。':'');
 }
 if(state.migrationNotices&&state.migrationNotices.length)$('#planPreview').innerHTML='<div class="rule-banner">'+state.migrationNotices.map(esc).join('<br>')+'</div>'+$('#planPreview').innerHTML;
+
+/* ================= 群聚组实时监控：单次间歇默认15 s，心率高于个人上限时每次+5 s（≤45 s） ================= */
+function clusterHRFromForm(s,row,sets){
+ const avg=num($('#rpeClAvgRest').value),max=num($('#rpeClMaxHr').value)??num($('#rpePeakHR').value),rec=num($('#rpeRecHR').value),ext=num($('#rpeClExtended').value);
+ if(avg==null&&max==null&&rec==null&&ext==null)return null;
+ return {target:clusterHRInfo(s).target,maxHr:max,recHr:rec,avgRest:avg,baseRest:row.struct.intraRest||15,extended:ext||0,reps:num(sets)||15};
+}
+var clusterMon=null;
+function openClusterMonitor(di,ri){
+ const p=currentPlan(),d=p&&p.days[di],r=d&&d.rows[ri],s=p&&getStudent(p.studentId);
+ if(!r||!s||!r.struct||r.struct.type!=='cluster'||!$('#clusterMonMask'))return;
+ if(clusterMon&&clusterMon.timer)clearInterval(clusterMon.timer);
+ const info=clusterHRInfo(s);
+ clusterMon={key:p.id+'|'+d.dateStr+'|'+r.id,di:di,ri:ri,target:info.target,base:r.struct.intraRest||15,rep:0,rests:[],hrs:[],extended:0,remaining:0,planned:0,extThis:false,timer:null,last:null,maxHr:null};
+ $('#clusterMonTitle').textContent=r.name+' · 群聚1×15 实时监控';
+ $('#clusterMonInfo').textContent='当前首组 '+(r.weight==null?'—':r.weight+' '+r.unit)+' · 个人恢复心率上限 '+info.target+' bpm（'+info.basis+'） · 单次间歇起点 '+clusterMon.base+' s；倒计时结束时若当前心率仍高于上限，自动+5 s（单次最长45 s）。心率只辅助，技术或速度下降立即结束本组。';
+ $('#clusterMonHr').value='';
+ renderClusterMon('准备第 1 次：完成后点「完成本次」开始计时');
+ $('#clusterMonMask').classList.add('on');
+}
+function renderClusterMon(status){
+ const m=clusterMon;if(!m)return;
+ $('#clusterMonRep').textContent=m.rep+' / 15';
+ $('#clusterMonClock').textContent=m.remaining>0?m.remaining+' s':'—';
+ if(status)$('#clusterMonStatus').textContent=status;
+ const avg=m.rests.length?Math.round(m.rests.reduce(function(a,b){return a+b;},0)/m.rests.length*10)/10:null;
+ $('#clusterMonSummary').textContent='已完成 '+m.rep+' 次 · 平均单次间歇 '+(avg==null?'—':avg+' s')+' · 因心率延长 '+m.extended+' 次 · 记录最高心率 '+(m.maxHr==null?'—':m.maxHr+' bpm');
+}
+function clusterMonHr(){const v=num($('#clusterMonHr').value);if(v!=null&&v>=40&&v<=230){clusterMon.maxHr=Math.max(clusterMon.maxHr||0,v);return v;}return null;}
+function clusterMonTick(){
+ const m=clusterMon;if(!m)return;
+ m.remaining--;
+ if(m.remaining>0){renderClusterMon();return;}
+ const hr=clusterMonHr();
+ if(hr!=null&&hr>m.target&&m.planned+5<=45){
+  m.remaining=5;m.planned+=5;if(!m.extThis){m.extThis=true;m.extended++;}
+  renderClusterMon('心率 '+hr+' bpm > 上限 '+m.target+'：间歇延长 5 s（本次共 '+m.planned+' s）');return;
+ }
+ clearInterval(m.timer);m.timer=null;m.remaining=0;
+ renderClusterMon(hr!=null&&hr>m.target?'已达单次间歇上限45 s，心率仍偏高：建议提前结束本组或下次减重':'✔ 可以开始第 '+(m.rep+1)+' 次'+(hr!=null?'（心率 '+hr+' bpm）':'（未录入心率，按默认间歇）'));
+ if(navigator.vibrate)try{navigator.vibrate(200);}catch(e){}
+}
+function clusterMonDone(){
+ const m=clusterMon;if(!m)return;
+ const now=Date.now();
+ if(m.last!=null)m.rests.push(Math.round((now-m.last)/1000));
+ const hr=clusterMonHr();if(hr!=null)m.hrs.push(hr);
+ m.rep++;m.last=now;
+ if(m.timer){clearInterval(m.timer);m.timer=null;}
+ if(m.rep>=15){m.remaining=0;renderClusterMon('15 次完成，点「完成并填入反馈」');return;}
+ m.planned=m.base;m.remaining=m.base;m.extThis=false;
+ m.timer=setInterval(clusterMonTick,1000);
+ renderClusterMon('间歇计时中：请在倒计时结束前录入当前心率');
+}
+function clusterMonFinish(){
+ const m=clusterMon;if(!m)return;
+ if(m.timer){clearInterval(m.timer);m.timer=null;}
+ if(!m.rep){toast('尚未完成任何单次','err');return;}
+ const avg=m.rests.length?Math.round(m.rests.reduce(function(a,b){return a+b;},0)/m.rests.length*10)/10:m.base;
+ clusterLogs[m.key]={reps:m.rep,avgRest:avg,maxHr:m.maxHr,extended:m.extended};
+ $('#clusterMonMask').classList.remove('on');
+ openFeedback(m.di,m.ri);
+ toast('已填入群聚监控：'+m.rep+' 次 · 平均间歇 '+avg+' s · 延长 '+m.extended+' 次；补充RPE与质量后保存','ok');
+}
+if($('#clusterMonDone'))$('#clusterMonDone').addEventListener('click',clusterMonDone);
+if($('#clusterMonFinish'))$('#clusterMonFinish').addEventListener('click',clusterMonFinish);
+if($('#clusterMonClose'))$('#clusterMonClose').addEventListener('click',function(){if(clusterMon&&clusterMon.timer)clearInterval(clusterMon.timer);$('#clusterMonMask').classList.remove('on');});
+if($('#clusterMonHr'))$('#clusterMonHr').addEventListener('input',function(){if(clusterMon)clusterMonHr();renderClusterMon();});
 
 
 /* ---------------- 共享云端工作空间 ---------------- */

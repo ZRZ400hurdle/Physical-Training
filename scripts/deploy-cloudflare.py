@@ -85,7 +85,7 @@ def main():
     if not settings.get('enabled') or settings.get('previews_enabled'):
         raise ValueError('Expected production URL enabled and preview URLs disabled')
 
-    for path in ('/', '/index.html', '/app.js', '/training.js', '/data.js', '/styles.css', '/cloud-sync.js', '/api/me', '/api/state', '/api/backups'):
+    for path in ('/', '/index.html', '/app.js', '/typing.js', '/training.js', '/data.js', '/styles.css', '/cloud-sync.js', '/api/me', '/api/state', '/api/backups'):
         for forged in (False, True):
             command = ['curl', '--silent', '--show-error', '--max-time', '30',
                        '--retry', '2', '--retry-all-errors', '--retry-delay', '1',
