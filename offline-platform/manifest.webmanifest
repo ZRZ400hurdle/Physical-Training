@@ -1,13 +1,36 @@
 {
-  "name": "专项体能训练工作台（独立离线/线上版）",
+  "name": "专项体能训练工作台",
   "short_name": "体能工作台",
   "description": "支持五维24型与专项位置驱动的深度个体化抗阻定制、普列平全动作组次换算、群聚组心率+RPE双调控与多向减速防伤的体能训练工作台（本机存储，断网可用）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6fa",
-  "theme_color": "#172033",
+  "background_color": "#182338",
+  "theme_color": "#182338",
   "icons": [
+    {
+      "src": "./favicon.ico",
+      "sizes": "16x16 32x32 48x48 64x64 256x256",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "./icon.svg",
       "sizes": "any",

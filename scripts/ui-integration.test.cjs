@@ -158,7 +158,11 @@ test('Excel export, backup validation (including v7 zip1 state), evidence regist
     assert.ok(html.includes(fs.readFileSync(path.join(root, name), 'utf8')), name);
   }
   assert.doesNotThrow(() => harness({ standalone: true }));
-  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'offline-pwa.js', 'typing.js', '篮球体能训练工作台_单文件版.html']) {
+  assert.match(html, /data:image\/svg\+xml/);
+  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'offline-pwa.js', 'typing.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'favicon.ico', '一键生成桌面杠铃快捷方式.vbs', '篮球体能训练工作台_单文件版.html']) {
     assert.ok(fs.existsSync(path.join(root, 'offline-platform', f)), 'offline-platform/' + f);
   }
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'offline-platform', 'manifest.webmanifest'), 'utf8'));
+  assert.ok(manifest.icons.some(i => i.src === './icon-512.png' && i.sizes === '512x512'));
+  assert.ok(manifest.icons.some(i => i.src === './favicon.ico'));
 });

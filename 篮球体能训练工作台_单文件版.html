@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>专项体能训练工作台</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='6' y='6' width='116' height='116' rx='27' fill='%23182338'/%3E%3Cpath d='M27 23L29 29L35 31L29 33L27 39L25 33L19 31L25 29Z' fill='%23fde047'/%3E%3Cpath d='M101 89L103 93L107 95L103 97L101 101L99 97L95 95L99 93Z' fill='%2338bdf8'/%3E%3Cg transform='translate(64 64) rotate(-36) scale(0.9) translate(-64 -64)'%3E%3Cpath d='M30 64Q64 59.5 98 64' fill='none' stroke='%230f172a' stroke-width='13.5' stroke-linecap='round'/%3E%3Cpath d='M30 64Q64 59.5 98 64' fill='none' stroke='%23e2e8f0' stroke-width='7.2' stroke-linecap='round'/%3E%3Crect x='-5' y='59' width='11' height='11' rx='4.5' fill='%23cbd5e1' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='122' y='59' width='11' height='11' rx='4.5' fill='%23cbd5e1' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='2' y='54' width='7' height='21' rx='3' fill='%23e2e8f0' stroke='%230f172a' stroke-width='3.2'/%3E%3Crect x='119' y='54' width='7' height='21' rx='3' fill='%23e2e8f0' stroke='%230f172a' stroke-width='3.2'/%3E%3Crect x='8' y='46' width='9.5' height='37' rx='4.8' fill='%23f59e0b' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='110.5' y='46' width='9.5' height='37' rx='4.8' fill='%23f59e0b' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='16.5' y='39' width='11' height='51' rx='5.5' fill='%232563eb' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='100.5' y='39' width='11' height='51' rx='5.5' fill='%232563eb' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='26.5' y='31' width='13.5' height='66' rx='6.5' fill='%23ff5722' stroke='%230f172a' stroke-width='3.8'/%3E%3Crect x='88' y='31' width='13.5' height='66' rx='6.5' fill='%23ff5722' stroke='%230f172a' stroke-width='3.8'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* ============================================================
  * 篮球体能训练工作台 — 样式（浅色主题）
@@ -47,10 +48,11 @@ a{color:var(--blue);text-decoration:none}
 }
 .logo{padding:22px 20px 18px;border-bottom:1px solid var(--line-2)}
 .logo-mark{
-  width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ff8a4c,#ff5a2b);
+  width:42px;height:42px;border-radius:11px;background:transparent;
   display:flex;align-items:center;justify-content:center;color:#fff;font-size:21px;
-  box-shadow:0 6px 14px rgba(255,107,53,.25);margin-bottom:11px;
+  box-shadow:0 6px 14px rgba(23,32,51,.18);margin-bottom:11px;overflow:hidden;
 }
+.logo-mark svg{width:100%;height:100%;display:block}
 .logo h1{font-size:16px;line-height:1.35;letter-spacing:.2px}
 .logo p{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
 .nav{padding:12px 10px;display:flex;flex-direction:column;gap:3px;overflow:auto}
@@ -357,7 +359,29 @@ table.ladder td .hint{font-size:10px;line-height:1.3}
   <!-- ============ 侧栏 ============ -->
   <aside class="sidebar">
     <div class="logo">
-      <div class="logo-mark">◉</div>
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="120" height="120" rx="28" fill="#182338"/>
+          <path d="M27 23 L29.2 28.8 L35 31 L29.2 33.2 L27 39 L24.8 33.2 L19 31 L24.8 28.8 Z" fill="#fde047"/>
+          <path d="M101 89 L102.6 93.4 L107 95 L102.6 96.6 L101 101 L99.4 96.6 L95 95 L99.4 93.4 Z" fill="#38bdf8"/>
+          <g transform="translate(64 64) rotate(-36) scale(0.90) translate(-64 -64)">
+            <path d="M 30 64 Q 64 59.5 98 64" fill="none" stroke="#0f172a" stroke-width="13.5" stroke-linecap="round"/>
+            <path d="M 30 64 Q 64 59.5 98 64" fill="none" stroke="#e2e8f0" stroke-width="7.2" stroke-linecap="round"/>
+            <rect x="-5" y="59" width="11" height="11" rx="4.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="122" y="59" width="11" height="11" rx="4.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="2" y="54" width="7" height="21" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="3.2"/>
+            <rect x="119" y="54" width="7" height="21" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="3.2"/>
+            <rect x="8" y="46" width="9.5" height="37" rx="4.8" fill="#f59e0b" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="110.5" y="46" width="9.5" height="37" rx="4.8" fill="#f59e0b" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="16.5" y="39" width="11" height="51" rx="5.5" fill="#2563eb" stroke="#0f172a" stroke-width="3.5"/>
+            <rect x="100.5" y="39" width="11" height="51" rx="5.5" fill="#2563eb" stroke="#0f172a" stroke-width="3.5"/>
+            <rect x="26.5" y="31" width="13.5" height="66" rx="6.5" fill="#ff5722" stroke="#0f172a" stroke-width="3.8"/>
+            <rect x="30" y="36" width="4.2" height="16" rx="2.1" fill="#ffc2a6"/>
+            <rect x="88" y="31" width="13.5" height="66" rx="6.5" fill="#ff5722" stroke="#0f172a" stroke-width="3.8"/>
+            <rect x="91.5" y="36" width="4.2" height="16" rx="2.1" fill="#ffc2a6"/>
+          </g>
+        </svg>
+      </div>
       <h1>专项体能训练工作台</h1>
       <p>STRENGTH &amp; CONDITIONING DESK</p>
     </div>
