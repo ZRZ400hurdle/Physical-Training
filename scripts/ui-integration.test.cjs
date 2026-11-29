@@ -152,13 +152,36 @@ test('Excel export, backup validation (including v7 zip1 state), evidence regist
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'docs/research/training-evidence-2026-11-25.json'), 'utf8'));
   assert.equal(h.run('REFERENCES.length'), registry.sources.length);
 
-  // Standalone single-file HTML & offline-platform verification
+  // Standalone single-file HTML & clean barbell offline-platform verification
   const html = fs.readFileSync(path.join(root, '篮球体能训练工作台_单文件版.html'), 'utf8');
   for (const name of ['data.js', 'typing.js', 'training.js', 'app.js']) {
     assert.ok(html.includes(fs.readFileSync(path.join(root, name), 'utf8')), name);
   }
+  assert.match(html, /data:image\/svg\+xml/);
   assert.doesNotThrow(() => harness({ standalone: true }));
-  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'offline-pwa.js', 'typing.js', '篮球体能训练工作台_单文件版.html']) {
+
+  // Verify local file:// mode renders the clean Desktop App maker button & modal
+  const fileHarness = harness({
+    standalone: true,
+    location: { protocol: 'file:', href: 'file:///D:/专项体能训练工作台_离线版.html', reload() {} }
+  });
+  assert.match(fileHarness.get('.top-actions').children.map((c) => c.innerHTML || c.textContent).join(' '), /制作桌面应用/);
+  fileHarness.run('openOfflineDesktopAppModal();');
+  assert.match(fileHarness.document.body.children.map((c) => c.innerHTML).join(' '), /一键前往生成杠铃桌面应用/);
+
+  for (const f of [
+    'index.html', 'manifest.webmanifest', 'sw.js', 'offline-pwa.js', 'typing.js',
+    'icon.svg', 'icon-192.png', 'icon-512.png', 'favicon.ico', '篮球体能训练工作台_单文件版.html'
+  ]) {
     assert.ok(fs.existsSync(path.join(root, 'offline-platform', f)), 'offline-platform/' + f);
+  }
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'offline-platform', 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.id, './?pwa=barbell-v2');
+  assert.ok(manifest.icons.some((i) => i.src === './icon-512.png' && i.type === 'image/png'));
+
+  // Guarantee zero script/installer files (.vbs/.bat/.exe) in offline-platform
+  const offlineEntries = fs.readdirSync(path.join(root, 'offline-platform'));
+  for (const entry of offlineEntries) {
+    assert.doesNotMatch(entry, /\.(vbs|bat|cmd|exe|msi|ps1)$/i);
   }
 });
