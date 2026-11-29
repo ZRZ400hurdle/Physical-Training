@@ -231,6 +231,23 @@ def outputs():
     }
 
 
+def same_artifact(name: str, existing: Path, expected: bytes) -> bool:
+    if not existing.is_file():
+        return False
+    actual = existing.read_bytes()
+    if actual == expected:
+        return True
+    if name.endswith('.zip'):
+        try:
+            with zipfile.ZipFile(io.BytesIO(actual)) as za, zipfile.ZipFile(io.BytesIO(expected)) as zb:
+                ia = [(i.filename, i.date_time, i.external_attr, za.read(i.filename)) for i in za.infolist()]
+                ib = [(i.filename, i.date_time, i.external_attr, zb.read(i.filename)) for i in zb.infolist()]
+                return ia == ib
+        except zipfile.BadZipFile:
+            return False
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Verify without writing files')
@@ -239,7 +256,7 @@ def main():
     for name, data in outputs().items():
         path = ROOT / name
         if args.check:
-            if not path.is_file() or path.read_bytes() != data:
+            if not same_artifact(name, path, data):
                 stale.append(name)
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
