@@ -1,5 +1,5 @@
-const CACHE = 'pt-offline-263b2478cd9e';
-const ASSETS = ["./", "./index.html", "./styles.css", "./data.js", "./typing.js", "./training.js", "./cloud-sync.js", "./app.js", "./offline-pwa.js", "./manifest.webmanifest", "./favicon.ico", "./icon.svg", "./icon-192.png", "./icon-512.png", "./篮球体能训练工作台_单文件版.html", "./使用说明.txt"];
+const CACHE = 'pt-offline-d4fd1b25f383';
+const ASSETS = ["./", "./index.html", "./styles.css", "./data.js", "./typing.js", "./training.js", "./cloud-sync.js", "./app.js", "./offline-pwa.js", "./manifest.webmanifest", "./icon.svg", "./篮球体能训练工作台_单文件版.html", "./使用说明.txt"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
