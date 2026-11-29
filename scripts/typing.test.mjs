@@ -42,16 +42,35 @@ test('missing inputs are reported instead of guessed', () => {
   assert.equal(typing.inputStatus(team[0]).filled, 9);
 });
 
-test('typing adjusts emphasis inside the existing plan structure only', () => {
+test('typing & biomechanics synthesize genuinely distinct individualized resistance plans per athlete', () => {
   const config = { startDate: '2026-11-30', phaseWeeks: { gpp: 4, power: 4, speed: 4, conversion: 2 }, sessionDays: 5,
     equip: Array.from(equipment, (e) => e.id), available: engine.CURATED, deload: { mode: 'none' } };
-  const typed = engine.generate(team[1], config, { team });
+  const planElastic = engine.generate(team[0], config, { team }); // 01 弹性力量赤字 + 07 前链主导
+  const planHeavy = engine.generate(team[1], config, { team });   // 02 重甲慢速力量 + 20 前侧推力过载
+  const planBalanced = engine.generate(team[2], config, { team }); // 均衡对照
   const plain = engine.generate({ ...team[1], vj: null }, config, { team: [] });
-  assert.equal(typed.typing.dims[0].code, '02');
-  assert.deepEqual(typed.days.map((d) => d.sessionType), plain.days.map((d) => d.sessionType));
-  assert.ok(typed.profile.deficits.includes('pull'));
-  const lower = typed.days.filter((d) => d.sessionType === 'lower' && d.phaseKey !== 'gpp' && !d.drop);
-  assert.ok(lower.some((d) => d.rows.some((r) => r.group.startsWith('分型配套 · 02'))));
-  assert.ok(typed.warnings.every((w) => !/五维分型数据不全/.test(w)));
+
+  assert.equal(planHeavy.typing.dims[0].code, '02');
+  assert.equal(planHeavy.blueprint.fvMode, 'velocity_deficit');
+  assert.equal(planHeavy.blueprint.splitMode, 'pull_rebalance');
+  assert.ok(planHeavy.days.some((d) => d.sessionType === 'pullHorizontal'));
+  assert.ok(planHeavy.profile.deficits.includes('pull'));
+  const heavyGppLower = planHeavy.days.find((d) => d.phaseKey === 'gpp' && d.sessionType === 'lower');
+  assert.ok(heavyGppLower.rows.some((r) => r.liftId === 'box_squat' && r.dose === '6×3'));
+  assert.ok(heavyGppLower.rows.some((r) => r.group.startsWith('分型配套 · 02') && r.liftId === 'barbell_squat_jump'));
+
+  assert.equal(planElastic.typing.dims[0].code, '01');
+  assert.equal(planElastic.blueprint.fvMode, 'force_deficit');
+  const elasticGppLower = planElastic.days.find((d) => d.phaseKey === 'gpp' && d.sessionType === 'lower');
+  assert.ok(elasticGppLower.rows.some((r) => r.liftId === 'pause_squat' && r.dose === '5×6'));
+  assert.ok(elasticGppLower.rows.some((r) => r.liftId === 'deadlift' && r.dose === '4×5')); // 07 前链主导 → 后链并列主项
+
+  // Verify the three athletes do NOT share identical resistance prescriptions
+  const sig = (p) => p.days.filter((d) => d.week === 1).map((d) => d.sessionType + ':' + d.rows.filter((r) => r.liftId).map((r) => r.liftId + '@' + r.dose).join(',')).join('|');
+  assert.notEqual(sig(planElastic), sig(planHeavy));
+  assert.notEqual(sig(planElastic), sig(planBalanced));
+  assert.notEqual(sig(planHeavy), sig(planBalanced));
+
+  assert.ok(planHeavy.warnings.every((w) => !/五维分型数据不全/.test(w)));
   assert.ok(plain.warnings.some((w) => /五维分型数据不全/.test(w)));
 });

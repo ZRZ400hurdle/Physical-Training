@@ -536,6 +536,24 @@
         "multi_planar_lateral_contact",
         "three_dimensional_core"
       ]
+    },
+    {
+      "id": "E32",
+      "class": "research",
+      "title": "Suchomel TJ, Nimphius S, Bellon CR, Stone MH. The Importance of Muscular Strength: Training Considerations",
+      "year": 2018,
+      "doi": "10.1007/s40279-018-0862-z",
+      "relatedDoi": "10.1519/JSC.0000000000001510",
+      "url": "https://doi.org/10.1007/s40279-018-0862-z",
+      "verified": "Crossref API 核对 Sports Med 2018;48(4):765-785 与 Contreras et al. JSCR 2017;31(4):999-1008（2026-11-29）",
+      "populationAndDesign": "运动员个体力量水平分层抗阻处方综述与6周水平臀推对比垂直前蹲力矢量特异性RCT",
+      "finding": "基础薄弱/力量赤字者优先采用全幅度机械张力与暂停控制构建肌力底座，高肌力低RFD者转向低容量快速向心/弹道对比与举重衍生项；水平髋伸展（臀推）与垂直伸膝（前蹲/背蹲）分别对水平加速与垂直跳跃具有方向特异性迁移。",
+      "limit": "个体化蓝图为多维规则合成，仍须结合运动员当日RPE与动作速度动态微调。",
+      "rules": [
+        "individualized_resistance_blueprint",
+        "force_vector_exercise_selection",
+        "structural_split_rebalance"
+      ]
     }
   ],
   "implementationAmendment": {

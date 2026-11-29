@@ -1,8 +1,8 @@
 /* ============================================================
- * typing.js — 运动员五维 24 型体能分类（纯计算，无 DOM / 存储）
+ * typing.js — 运动员五维 24 型体能分类与个体化抗阻处方指令（纯计算，无 DOM / 存储）
  * 依据：《运动员五维24型体能分类体系》参考手册（9 项基础体测 → 生物力学比率 + 队内标准分）
- * 输出：每个维度 1 个标签 + 计划配套调整（只调整弱项补强顺序、跳跃侧重、减速/防伤顺序与一项分型配套动作，
- *       不改变五类主课、阶段剂量和负荷推进的底层逻辑）。
+ * 输出：每个维度 1 个定量标签 + 多维个体化处方策略（驱动周课表推拉/上下肢课次配比、力-速曲线主项变式与组次、
+ *       次主项/单腿/后链方向特异性动作选择、增强式与减速防伤递进）。
  * ============================================================ */
 "use strict";
 const AthleteTyping = (function () {
@@ -114,34 +114,68 @@ const AthleteTyping = (function () {
     "24": ["上下肢高传导均衡型", "上肢推拉平衡且与下肢力量匹配，具备良好的全身力传导结构。"],
   };
 
-  /* 计划配套：只改变「顺序/侧重/少量附加」，不改变主课结构与负荷推进
-     deficits → 弱项补强顺序（FOCUS 键）；jumps → 非储备期增强式前置；decel/prehab → 减速制动/防伤轮换前置；
-     extra → 每课最多 1 项分型配套动作；jumpVolume → 增强式组数系数；olyFocus → 档案未指定时的功率衍生侧重 */
+  /* 五维分型个体化抗阻与周期定制指令：
+     直接驱动① 周课表宏观结构（如1推2拉平衡、3下肢力量优先）、② 力-速曲线主项变式与组次曲线（如暂停背蹲5×6筑基 vs 坐箱启动6×3+蹲跳对比）、
+     ③ 次主项/单腿/后链方向特异性动作池、④ 上肢推拉对抗结构、⑤ 增强式/减速/防伤与三维核心配置 */
   const ADJUST = {
-    "01": { deficits: ["squat", "unilateral"], note: "强项弹性保持原增强式；弱项补蹲力与单腿力量（辅项优先）。" },
-    "02": { jumps: ["depth_jump", "tuck_jump", "box_jump", "pogo_jump"], olyFocus: "snatch", extra: { lower: ["barbell_squat_jump", "box_jump"] }, note: "强项最大力量维持；弱项RFD：前置快速增强式并在下肢力量日加轻负荷弹道跳。" },
-    "03": { olyFocus: "pull", extra: { lower: ["clean_pull", "high_pull"] }, note: "补中重负荷三伸展：下肢力量日加拉类举重衍生，速度期衍生项优先动态中腿拉。" },
-    "04": { deficits: ["ankle"], jumps: ["pogo_jump", "drop_jump", "depth_jump", "single_leg_hop"], extra: { elastic: ["pogo_jump", "straight_knee_jump"] }, note: "强项重负荷拉保持；弱项短触地SSC：反应性跳与踝刚度前置。" },
-    "05": { deficits: ["squat", "core"], jumpVolume: .75, decel: ["snap_down", "drop_landing"], note: "基础待建：力量与落地基础优先，增强式组数约×0.75。" },
-    "06": { decel: ["lateral_decel_cut", "cut_45_stick"], note: "高阶均衡：维持结构，以多向急停变向与侧向制动巩固比赛转化。" },
-    "07": { deficits: ["posterior"], prehab: ["nordic_curl", "reverse_nordic"], note: "前链主导：后链（腘绳/臀）补强优先，北欧挺前置。" },
-    "08": { jumps: ["bounds", "broad_jump"], note: "后链高效：保留水平跨步跳/冲刺强项。" },
-    "09": { deficits: ["ankle"], jumps: ["bounds", "single_leg_hop", "pogo_jump"], note: "后链力量转速度不足：加跨步跳/单足跳与踝刚度。" },
-    "10": { note: "前后链均衡：不额外调整。" },
-    "11": { deficits: ["lateral"], jumps: ["bounds", "broad_jump", "lateral_bound"], decel: ["sprint_to_stop", "cut_45_stick"], extra: { elastic: ["broad_jump", "bounds"] }, note: "强项垂直起跳保持；弱项水平加速与横移：前置水平/侧向跨步跳与冲刺急停。" },
-    "12": { jumps: ["box_jump", "depth_jump", "tuck_jump", "skater_jump"], decel: ["sl_drop_landing", "lateral_decel_cut"], extra: { elastic: ["box_jump", "tuck_jump"] }, note: "强项水平加速保持；弱项垂直爆发与单腿制动：前置箱跳/收腹跳与单腿着陆定住。" },
-    "13": { deficits: ["lateral"], jumps: ["lateral_bound", "skater_jump"], decel: ["lateral_decel_cut", "lateral_bound_stick", "cut_45_stick"], extra: { elastic: ["lateral_bound", "skater_jump"] }, note: "双向高速：发挥强项并强化横向移动对抗与高速变向制动保护。" },
-    "14": { deficits: ["squat"], jumpVolume: .85, decel: ["snap_down", "drop_landing"], note: "双向偏弱：先力量与基础落地，跳跃量约×0.85。" },
-    "15": { deficits: ["core", "lateral"], note: "长杠杆高效：保持异速力量，强化躯干刚性与额状面横移稳定。" },
-    "16": { deficits: ["squat", "core"], jumpVolume: .85, prehab: ["spanish_squat_iso", "soleus_iso"], note: "长杠杆力量赤字：力量与核心优先，跳跃量×0.85，强化髌腱/跟腱耐受。" },
-    "17": { jumps: ["depth_jump", "box_jump"], note: "短杠杆重炮：发挥功率强项，保持快速增强式。" },
-    "18": { deficits: ["unilateral", "lateral"], jumpVolume: .75, prehab: ["spanish_squat_iso", "soleus_iso"], decel: ["snap_down", "sl_drop_landing"], note: "重质量：高冲击跳跃量×0.75，强化单腿控制、横移制动与肌腱耐受。" },
-    "19": { deficits: ["push", "lateral", "squat"], note: "轻量高功重比：补身体对抗所需的绝对力量与横向抗干扰能力（上肢推、侧向蹲力）。" },
-    "20": { deficits: ["pull"], prehab: ["band_external_rotation", "prone_ytw"], note: "推力过载：上肢拉与肩袖/肩胛优先。" },
-    "21": { deficits: ["push"], note: "拉力主导：补上肢推。" },
-    "22": { deficits: ["squat", "unilateral"], note: "上重下轻：下肢力量与单腿优先。" },
-    "23": { deficits: ["push", "pull", "core"], note: "下强上弱：上肢推拉与躯干刚性优先。" },
-    "24": { note: "上下肢传导均衡：维持。" },
+    "01": { fvMode: "force_deficit", squatPref: ["pause_squat", "back_squat"], coMainPref: ["front_squat", "back_squat"], unilateralPref: ["split_squat", "weighted_step_up"], deficits: ["squat", "unilateral"],
+      note: "力量赤字筑基：保留弹性强项，主项改用暂停背蹲/背蹲中等容量高张力（如5×6→5×5→4×4）消除底部借力，强化单腿杠铃力量底座。" },
+    "02": { fvMode: "velocity_deficit", squatPref: ["box_squat", "back_squat"], coMainPref: ["barbell_squat_jump", "rack_quarter_squat"], unilateralPref: ["weighted_step_up", "reverse_lunge"],
+      jumps: ["depth_jump", "tuck_jump", "box_jump", "pogo_jump"], olyFocus: "snatch", extra: { lower: ["barbell_squat_jump", "mid_thigh_jump"] },
+      note: "破重甲提发力率（RFD）：摒弃高次数慢蹲疲劳，采用箱蹲静态向心爆发启动（6×3→5×3→4×2）配杠铃蹲跳对比组，奥举侧重高抓/悬垂高翻低次数极速输出。" },
+    "03": { fvMode: "heavy_power_gap", squatPref: ["front_squat", "back_squat"], coMainPref: ["clean_pull", "rack_pull"], unilateralPref: ["weighted_step_up", "bulgarian_split_squat"],
+      olyFocus: "pull", extra: { lower: ["clean_pull", "high_pull"] },
+      note: "桥接中重负荷三伸展：主蹲前置前蹲强化接杠躯干刚性，加密中腿拉/高翻拉/杠铃高拉重负荷快速拉升。" },
+    "04": { fvMode: "reactive_stiffness", squatPref: ["back_squat", "box_squat"], coMainPref: ["rack_quarter_squat", "split_quarter_squat"], unilateralPref: ["weighted_step_up", "bulgarian_split_squat"],
+      deficits: ["ankle"], jumps: ["pogo_jump", "drop_jump", "depth_jump", "single_leg_hop"], extra: { elastic: ["pogo_jump", "straight_knee_jump"] },
+      note: "补短触地SSC与关节刚度：省去冗余高次数深蹲酸痛（储备期改4×6精炼组次），强化专项膝角1/4蹲刚度、负重提踵与短触地反应跳。" },
+    "05": { fvMode: "structural_foundation", splitBias: "foundation", squatPref: ["box_squat", "back_squat"], coMainPref: ["zercher_squat", "goblet_squat"], unilateralPref: ["split_squat", "reverse_lunge"],
+      deficits: ["squat", "core"], coreCount: 2, jumpVolume: .75, decel: ["snap_down", "drop_landing"],
+      note: "解剖适应与动作模式筑基：主辅项采用控制节奏4×8+泽奇蹲/高脚杯蹲+原地分腿蹲建立稳定力线，屏蔽超最大1/4蹲，跳跃量×0.75。" },
+    "06": { fvMode: "peak_undulating", squatPref: ["back_squat", "box_squat"], coMainPref: ["front_squat", "rack_quarter_squat"], unilateralPref: ["weighted_step_up", "lateral_step_up"],
+      decel: ["lateral_decel_cut", "cut_45_stick"],
+      note: "高阶波浪转化：采用低酸痛波浪强度（4×5与4×3/箱蹲交替）与多向单侧动作，最大化专项高速迁移。" },
+    "07": { chainBias: "quad_dominant", coMainPref: ["deadlift", "rdl"], hingePref: ["hip_thrust", "rdl", "nordic_curl"], deficits: ["posterior"], prehab: ["nordic_curl", "reverse_nordic"],
+      note: "纠偏前链过强：次主项由股四蹲类改为硬拉/重RDL后链主项，强化臀推与北欧挺腘绳肌离心防伤。" },
+    "08": { chainBias: "hip_fast", coMainPref: ["front_squat", "pause_squat"], hingePref: ["single_leg_rdl", "hip_thrust"], jumps: ["bounds", "broad_jump"],
+      note: "发挥后链速度优势、补股四伸膝：次主项锁定前蹲/暂停蹲补膝主导肌力，后链改单腿RDL减脊柱轴向疲劳。" },
+    "09": { chainBias: "hip_slow", coMainPref: ["front_squat", "box_squat"], hingePref: ["hip_thrust", "single_leg_rdl", "kb_swing"], deficits: ["ankle"], jumps: ["bounds", "single_leg_hop", "pogo_jump"],
+      note: "打通静态后链向高速扒地转化：后链由慢速拉改为爆发顶髋臀推/单腿RDL/壶铃摆动，前置跨步跳与踝刚度。" },
+    "10": { chainBias: "balanced", note: "前后链均衡：维持双侧蹲与髋铰链协调配比。" },
+    "11": { vectorBias: "vertical", hingePref: ["hip_thrust", "rdl"], unilateralPref: ["lateral_step_up", "reverse_lunge", "weighted_step_up"], deficits: ["lateral"],
+      jumps: ["bounds", "broad_jump", "lateral_bound"], decel: ["sprint_to_stop", "cut_45_stick"], extra: { elastic: ["broad_jump", "bounds"] },
+      note: "补齐水平推进与额状面矢量：抗阻注入杠铃臀推（水平力矢量）、侧向登阶/哥萨克蹲及冲刺急停。" },
+    "12": { vectorBias: "horizontal", coMainPref: ["front_squat", "rack_quarter_squat"], unilateralPref: ["weighted_step_up", "bulgarian_split_squat"],
+      jumps: ["box_jump", "depth_jump", "tuck_jump", "skater_jump"], decel: ["sl_drop_landing", "lateral_decel_cut"], extra: { elastic: ["box_jump", "tuck_jump"] },
+      note: "补齐垂直冲量与单腿离心制动：强化垂直轴向蹲、杠铃负重登阶与单腿着陆制动控制。" },
+    "13": { vectorBias: "bidirectional_fast", unilateralPref: ["cossack_squat", "barbell_lateral_lunge", "weighted_step_up"], deficits: ["lateral"],
+      jumps: ["lateral_bound", "skater_jump"], decel: ["lateral_decel_cut", "lateral_bound_stick", "cut_45_stick"], extra: { elastic: ["lateral_bound", "skater_jump"] },
+      note: "双向高速多维强化：加密杠铃哥萨克蹲/侧箭步蹲与高速切入制动。" },
+    "14": { vectorBias: "bidirectional_slow", deficits: ["squat"], jumpVolume: .85, decel: ["snap_down", "drop_landing"],
+      note: "双向低速稳扎稳打：优先夯实双侧与单侧抗阻肌力，跳跃量×0.85。" },
+    "15": { leverProfile: "tall_lever", squatPref: ["box_squat", "front_squat", "back_squat"], coMainPref: ["zercher_squat", "front_squat"], coreCount: 2, deficits: ["core", "lateral"],
+      note: "长杠杆护腰与刚性传导：偏好箱蹲/前蹲/泽奇蹲降低长股骨腰椎剪切力，每课双核心锁死骨盆。" },
+    "16": { leverProfile: "tall_lever", fvMode: "structural_foundation", squatPref: ["box_squat", "back_squat"], coMainPref: ["zercher_squat", "goblet_squat"], coreCount: 2,
+      deficits: ["squat", "core"], jumpVolume: .80, prehab: ["spanish_squat_iso", "soleus_iso"],
+      note: "长杠杆赤字保护：采用箱蹲/泽奇蹲与稳定单侧动作筑基，双核心抗屈曲抗侧屈，跳跃量×0.80并护髌腱。" },
+    "17": { leverProfile: "compact_cannon", jumps: ["depth_jump", "box_jump"],
+      note: "短杠杆重炮：发挥机械力臂优势，保持高功率举重衍生与快速增强式。" },
+    "18": { leverProfile: "heavy_momentum", squatPref: ["box_squat", "back_squat"], unilateralPref: ["weighted_step_up", "reverse_lunge"],
+      deficits: ["unilateral", "lateral"], jumpVolume: .75, prehab: ["spanish_squat_iso", "soleus_iso"], decel: ["snap_down", "sl_drop_landing"],
+      note: "大体重关节减负：主蹲优先箱蹲减少髌股剪切，高冲击跳跃×0.75，有氧改风阻单车/划船机零冲击。" },
+    "19": { leverProfile: "light_agile", upperPushPref: ["incline_bench", "bench_press", "landmine_lateral_press"], coreCount: 2, deficits: ["push", "lateral", "squat"],
+      note: "轻量抗冲撞增甲：加密上斜卧推、地雷杠分腿对抗推、哥萨克蹲与重负荷农夫走提升对抗稳定性。" },
+    "20": { upperBalance: "push_overloaded", splitBias: "pull_rebalance", upperPushPref: ["pause_bench", "landmine_press", "db_deadbug_press"], upperPullPref: ["barbell_row", "cable_row", "face_pull"],
+      deficits: ["pull"], prehab: ["band_external_rotation", "prone_ytw"],
+      note: "前侧推力过载重塑：周课表自动转为「1推2拉」（增设上肢水平拉与肩胛平衡专课），推课改护肩地雷杠/暂停推。" },
+    "21": { upperBalance: "pull_dominant", splitBias: "upper_transfer", upperPushPref: ["bench_press", "incline_bench", "landmine_lateral_press"], deficits: ["push"],
+      note: "补齐上肢水平与斜向推力：保留双推课，强化杠铃卧推、上斜卧推、哑铃卧推与地雷杠抗旋对抗推。" },
+    "22": { upperBalance: "upper_heavy", splitBias: "lower_priority", deficits: ["squat", "unilateral"],
+      note: "纠偏上重下轻：周课表自动转为「3下肢+2上肢」（增设下肢单侧与后链力量专课），优先补齐下肢地面产力。" },
+    "23": { upperBalance: "lower_strong_upper_weak", splitBias: "upper_transfer", coreCount: 2, upperPushPref: ["bench_press", "incline_bench", "landmine_press"], upperPullPref: ["barbell_row", "weighted_pullup", "db_row"],
+      deficits: ["push", "pull", "core"],
+      note: "消除下强上弱漏力：强化上肢推拉复合肌肥大与旋转/抗侧屈双核心传导链。" },
+    "24": { upperBalance: "balanced", note: "上下肢高传导均衡：维持协调推拉与全身动力链传递。" },
   };
 
   function classify(s, team) {
@@ -224,12 +258,24 @@ const AthleteTyping = (function () {
   }
 
   function mergeAdjust(dims) {
-    const out = { deficits: [], jumps: [], decel: [], prehab: [], extra: {}, jumpVolume: 1, olyFocus: null, notes: [] };
+    const out = {
+      codes: [], fvMode: null, splitBias: null, chainBias: null, vectorBias: null, leverProfile: null, upperBalance: null,
+      squatPref: [], coMainPref: [], unilateralPref: [], hingePref: [], upperPushPref: [], upperPullPref: [],
+      coreCount: 1, deficits: [], jumps: [], decel: [], prehab: [], extra: {}, jumpVolume: 1, olyFocus: null, notes: [],
+    };
     for (const d of dims) {
       if (!d.code || !d.applied) continue;
+      out.codes.push(d.code);
       const a = ADJUST[d.code] || {};
-      (a.deficits || []).forEach((k) => { if (!out.deficits.includes(k)) out.deficits.push(k); });
-      ["jumps", "decel", "prehab"].forEach((key) => (a[key] || []).forEach((k) => { if (!out[key].includes(k)) out[key].push(k); }));
+      if (a.fvMode && (!out.fvMode || d.dim === 1)) out.fvMode = a.fvMode;
+      if (a.splitBias && (!out.splitBias || d.dim === 5)) out.splitBias = a.splitBias;
+      if (a.chainBias) out.chainBias = a.chainBias;
+      if (a.vectorBias) out.vectorBias = a.vectorBias;
+      if (a.leverProfile) out.leverProfile = a.leverProfile;
+      if (a.upperBalance) out.upperBalance = a.upperBalance;
+      if (a.coreCount) out.coreCount = Math.max(out.coreCount, a.coreCount);
+      ["deficits", "jumps", "decel", "prehab", "squatPref", "coMainPref", "unilateralPref", "hingePref", "upperPushPref", "upperPullPref"]
+        .forEach((key) => (a[key] || []).forEach((k) => { if (!out[key].includes(k)) out[key].push(k); }));
       Object.entries(a.extra || {}).forEach(([type, ids]) => { if (!out.extra[type]) out.extra[type] = { ids, code: d.code }; });
       if (a.jumpVolume) out.jumpVolume = Math.min(out.jumpVolume, a.jumpVolume);
       if (a.olyFocus && !out.olyFocus) out.olyFocus = a.olyFocus;

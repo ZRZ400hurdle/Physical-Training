@@ -607,3 +607,83 @@ test('barbell high pull matches high clean or +2.5kg, and all lifts adjust load 
   assert.ok(engine.editTraditional(s, heavyPullDay, topPull, 4, 6));
   assert.ok(topPull.weight < 30);
 });
+
+test('multi-sport & 5D archetype athletes receive genuinely individualized weekly splits, lifts, and set×rep curves', () => {
+  const roster = [
+    { id: 'g', name: '男篮后卫', gender: 'male', age: 25, years: 6, skills: 'advanced', specialty: '篮球', position: '后卫',
+      height: 183, weight: 85, squat: 170, clean: 140, hangClean: 118, bench: 105, deadlift: 190, pushpress: 85, vj: 60, sprint30: 4.30, pullup: 25, pullupLoad: 30, pullupLoadReps: 2 },
+    { id: 'vb_m', name: '男排副攻', gender: 'male', age: 19, years: 5, skills: 'advanced', specialty: '排球', position: '副攻',
+      height: 183, weight: 75, squat: 155, clean: 135, hangClean: 115, bench: 80, deadlift: 185, pushpress: 70, vj: 75, sprint30: 4.10, pullup: 25, pullupLoad: 25, pullupLoadReps: 3 },
+    { id: 'c_hvy', name: '重甲中锋', gender: 'male', age: 23, years: 6, skills: 'advanced', specialty: '篮球', position: '中锋',
+      height: 190, weight: 108, squat: 225, clean: 110, hangClean: 92, bench: 148, deadlift: 235, pushpress: 95, vj: 52, sprint30: 4.42, pullup: 8, pullupLoad: 15, pullupLoadReps: 2 },
+    { id: 'fb_w', name: '足球边锋', gender: 'male', age: 21, years: 5, skills: 'advanced', specialty: '足球', position: '边锋',
+      height: 179, weight: 71, squat: 112, clean: 82, hangClean: 70, bench: 62, deadlift: 158, pushpress: 58, vj: 56, sprint30: 3.92, pullup: 15, pullupLoad: 18, pullupLoadReps: 3 },
+    { id: 'yth', name: '瘦高青年锋线', gender: 'male', age: 19, years: 2, skills: 'advanced', specialty: '篮球', position: '前锋',
+      height: 202, weight: 82, squat: 118, clean: 64, hangClean: 55, bench: 62, deadlift: 176, pushpress: 52, vj: 49, sprint30: 4.55, pullup: 6, pullupLoad: 5, pullupLoadReps: 2 },
+    { id: 'f_vb', name: '高跳量女排主攻', gender: 'female', age: 22, years: 6, skills: 'advanced', specialty: '排球', position: '主攻',
+      height: 186, weight: 70, squat: 108, clean: 70, hangClean: 60, bench: 72, deadlift: 132, pushpress: 55, vj: 50, sprint30: 4.35, pullup: 10, pullupLoad: 5, pullupLoadReps: 2, jumpContacts: 180 },
+  ];
+  const cfg = {
+    startDate: '2026-11-30', phaseWeeks: { gpp: 3, power: 4, speed: 3, conversion: 2 }, sessionDays: 5,
+    equip: Array.from(equipment, (e) => e.id), available: engine.CURATED, cond: { perWeek: 1, venue: 'both', focus: 'auto', metcon: 'none' }, deload: { mode: 'none' },
+  };
+  const plans = roster.map((s) => [s, engine.generate(s, cfg, { team: roster })]);
+
+  // Every single athlete must produce a unique Week-1 resistance signature (lifts + set×rep schemes)
+  const w1Signatures = plans.map(([, p]) =>
+    p.days.filter((d) => d.week === 1).map((d) => d.sessionType + ':' + d.rows.filter((r) => r.liftId).map((r) => `${r.liftId}[${r.dose}]`).join(',')).join('|')
+  );
+  assert.equal(new Set(w1Signatures).size, roster.length, 'every athlete must receive a distinct resistance prescription');
+
+  // Football winger gets 3-lower-day split (with lowerUnilateral), pause_squat 5×6, and landmine/pause_bench upper day
+  const [, fbPlan] = plans[3];
+  assert.equal(fbPlan.blueprint.splitMode, 'lower_priority');
+  assert.ok(fbPlan.days.some((d) => d.sessionType === 'lowerUnilateral'));
+  const fbGppLower = days(fbPlan, 'gpp')[0];
+  assert.equal(row(fbGppLower, 'pause_squat').dose, '5×6');
+  assert.ok(row(days(fbPlan, 'gpp', 'pushPower')[0], 'explosive_landmine_press'));
+
+  // Heavy push-overloaded center gets 1-push-2-pull split (pullHorizontal), box_squat 6×3 + squat_jump contrast + deadlift co-main
+  const [cStudent, cPlan] = plans[2];
+  assert.equal(cPlan.blueprint.splitMode, 'pull_rebalance');
+  const pullHoriz = cPlan.days.find((d) => d.sessionType === 'pullHorizontal');
+  assert.ok(pullHoriz && row(pullHoriz, 'barbell_row') && row(pullHoriz, 'cable_row'));
+  const cGppLower = days(cPlan, 'gpp')[0];
+  assert.equal(row(cGppLower, 'box_squat').dose, '6×3');
+  assert.ok(row(cGppLower, 'barbell_squat_jump'));
+  assert.ok(row(cGppLower, 'deadlift'));
+
+  // Tall youth foundation athlete gets box_squat 4×8 + zercher_squat 3×8, no rack_quarter_squat, and double core
+  const [, ythPlan] = plans[4];
+  assert.equal(ythPlan.blueprint.fvMode, 'structural_foundation');
+  assert.equal(row(days(ythPlan, 'gpp')[0], 'box_squat').dose, '4×8');
+  assert.equal(row(days(ythPlan, 'gpp')[0], 'zercher_squat').dose, '3×8');
+  assert.ok(ythPlan.days.every((d) => !row(d, 'rack_quarter_squat')));
+
+  // Female volleyball outside hitter gets peak_undulating, -30% high-jump-load deload on elastic, and overhead-friendly straight_arm_pulldown
+  const [, fVbPlan] = plans[5];
+  assert.equal(fVbPlan.blueprint.fvMode, 'peak_undulating');
+  assert.equal(days(fVbPlan, 'gpp', 'elastic')[0].drop, 0.3);
+  assert.ok(row(days(fVbPlan, 'gpp', 'pull')[0], 'straight_arm_pulldown'));
+
+  // Newly unlocked lifts (e.g. pause_squat, barbell_row) scale cleanly via Prilepin when sets×reps are edited
+  const pauseRow = row(fbGppLower, 'pause_squat');
+  const w5x6 = pauseRow.weight;
+  assert.ok(engine.editTraditional(roster[3], fbGppLower, pauseRow, 3, 3));
+  assert.ok(pauseRow.weight > w5x6);
+
+  // Strict no-cross-region and split-squat mutual exclusion still hold across all 6 individualized 12-week plans
+  for (const [, p] of plans) {
+    for (const d of p.days) {
+      const splitCount = d.rows.filter((r) => engine.SPLIT_SQUAT_FAMILY.has(r.exerciseId)).length;
+      assert.ok(splitCount <= 1, `${p.blueprint.sportLabel} ${d.dateStr} split-squat count=${splitCount}`);
+      for (const r of d.rows.filter((r) => r.liftId)) {
+        const e = exercises.find((x) => x.id === r.liftId);
+        assert.ok(!(['lower', 'lowerUnilateral', 'elastic'].includes(d.sessionType) && e.tags.includes('上肢')), `${d.sessionType} had upper lift ${r.liftId}`);
+        if (!(d.sessionType === 'pull' && ['power_clean', 'hang_power_clean'].includes(r.liftId))) {
+          assert.ok(!(['pushPower', 'pushStrength', 'pull', 'pullHorizontal'].includes(d.sessionType) && e.tags.includes('下肢')), `${d.sessionType} had lower lift ${r.liftId}`);
+        }
+      }
+    }
+  }
+});

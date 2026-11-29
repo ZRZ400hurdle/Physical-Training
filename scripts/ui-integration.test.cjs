@@ -32,7 +32,7 @@ function makeTeamHarness() {
   return h;
 }
 
-test('student modal & detail support floor/hang clean split, 60% snatch default, and 5D typing', () => {
+test('student modal & detail support floor/hang clean split, 60% snatch default, 5D typing, and individualized UI blueprints', () => {
   const h = makeTeamHarness();
   h.run(`renderStudents(); renderAnalysis();`);
   const detail = h.get('#studentDetail').innerHTML;
@@ -42,8 +42,26 @@ test('student modal & detail support floor/hang clean split, 60% snatch default,
   assert.match(detail, /五维 24 型体能分型/);
   assert.match(detail, /01 弹性力量赤字型/);
   assert.match(detail, /07 前链伸膝主导型/);
+  assert.match(h.get('#analysisArea').innerHTML, /个体化抗阻与周期定制蓝图/);
 
-  h.run(`openStudentModal('s1'); $('#f_hangClean').value='92'; $('#f_cleanVariant').value='hang'; saveStudent();`);
+  // Generate plans for all 3 athletes in UI and verify their resistance structures & blueprints differ
+  h.run(`
+    state.selectedId = 's1'; generatePlan(); var p1 = currentPlan();
+    state.selectedId = 's2'; generatePlan(); var p2 = currentPlan();
+    state.selectedId = 's3'; generatePlan(); var p3 = currentPlan();
+  `);
+  assert.equal(h.run('p1.blueprint.fvMode'), 'force_deficit');
+  assert.equal(h.run('p2.blueprint.fvMode'), 'velocity_deficit');
+  assert.equal(h.run('p2.blueprint.splitMode'), 'pull_rebalance');
+  assert.match(h.get('#planPreview').innerHTML, /个体化定制蓝图/);
+  const sig1 = h.run(`p1.days.filter(d=>d.week===1).map(d=>d.sessionType+':'+d.rows.filter(r=>r.liftId).map(r=>r.liftId+'@'+r.dose).join(',')).join('|')`);
+  const sig2 = h.run(`p2.days.filter(d=>d.week===1).map(d=>d.sessionType+':'+d.rows.filter(r=>r.liftId).map(r=>r.liftId+'@'+r.dose).join(',')).join('|')`);
+  const sig3 = h.run(`p3.days.filter(d=>d.week===1).map(d=>d.sessionType+':'+d.rows.filter(r=>r.liftId).map(r=>r.liftId+'@'+r.dose).join(',')).join('|')`);
+  assert.notEqual(sig1, sig2);
+  assert.notEqual(sig2, sig3);
+  assert.notEqual(sig1, sig3);
+
+  h.run(`state.selectedId = 's1'; openStudentModal('s1'); $('#f_hangClean').value='92'; $('#f_cleanVariant').value='hang'; saveStudent();`);
   assert.equal(h.run('selectedStudent().hangClean'), 92);
   assert.equal(h.run('selectedStudent().cleanVariant'), 'hang');
 });

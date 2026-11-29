@@ -191,11 +191,16 @@ function validateState(input){
         w.days.forEach(function(d){object(d,'日期格');text(d.date,'日历日期');text(d.label,'日历内容');});
       });
     }
-    if([5,6,7,TrainingEngine.VERSION].includes(p.engineVersion)){
+    if([5,6,7,8,TrainingEngine.VERSION].includes(p.engineVersion)){
       array(p.conditioning,'独立专项体能',64);
       p.conditioning.forEach(function(r){object(r,'独立专项体能');strings(r,['name','dateStr','weekday','dose','intensity','rest','note'],'独立专项体能');numbers(r,['week'],'独立专项体能');});
       array(p.specialtySchedule,'专项安排快照',1000);
       p.specialtySchedule.forEach(function(r){object(r,'专项安排快照');strings(r,['day','content','level'],'专项安排快照');numbers(r,['minutes'],'专项安排快照');});
+    }
+    if(p.blueprint!=null){
+      object(p.blueprint,'个体化处方蓝图');
+      strings(p.blueprint,['fvMode','fvLabel','splitMode','splitLabel','chainBias','vectorBias','leverProfile','upperBalance','sportLabel'],'个体化处方蓝图');
+      if(p.blueprint.pillars!=null){array(p.blueprint.pillars,'蓝图要点',20);p.blueprint.pillars.forEach(function(x){text(x,'蓝图要点');});}
     }
     p.days.forEach(function(d){
       object(d,'训练日');
@@ -560,7 +565,7 @@ $('#studentList').addEventListener('click',function(e){
   const del = e.target.closest('[data-del]');
   if(del){ e.stopPropagation(); deleteStudent(del.dataset.del); return; }
   const card = e.target.closest('.student-card');
-  if(card){ state.selectedId = card.dataset.id; saveState(); renderStudents(); renderOverview(); fillRpeStudents(); toast('已选中 '+selectedStudent().name); }
+  if(card){ state.selectedId = card.dataset.id; saveState(); renderStudents(); renderOverview(); renderAnalysis(); fillRpeStudents(); toast('已选中 '+selectedStudent().name); }
 });
 
 /* ---------------- 周期配置 ---------------- */
@@ -628,30 +633,34 @@ function renderOverview(){
   renderCoach();
 }
 
-/* ---------------- 优缺点诊断 ---------------- */
+/* ---------------- 优缺点诊断与个体化处方蓝图 ---------------- */
 function analyzeStudent(s){
  const t=typingOf(s);
- const p=TrainingEngine.profile(Object.assign({},s,{typingAdjust:t?t.adjust:null}));
+ const enriched=Object.assign({},s,{typingAdjust:t?t.adjust:null});
+ const p=TrainingEngine.profile(enriched);
+ const bp=TrainingEngine.buildBlueprint(enriched,p,t,{reference:state.reference,sessionDays:state.sessionDays});
  const weak=p.deficits.map(function(k){return {key:k,text:'补强优先：'+TrainingEngine.FOCUS[k][0]};}).concat(p.warnings.map(function(t){return {key:'profile',text:t};}));
- const strong=['项目 '+(s.specialty||'篮球')+' / 位置 '+(s.position||'待确认')+'；依据训练年限与技术熟练度安排'];
+ const strong=['项目 '+(s.specialty||'篮球')+' / 位置 '+(s.position||'待确认')+'；依据训练年限与技术熟练度定制抗阻结构'];
  if(t)t.dims.filter(function(d){return d.code;}).forEach(function(d){(d.exact?strong:weak).push(d.exact?'五维分型 '+d.code+' '+d.name+'：'+d.portrait:{key:'typing',text:'维度'+d.dim+'接近 '+d.code+' '+d.name+'（未完全达阈值）'});});
  if(t&&t.complete<5)weak.push({key:'typing',text:'五维分型缺数据：'+t.dims.filter(function(d){return !d.code;}).map(function(d){return '维度'+d.dim+'（'+d.missing.join('/')+'）';}).join('；')});
  ['vj','sprint30','agility'].forEach(function(k){if(num(s[k])) strong.push(({vj:'纵跳',sprint30:'30m',agility:'5-10-5折返（不是505）'})[k]+'：'+s[k]+'；同协议复测后判断变化');});
  if((s.exerciseHolds||[]).length)weak.push({key:'holds',text:'疼痛反馈暂停动作：'+s.exerciseHolds.map(exName).join('、')+'；请教练确认恢复后再解除'});
  if(s.goals)weak.push({key:'goal',text:'教练/运动员目标：'+s.goals});
- return {weak:weak,strong:strong,profile:p,typing:t?{code:t.code,dims:t.dims,notes:t.adjust.notes}:null};
+ return {weak:weak,strong:strong,profile:p,blueprint:bp,typing:t?{code:t.code,dims:t.dims,notes:t.adjust.notes}:null};
 }
 function renderAnalysis(){
   const s=selectedStudent();
   if(!s){ $('#analysisArea').innerHTML='<div class="empty"><div class="big">◌</div>请先选择学生</div>'; return null; }
   const a=analyzeStudent(s);
+  const bpHtml=a.blueprint?'<div class="analysis-box strong" style="margin-bottom:12px"><h5 style="color:var(--primary-dark)">◆ 个体化抗阻与周期定制蓝图（不同运动员生成不同动作与组次）</h5><ul>'+a.blueprint.pillars.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'';
   $('#analysisArea').innerHTML =
-    '<div class="flex-wrap" style="margin-bottom:15px"><span class="tag orange">'+esc(s.name)+'</span><span class="tag">'+esc(s.specialty||'篮球')+'</span><span class="tag purple">'+esc(studentLevel(s))+'</span><span class="tag gray">'+esc(s.position||'位置未填')+'</span></div>'+
+    '<div class="flex-wrap" style="margin-bottom:15px"><span class="tag orange">'+esc(s.name)+'</span><span class="tag">'+esc(s.specialty||'篮球')+'</span><span class="tag purple">'+esc(studentLevel(s))+'</span><span class="tag gray">'+esc(s.position||'位置未填')+'</span>'+(a.blueprint?'<span class="tag green">'+esc(a.blueprint.splitLabel.split(' · ')[0])+'</span>':'')+'</div>'+
+    bpHtml+
     '<div class="grid g2">'+
       '<div class="analysis-box weak"><h5 style="color:var(--primary-dark)">◆ 主要弱点</h5><ul>'+a.weak.map(function(w){ return '<li>'+esc(w.text)+'</li>'; }).join('')+'</ul></div>'+
       '<div class="analysis-box strong"><h5 style="color:var(--green)">◆ 现有优点</h5><ul>'+a.strong.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul></div>'+
     '</div>'+
-    '<div class="hint" style="margin-top:13px;line-height:1.8">体测须按同协议、同动作幅度和日期比较；不以跨动作重量比诊断功率缺陷。各周期保留综合素质，通过剂量与侧重变化；辅助项依据RIR和完成记录定重。</div>';
+    '<div class="hint" style="margin-top:13px;line-height:1.8">体测须按同协议、同动作幅度和日期比较；系统按五维分型、前后链与推拉结构、体型杠杆及专项位置差异化定制周课表、主辅项动作与组次曲线。</div>';
   return a;
 }
 
@@ -765,8 +774,9 @@ function renderPlan(){
  const v4=TrainingEngine.currentPolicy(p);
  const warnings=(p.warnings||[]).concat(p.engineVersion===TrainingEngine.VERSION?[]:['这是历史版计划：原始内容保留；重新生成可使用新版规则']);
  const typingLine=p.typing?'<br><b>五维分型 '+esc(p.typing.code)+'</b>：'+p.typing.dims.filter(function(d){return d.code;}).map(function(d){return esc(d.code+' '+d.name+(d.exact?'':'（接近）'));}).join('、')+(p.typing.adjust&&p.typing.adjust.notes.length?'<br>配套：'+p.typing.adjust.notes.map(esc).join('；'):''):'';
+ const bpLine=p.blueprint&&p.blueprint.pillars?'<br><b>个体化定制蓝图</b>：'+p.blueprint.pillars.map(esc).join(' ｜ '):'';
  const clusterLine=p.clusterPlan&&p.clusterPlan.lifts.length?'<br><b>预设群聚1×15</b>：'+p.clusterPlan.lifts.map(exName).map(esc).join('、')+' · 单次间歇默认'+esc(p.clusterPlan.rest)+' s，按实时心率延长 · 共'+esc(p.clusterPlan.rows)+'处':'';
- $('#planPreview').innerHTML='<div class="rule-banner">'+esc(TrainingEngine.RULES)+typingLine+clusterLine+(warnings.length?'<br>'+warnings.map(esc).join('<br>'):'')+'</div>'+renderWeekPreview(p)+renderConditioning(p)+p.days.map(function(d,di){
+ $('#planPreview').innerHTML='<div class="rule-banner">'+esc(TrainingEngine.RULES)+bpLine+typingLine+clusterLine+(warnings.length?'<br>'+warnings.map(esc).join('<br>'):'')+'</div>'+renderWeekPreview(p)+renderConditioning(p)+p.days.map(function(d,di){
   return '<div class="day-card"><div class="day-head"><div class="t">第'+esc(d.week)+'周 '+esc(d.dateStr)+' '+esc(d.weekday)+' · '+esc(d.title)+' · '+esc(d.phaseName)+(d.blockName?' · '+esc(d.blockName):'')+'</div>'+(v4&&d.status!=='locked'&&d.status!=='completed'?(!d.started&&d.rows.some(function(r){return r.olySwitch;})?'<button class="btn sm" data-start="'+di+'">按传统组开始</button>':'')+'<button class="btn sm" data-struct="'+di+'">计划组次</button>':'')+'<button class="btn sm" data-lock="'+di+'">'+(d.status==='locked'?'解除锁定':'锁定本课')+'</button></div><div class="hint">'+(!p.conditioning&&d.specialty?'专项：'+esc(d.specialty)+' · ':'')+esc(d.rationale||'')+'</div><div class="day-body">'+d.rows.map(function(r,ri){
    const mutable=TrainingEngine.mutable(d,r),dual=v4&&mutable&&TrainingEngine.DUAL.includes(r.liftId)&&r.olySwitch;
    const modes=dual?'<div class="oly-opts">'+[['cluster15','群聚1×15'],['trad3','传统3×3'],['trad5','传统3×5']].map(function(x){return '<button type="button" class="oly-chip" data-day="'+di+'" data-row="'+ri+'" data-set="'+x[0]+'" aria-pressed="'+(r.struct.type==='cluster'?x[0]==='cluster15':r.struct.preset!=='custom'&&x[0]===(r.struct.reps===5?'trad5':'trad3'))+'">'+x[1]+'</button>';}).join('')+'</div>'+(r.modeSource==='preview'?'<div class="hint">群聚预览；新课开始时恢复传统，做群聚请本课重新确认。</div>':r.modeSource==='plan'?'<div class="hint">生成计划时预设的群聚组：单次间歇默认'+esc(r.struct.intraRest||15)+' s，心率超上限自动延长；可点下方按钮实时监控。</div>':''):'';
@@ -1219,6 +1229,7 @@ function planSheets(p){
  const calendar=[['周次','阶段','分期','周一','周二','周三','周四','周五','周六','周日']].concat((p.calendar||[]).map(function(w){return [w.week,w.phaseName,w.blockName].concat(w.days.map(function(d){return d.date+' '+d.label;}));}));
  const overview=[[{__title:'专项体能训练 · 周期化计划'}],['运动员',p.studentName,'专项',s.specialty||'篮球','位置',s.position||'—'],['教练',state.coach.name||'—','生成时间',p.createdAt],['引擎版本',p.engineVersion||'历史版'],['规则',TrainingEngine.RULES],['专项侧重',p.profile?p.profile.focus:'历史记录'],['负荷原则','优先本动作实测或同动作记录；缺失时由相关动作估算e1RM，无参考时用轻量/减载/自重起步。按实际RPE和完成质量更新，功率项仍有独立输出门槛。'],['群聚心率',clusterHRPhrase(s)],['限制',s.restrictions||s.notes||'—']];
  (p.warnings||[]).forEach(function(w){overview.push(['提示',w]);});
+ if(p.blueprint&&p.blueprint.pillars){overview.push(['个体化定制蓝图',p.blueprint.pillars.join('；')]);}
  if(p.typing){overview.push(['五维分型',p.typing.code]);p.typing.dims.forEach(function(d){overview.push(['维度'+d.dim+' '+d.title,d.code?d.code+' '+d.name+(d.exact?'':'（接近）')+'：'+d.portrait:'数据不足：缺 '+d.missing.join('、')]);});(p.typing.adjust.notes||[]).forEach(function(n){overview.push(['分型配套',n]);});}
  if(p.clusterPlan&&p.clusterPlan.lifts.length)overview.push(['预设群聚1×15',p.clusterPlan.lifts.map(exName).join('、')+'；单次间歇默认'+p.clusterPlan.rest+' s，按实时心率延长；下次负荷按RPE+心率调控']);
  const daily=[['阶段','分期','周','日期','主题','板块','动作','组次','计划%1RM','1RM/e1RM参考值','初始负荷依据','目标RPE','计划首组公斤数','当前首组公斤数','强度/重量','单位','间歇','依据/要点','状态','实际重量','实际组数','实际最低次数','实际RPE','首组RIR','功率损失%','负荷来源','排课理由']];

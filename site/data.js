@@ -46,7 +46,7 @@ const EX_RAW = [
   ['snatch_pull','抓举拉','奥举爆发','奥举,抓举,髋,最大力量','宽握超负荷拉，强化抓举背链与伸展功率','barbell','snatch_deadlift|rdl','snatch'],
   ['kb_swing','壶铃摆动','奥举爆发','爆发,髋,体能,代谢,全身','髋部铰链发力而非手臂上抬，顶端臀部收紧，保持背部中立','kb','kb_deadlift|hip_thrust','kb_clean|db_snatch'],
   ['db_snatch','哑铃抓举','奥举爆发','爆发,单侧,全身,代谢,速度','单手将哑铃从地面加速拉至头顶，髋部驱动，接住时锁定','db','kb_swing|db_row','snatch'],
-  ['kb_clean','壶铃高翻','奥举爆发','爆发,全身,代谢,力量','壶铃贴身上翻至架位，腕部放松，避免撞击前臂','kb','kb_swing|kb_deadlift','power_clean'],
+  ['kb_clean','壶铃高翻','奥举爆发','爆发,全身,代谢,力量','单手将壶铃贴身上翻至前架位，腕部中立避免砸前臂；按单手壶铃重量记录','kb','kb_swing|kb_deadlift','hang_power_clean|power_clean'],
   ['turkish_getup','土耳其起立','奥举爆发','核心,稳定,单侧,肩,活动度','分段起身，壶铃始终垂直，眼随铃走，全程控制','kb','side_plank|pallof_press','kb_clean'],
   ['rocket_push','火箭推','奥举爆发','上肢,推,爆发,速度,全身','借力推+挺举组合的连续爆发上推，强调下肢驱动与快速锁定','barbell','push_press|ohp','split_jerk'],
   ['thruster','杠铃深蹲推举','奥举爆发','爆发,全身,体能,代谢,下肢','前蹲起身顺势上推，一次发力完成，节奏连贯','barbell','rocket_push|goblet_squat','split_jerk'],
@@ -57,8 +57,8 @@ const EX_RAW = [
   ['pistol_squat','单腿深蹲','蹲类','下肢,单侧,稳定,力量,平衡','单腿下蹲至最低，另一腿前伸，控制离心不塌腰','body','db_split_squat|step_up','bulgarian_split_squat'],
   ['box_squat','箱蹲','蹲类','下肢,蹲,髋,最大力量,速度','坐箱不放松，保持张力，臀部后引，可配合负荷停顿发展启动力','barbell,rack,box','goblet_squat|back_squat','pause_squat|quarter_squat'],
   ['quarter_squat','1/4蹲','蹲类','下肢,蹲,最大力量,速度','只下蹲至约1/4幅度，可超载重量，强化底部以上发力与膝踝刚度','barbell,rack','box_squat|squat_jump','back_squat'],
-  ['pause_squat','暂停蹲','蹲类','下肢,蹲,最大力量,稳定','底部停顿2–3秒消除牵张反射，强化底部力量与姿势控制','barbell,rack','box_squat|goblet_squat','front_squat'],
-  ['zercher_squat','泽奇蹲','蹲类','下肢,蹲,核心,最大力量','杠置于肘窝，躯干直立，对核心与上背要求高，适合基础力量补充','barbell','goblet_squat|front_squat','back_squat'],
+  ['pause_squat','暂停蹲','蹲类','下肢,蹲,最大力量,稳定','底部停顿2–3秒彻底消除牵张反射借力，专门针对弹性力量赤字型强化纯肌肉向心起始力与姿势控制；按杠铃总重记录','barbell,rack','box_squat|goblet_squat','front_squat|back_squat'],
+  ['zercher_squat','泽奇蹲','蹲类','下肢,蹲,核心,最大力量','杠置于肘窝抱紧胸前，躯干自然直立抗屈曲，减轻长杠杆腰椎剪切力并强化前侧核心与上背刚性；按杠铃总重记录','barbell','goblet_squat|front_squat','back_squat'],
   ['goblet_squat','高脚杯蹲','蹲类','下肢,蹲,活动度,基础','抱壶铃/哑铃于胸前，作为活动度与动作模式教学工具','kb','air_squat','front_squat'],
   ['air_squat','自重深蹲','蹲类','下肢,蹲,基础,活动度','双臂前平举配平，全脚掌着地，蹲至髋低于膝','body','','goblet_squat'],
   ['reverse_lunge','杠铃后撤箭步蹲','蹲类','下肢,单侧,稳定,力量','颈后稳扛杠铃向后迈步，前脚全掌蹬回站立，膝盖不内扣；默认按杠铃总重记录，可降阶为哑铃后撤箭步蹲','barbell','db_reverse_lunge|air_squat','weighted_step_up|bulgarian_split_squat'],
@@ -92,10 +92,10 @@ const EX_RAW = [
   /* ---------------- 推类 ---------------- */
   ['push_press','借力推','推类','上肢,推,爆发,最大力量','下肢蹬地传导力量，减少纯手臂推举，发展爆发上推','barbell','ohp|pushup','push_press_behind_neck'],
   ['ohp','站姿肩推','推类','上肢,推,最大力量,核心','核心收紧，避免腰椎代偿，杠路垂直','barbell','db_shoulder_press|pushup','push_press'],
-  ['db_shoulder_press','哑铃肩推','推类','上肢,推,力量,稳定','哑铃路径自然，肩胛稳定，避免耸肩','db','pushup','ohp'],
-  ['incline_bench','上斜卧推','推类','上肢,推,最大力量','凳面30–45度，重点发展上胸与肩前束','barbell,bench','db_bench|pushup','bench_press'],
-  ['db_bench','哑铃卧推','推类','上肢,推,最大力量,稳定','哑铃路径可控，肩关节活动更自然，可作为卧推辅助','db,bench','pushup','bench_press'],
-  ['pause_bench','暂停卧推','推类','上肢,推,最大力量,稳定','杠触胸停顿1–2秒，消除反弹，强化起始推力','barbell,bench','db_bench|pushup','bench_press'],
+  ['db_shoulder_press','哑铃肩推','推类','上肢,推,力量,稳定','允许肩胛骨沿自然上回旋轨迹运动，比固定直杠更契合排球等过顶挥臂项目；按每手哑铃重量记录','db','landmine_press|pushup','ohp'],
+  ['incline_bench','上斜卧推','推类','上肢,推,最大力量','凳面30–45度，重点发展上胸与锁骨部前向对抗推力；按杠铃总重记录','barbell,bench','db_bench|pushup','bench_press'],
+  ['db_bench','哑铃卧推','推类','上肢,推,最大力量,稳定','哑铃路径可控，肩关节活动更自然，兼顾单侧抗旋稳定；按每手重量记录','db,bench','pushup','bench_press'],
+  ['pause_bench','暂停卧推','推类','上肢,推,最大力量,稳定','杠触胸停顿1–2秒消除胸廓反弹，强化篮下卡位与护球推离的静态起始发力率；按杠铃总重记录','barbell,bench','db_bench|pushup','bench_press'],
   ['dip','双杠臂屈伸','推类','上肢,推,力量,自重','躯干直立练三头，前倾练胸，肩部不适时减量','body','pushup','bench_press'],
   ['pushup','俯卧撑','推类','上肢,推,基础,自重','身体成直线，肩胛稳定，可作热身或体能循环','body','knee_pushup','dip|db_bench'],
   ['knee_pushup','跪姿俯卧撑','推类','上肢,推,基础,自重','膝部着地，身体成直线，控制离心','body','','pushup'],
@@ -602,7 +602,7 @@ const REFERENCES = [
   },
   {
     "t": "E25 · Morin JB & Samozino P. Interpreting Power-Force-Velocity Profiles for Individualized and Specific Training · Int J Sports Physiol Perform 2016 · DOI 10.1123/ijspp.2015-0638；Jiménez-Reyes P et al. · Front Physiol 2017 · DOI 10.3389/fphys.2016.00677",
-    "k": "针对力-速曲线失衡（力量赤字 vs 速度/RFD滞后）以及发力矢量偏置进行个体化侧重，有助于缩小短板并提升跳跃表现，支持五维分型在不改动主课框架下调整补强与跳跃侧重。 适用边界：分型阈值受测试协议与队内样本影响，后续重复研究效应不一，应随复测动态更新。"
+    "k": "针对力-速曲线失衡（力量赤字型采用高负荷肌力导向处方 vs 速度/RFD滞后型采用低容量快速发力与弹道对比处方）以及发力矢量偏置进行个体化抗阻定制，显著优于全队套用同一模板的固定训练组。 适用边界：分型阈值受测试协议与队内样本影响，应随阶段复测动态刷新处方。"
   },
   {
     "t": "E26 · Suchomel TJ, Nimphius S, Stone MH. The Importance of Muscular Strength in Athletic Performance · Sports Med 2016 · DOI 10.1007/s40279-016-0486-0；Suchomel TJ, Comfort P, Lake JP. Weightlifting Derivatives · Strength Cond J 2017 · DOI 10.1519/SSC.0000000000000275",
@@ -627,5 +627,9 @@ const REFERENCES = [
   {
     "t": "E31 · Taylor JB et al. Activity Demands During Multi-Directional Team Sports: A Systematic Review · Sports Med 2017 · DOI 10.1007/s40279-017-0772-5；Escamilla RF et al. · Clin Biomech 2010 · DOI 10.1016/j.clinbiomech.2009.11.003；McGill SM. Core Training: Evidence Translating to Better Performance and Injury Prevention · Strength Cond J 2010 · DOI 10.1519/SSC.0b013e3181df4521",
     "k": "篮球、排球与足球包含大量侧向滑步、切入变向与身体接触对抗；哥萨克深蹲、侧箭步蹲、侧向登阶及抗阻侧滑步强化额状面髋外展/内收控制，而抗伸展、抗侧屈（单侧负重走）与抗旋转三维核心刚性减少上下肢力传导泄漏。 适用边界：额状面抗阻动作受髋踝活动度制约，须从可控深度与轻负荷渐进。"
+  },
+  {
+    "t": "E32 · Suchomel TJ, Nimphius S, Bellon CR, Stone MH. The Importance of Muscular Strength: Training Considerations · Sports Med 2018 · DOI 10.1007/s40279-018-0862-z；Contreras B et al. Force-Vector Theory: Barbell Hip Thrust vs Front Squat · J Strength Cond Res 2017 · DOI 10.1519/JSC.0000000000001510",
+    "k": "不同相对力量水平、四肢杠杆比例、前后链比率与上下肢推拉结构的运动员需要差异化的抗阻动作选择、组次强度曲线与周课次分配（如推力过载型加密水平拉与肩胛稳定、下肢力量赤字与足球冲刺型加密下肢单侧与后链课次、垂直/水平矢量偏置差异化选用蹲类与臀推）。 适用边界：个体化排课属于综合决策规则而非单一固定公式，临场仍须依据RPE与动作速度动态微调。"
   }
 ];

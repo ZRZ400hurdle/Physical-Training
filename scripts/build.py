@@ -90,7 +90,8 @@ OFFLINE_PWA_JS = """/* =========================================================
 
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('./sw.js').then(function(){
+      navigator.serviceWorker.register('./sw.js').then(function(reg){
+        if(reg && reg.update) reg.update();
         updateOnlineBadge(true);
       }).catch(function(){});
     });
@@ -126,16 +127,13 @@ self.addEventListener('activate', (e) => {{
 self.addEventListener('fetch', (e) => {{
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
-    caches.match(e.request).then((cached) => {{
-      const net = fetch(e.request).then((res) => {{
-        if (res && res.ok) {{
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
-        }}
-        return res;
-      }}).catch(() => cached || caches.match('./index.html'));
-      return cached || net;
-    }})
+    fetch(e.request, {{ cache: 'no-cache' }}).then((res) => {{
+      if (res && res.ok) {{
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+      }}
+      return res;
+    }}).catch(() => caches.match(e.request).then((cached) => cached || caches.match('./index.html')))
   );
 }});
 """
@@ -202,7 +200,7 @@ def outputs():
     manifest = json.dumps({
         'name': '专项体能训练工作台（独立离线/线上版）',
         'short_name': '体能工作台',
-        'description': '支持篮球/排球/足球多向横移对抗、普列平全动作组次换算、五维24型体能分型、群聚组心率+RPE双调控与减速防伤的体能训练工作台（本机存储，断网可用）',
+        'description': '支持五维24型与专项位置驱动的深度个体化抗阻定制、普列平全动作组次换算、群聚组心率+RPE双调控与多向减速防伤的体能训练工作台（本机存储，断网可用）',
         'start_url': './index.html',
         'scope': './',
         'display': 'standalone',
