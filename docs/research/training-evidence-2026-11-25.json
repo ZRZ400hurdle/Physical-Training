@@ -307,7 +307,7 @@
       "doi": "10.1186/s13102-026-02011-1",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13783856/",
       "populationAndDesign": "37名训练有素的男性青少年排球运动员，4周、每周3次；不稳定外加约10%体重与无附加负荷及对照比较",
-      "finding": "两种跳跃训练均改善部分摸高和平衡表现，附加不稳定负荷的额外优势有限；支持保留常规跳跃，并按能力考虑进阶。",
+      "finding": "两种跳跃训练均改善部分纵跳高度和平衡表现，附加不稳定负荷的额外优势有限；支持保留常规跳跃，并按能力考虑进阶。",
       "limit": "短周期、小样本、回顾性注册；不能把不稳定负荷或每周3次跳课设为所有排球运动员默认，也不能直接验证本工具的技术课跳次阈值。",
       "rules": [
         "volleyball_jump_emphasis",
@@ -359,7 +359,7 @@
       "verified": "Crossref API 与 J Sports Sci 2024;42(7):638-645 核对（2026-11-29）",
       "populationAndDesign": "39名青少年男子手球运动员，8周赛季中水平减速训练RCT",
       "finding": "8周水平减速训练显著改善CMJ纵跳、505变向与反复冲刺表现。",
-      "limit": "小样本青少年手球人群且未直接报告损伤结局，外推成年篮球/扣篮需按恢复控制剂量。",
+      "limit": "小样本青少年手球人群且未直接报告损伤结局，外推成年篮/排/足人群需按恢复控制剂量。",
       "rules": [
         "deceleration_progression"
       ]
@@ -463,6 +463,78 @@
       "rules": [
         "sayers_power_typing",
         "cluster_hr_rpe_regulation"
+      ]
+    },
+    {
+      "id": "E28",
+      "class": "research",
+      "title": "Andersen V et al. Muscle Activation and Strength in Squat and Bulgarian Squat on Stable and Unstable Surface",
+      "year": 2014,
+      "doi": "10.1055/s-0034-1382016",
+      "relatedDois": [
+        "10.1519/JSC.0000000000001096",
+        "10.1519/JSC.0000000000003727"
+      ],
+      "url": "https://doi.org/10.1055/s-0034-1382016",
+      "verified": "Crossref API 与 PubMed 核对 IJSM 2014;35(14):1196-1202、Speirs JSCR 2016;30(2):386-392 及 Helme JSCR 2022;36(7):1781-1787（2026-11-29）",
+      "populationAndDesign": "有训练经验男性6RM对照与英式橄榄球5周单双侧蹲RCT",
+      "finding": "杠铃保加利亚分腿蹲6RM约为双腿背蹲6RM的64.2%（前腿承重84.4%垂直GRF），单侧分腿蹲训练与双侧背蹲在单腿力量、冲刺与505变向上迁移相当；支持以背蹲1RM约61.5%作杠铃保加利亚蹲e1RM基准，并禁止与原地分腿蹲同课叠加。",
+      "limit": "比例受后脚高度与躯干倾角影响，首课须按RIR校准，平衡受限或缺杠铃时降阶为哑铃。",
+      "rules": [
+        "barbell_unilateral_load",
+        "split_squat_mutual_exclusion"
+      ]
+    },
+    {
+      "id": "E29",
+      "class": "research",
+      "title": "Ebben WP et al. Using Squat Testing to Predict Training Loads for the Deadlift, Lunge, Step-Up, and Leg Extension Exercises",
+      "year": 2008,
+      "doi": "10.1519/JSC.0b013e31818747c9",
+      "relatedDoi": "10.1519/JSC.0000000000003055",
+      "url": "https://doi.org/10.1519/JSC.0b013e31818747c9",
+      "verified": "Crossref API 与 PubMed 核对 JSCR 2008;22(6):1947-1949 及 Appleby et al. JSCR 2019;33(S1):S36-S44（2026-11-29）",
+      "populationAndDesign": "NCAA运动员6RM多元回归与8周70–90%单侧1RM杠铃登阶对比背蹲RCT",
+      "finding": "深蹲成绩可预测杠铃登阶与箭步蹲训练负荷，70–90%单侧1RM杠铃登阶具有高单侧峰值地面反作用力并有效改善力量与变向；结合教练实践基准（背蹲155 kg时4×4杠铃登阶100 kg）与普列平表84%强度，设定杠铃登阶e1RM≈0.77×背蹲1RM、杠铃后撤箭步蹲≈0.60×背蹲1RM。",
+      "limit": "预测负荷高度依赖箱高（推荐膝约90°）且严禁后腿蹬地借力。",
+      "rules": [
+        "barbell_step_up_load",
+        "prilepin_set_rep_scaling"
+      ]
+    },
+    {
+      "id": "E30",
+      "class": "research",
+      "title": "Suchomel TJ, Comfort P, Stone MH. Weightlifting Pulling Derivatives: Rationale for Implementation and Application",
+      "year": 2015,
+      "doi": "10.1007/s40279-015-0314-y",
+      "url": "https://doi.org/10.1007/s40279-015-0314-y",
+      "verified": "Crossref API 核对 Sports Medicine 2015;45(6):823-839（2026-11-29）",
+      "populationAndDesign": "举重拉类衍生动作生物力学与负荷处方综述",
+      "finding": "省去接杠环节的杠铃高拉消除翻腕接杠限制，可在85–110%+高翻1RM区间覆盖速度力量至力量速度带；支持杠铃高拉以高翻1RM为同基准（与高翻一致或低次数处方+2.5 kg），组次变动时按普列平表联动换算。",
+      "limit": "拉高或三伸展速度显著下降时立即减重。",
+      "rules": [
+        "high_pull_clean_parity"
+      ]
+    },
+    {
+      "id": "E31",
+      "class": "research",
+      "title": "Taylor JB et al. Activity Demands During Multi-Directional Team Sports: A Systematic Review",
+      "year": 2017,
+      "doi": "10.1007/s40279-017-0772-5",
+      "relatedDois": [
+        "10.1016/j.clinbiomech.2009.11.003",
+        "10.1519/SSC.0b013e3181df4521"
+      ],
+      "url": "https://doi.org/10.1007/s40279-017-0772-5",
+      "verified": "Crossref API 核对 Sports Med 2017;47(12):2533-2551、Escamilla Clin Biomech 2010 与 McGill SCJ 2010（2026-11-29）",
+      "populationAndDesign": "篮球、足球等球类运动84项比赛负荷系统综述与额状面/三维核心生物力学分析",
+      "finding": "篮球、排球、足球比赛含高频侧向滑步、切入变向与身体接触对抗；哥萨克深蹲、侧箭步蹲、抗阻侧滑步强化额状面髋膝控制，抗伸展、抗侧屈与抗旋转三维核心刚性减少上下肢力传导泄漏。",
+      "limit": "额状面抗阻动作受髋踝活动度制约，须从可控幅度渐进。",
+      "rules": [
+        "multi_planar_lateral_contact",
+        "three_dimensional_core"
       ]
     }
   ],

@@ -120,11 +120,12 @@ function validateState(input){
     out.available=Array.from(new Set(out.available.concat(defaults)));
   }
   out.plannerVersion=TrainingEngine.VERSION;
-  /* 动作库升级：减速制动与防伤强化动作按现有器械条件自动加入动作池（教练仍可在动作库取消勾选） */
+  /* 动作库升级：多向减速防伤、横向对抗、单侧哑铃降阶与三维核心动作按现有器械自动加入动作池，并过滤已归档旧动作 */
   if((input.libraryVersion??0)<TrainingEngine.LIBRARY_VERSION){
     const eq=new Set(out.equip);
+    const retired=new Set(['cm_jump','penultimate_brake','approach_jump_stick']);
     const added=TrainingEngine.ADDED_LIBRARY.filter(function(k){const e=getEx(k);return e&&e.equip.every(function(x){return eq.has(x);});});
-    out.available=Array.from(new Set(out.available.concat(added)));
+    out.available=Array.from(new Set(out.available.filter(function(k){return !retired.has(k);}).concat(added)));
   }
   out.libraryVersion=TrainingEngine.LIBRARY_VERSION;
   object(out.clusterGen,'群聚组设置');
@@ -190,7 +191,7 @@ function validateState(input){
         w.days.forEach(function(d){object(d,'日期格');text(d.date,'日历日期');text(d.label,'日历内容');});
       });
     }
-    if([5,6,TrainingEngine.VERSION].includes(p.engineVersion)){
+    if([5,6,7,TrainingEngine.VERSION].includes(p.engineVersion)){
       array(p.conditioning,'独立专项体能',64);
       p.conditioning.forEach(function(r){object(r,'独立专项体能');strings(r,['name','dateStr','weekday','dose','intensity','rest','note'],'独立专项体能');numbers(r,['week'],'独立专项体能');});
       array(p.specialtySchedule,'专项安排快照',1000);
@@ -809,7 +810,7 @@ function openStructModal(di){
   const dual=r.olySwitch&&TrainingEngine.DUAL.includes(r.liftId);
   const preset=r.struct.type==='cluster'?'cluster15':r.struct.preset==='custom'?'custom':r.struct.reps===5?'trad5':'trad3';
   const mtp=r.liftId==='mid_thigh_pull';
-  return '<tr data-row="'+ri+'"><td>'+esc(r.name+(r.segment?' · '+r.group:''))+'</td><td>'+(dual?'<select class="st-oly" data-current="'+preset+'"><option value="trad3"'+(preset==='trad3'?' selected':'')+'>传统3×3</option><option value="trad5"'+(preset==='trad5'?' selected':'')+'>传统3×5</option><option value="cluster15"'+(preset==='cluster15'?' selected':'')+'>群聚1×15</option><option value="custom"'+(preset==='custom'?' selected':'')+'>自定义组次</option></select>':'传统组')+'</td><td><input type="number" class="st-sets" min="1" max="8" value="'+r.struct.sets+'"'+(dual&&preset!=='custom'?' disabled':'')+'></td><td><input type="number" class="st-reps" min="1" max="20" value="'+(r.struct.type==='cluster'?15:r.struct.reps)+'"'+(dual&&preset!=='custom'?' disabled':'')+'></td><td colspan="4">'+(mtp?'中腿拉：3×3=150%悬垂高翻1RM，其他组次按普列平表反推基线后取负荷':dual?'选“自定义组次”后可改组数/次数；群聚请在课卡确认':'更改后按RIR重新定重')+'</td></tr>';
+  return '<tr data-row="'+ri+'"><td>'+esc(r.name+(r.segment?' · '+r.group:''))+'</td><td>'+(dual?'<select class="st-oly" data-current="'+preset+'"><option value="trad3"'+(preset==='trad3'?' selected':'')+'>传统3×3</option><option value="trad5"'+(preset==='trad5'?' selected':'')+'>传统3×5</option><option value="cluster15"'+(preset==='cluster15'?' selected':'')+'>群聚1×15</option><option value="custom"'+(preset==='custom'?' selected':'')+'>自定义组次</option></select>':'传统组')+'</td><td><input type="number" class="st-sets" min="1" max="8" value="'+r.struct.sets+'"'+(dual&&preset!=='custom'?' disabled':'')+'></td><td><input type="number" class="st-reps" min="1" max="20" value="'+(r.struct.type==='cluster'?15:r.struct.reps)+'"'+(dual&&preset!=='custom'?' disabled':'')+'></td><td colspan="4">'+(mtp?'中腿拉：3×3=150%悬垂高翻1RM，其他组次按普列平表反推基线后取负荷':r.liftId==='high_pull'?'杠铃高拉：与高翻同基准（3×3高翻+2.5 kg、3×5同高翻），改组次按普列平表换算':dual?'选“自定义组次”后可改组数/次数，按普列平表自动换算负荷；群聚请在课卡确认':'修改组数/次数后按普列平表自动换算负荷')+'</td></tr>';
  }).join('');$('#structMask').classList.add('on');
  $$('#structBody .st-oly').forEach(function(sel){sel.addEventListener('change',function(){const tr=sel.closest('tr');const on=sel.value==='custom';tr.querySelector('.st-sets').disabled=!on;tr.querySelector('.st-reps').disabled=!on;});});
 }

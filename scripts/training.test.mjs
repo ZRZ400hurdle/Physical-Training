@@ -79,7 +79,8 @@ test('max power/loading and speed-strength recipes use exercise-specific tests',
   assert.equal(row(a, 'box_squat').weight, 125);
   assert.equal(row(c, 'box_squat').dose, '3×3');
   assert.equal(row(a, 'rack_quarter_squat').dose, '5×5');
-  assert.equal(row(a, 'weighted_step_up').dose, '4×6–8/侧');
+  assert.equal(row(a, 'weighted_step_up').dose, '4×4/侧');
+  assert.equal(row(b, 'bulgarian_split_squat').dose, '4×4/侧');
   assert.equal(row(a, 'power_clean').plannedPct, 75);
   const speed = days(p, 'speed');
   const v = new Set();
@@ -297,9 +298,9 @@ test('sparse 1RM data gives realistic-unit forecasts and progressive related mai
   const [first, second] = days(p,'gpp');
   const split=row(first,'bulgarian_split_squat'), hinge=row(first,'rdl'), clean=row(first,'power_clean');
   assert.equal(split.loadEstimate.anchorId,'back_squat');
-  assert.equal(split.loadEstimate.value,31);
-  assert.equal(split.unit,'kg/手');
-  assert.equal(split.weight,23);
+  assert.equal(split.loadEstimate.value,123);
+  assert.equal(split.unit,'kg总重');
+  assert.equal(split.weight,80);
   assert.equal(hinge.weight,82.5);
   assert.equal(hinge.loadEstimate.method,'related');
   assert.equal(clean.loadEstimate.value,84);
@@ -409,7 +410,9 @@ test('Prilepin zones back-calculate the mid-thigh baseline and coach edits use i
   assert.equal(engine.prilepin(15,1).pct, 85);
   assert.equal(engine.prilepin(5,3).pct, 85);
   assert.equal(engine.prilepin(4,3).pct, 88);
-  assert.equal(engine.prilepin(5,5).pct, 59.2);
+  assert.equal(engine.prilepin(4,4).pct, 84);
+  assert.equal(engine.prilepin(5,5).pct, 68.5);
+  assert.equal(engine.prilepin(4,8).pct, 65);
   const [s,p]=make({ skills:'basic', hangClean:100 }, { phaseWeeks:{gpp:4,power:0,speed:0,conversion:0}, available: engine.CURATED.filter(id=>id!=='kb_swing') });
   const d=days(p,'gpp','elastic').find(x=>row(x,'mid_thigh_pull')), r=row(d,'mid_thigh_pull');
   assert.equal(r.olySwitch,false);
@@ -498,10 +501,109 @@ test('deceleration and injury-prevention work is added without changing the main
   const gppDecel=new Set(days(p,'gpp').concat(days(p,'gpp','elastic')).map(d=>d.rows[0].exerciseId));
   assert.ok([...gppDecel].every(id=>['snap_down','drop_landing'].includes(id)));
   const late=new Set(days(p,'conversion').concat(days(p,'speed')).filter(d=>d.drop<.3).map(d=>d.rows[0].exerciseId));
-  assert.ok([...late].some(id=>['decel_drill','cut_45_stick','penultimate_brake','approach_jump_stick'].includes(id)));
+  assert.ok([...late].some(id=>['decel_drill','cut_45_stick','sprint_to_stop','lateral_decel_cut'].includes(id)));
   const pushPrehab=days(p,'gpp','pushPower')[0].rows.find(r=>r.kind==='prehab');
   assert.ok(['band_external_rotation','prone_ytw'].includes(pushPrehab.exerciseId));
   const [,knee]=make({ restrictions:'膝痛' });
   assert.ok(knee.days.every(d=>!d.rows.some(r=>r.kind==='decel')));
   assert.ok(engine.ADDED_LIBRARY.every(id=>engine.CURATED.includes(id) && exercises.some(e=>e.id===id)));
+});
+
+test('no dunk-specialist drills; lateral/contact work for basketball, volleyball, football and expanded 3D core are scheduled', () => {
+  for (const retired of ['cm_jump', 'penultimate_brake', 'approach_jump_stick']) {
+    assert.ok(!engine.CURATED.includes(retired), retired + ' should be retired from CURATED');
+  }
+  const activeCore = exercises.filter(e => e.cat === '核心' && engine.CURATED.includes(e.id));
+  assert.ok(activeCore.length >= 15, 'expected >=15 curated core exercises, got ' + activeCore.length);
+
+  for (const [spec, pos] of [['篮球', '后卫'], ['排球', '副攻'], ['足球', '边锋']]) {
+    const [, p] = make({ specialty: spec, position: pos, weakness: 'lateral' });
+    const allIds = new Set(p.days.flatMap(d => d.rows.map(r => r.exerciseId)));
+    for (const retired of ['cm_jump', 'penultimate_brake', 'approach_jump_stick']) assert.ok(!allIds.has(retired));
+    assert.ok(['cossack_squat', 'barbell_lateral_lunge', 'lateral_step_up', 'band_lateral_shuffle'].some(id => allIds.has(id)));
+    assert.ok(allIds.has('landmine_lateral_press') || allIds.has('mb_lateral_bound_throw'));
+    const coreIds = new Set(p.days.flatMap(d => d.rows.filter(r => r.kind === 'core').map(r => r.exerciseId)));
+    assert.ok(coreIds.size >= 8, spec + ' should rotate >=8 core exercises, got ' + coreIds.size);
+  }
+});
+
+test('squat 155 benchmark: barbell step-up 4x4=100kg, barbell BSS 4x4=80kg, dumbbell regressions, and strict split-squat mutual exclusion', () => {
+  const [, p] = make({ squat: 155, boxSquat: null, clean: 100 });
+  const [pow1, pow2] = days(p, 'power');
+  const stepUp = row(pow1, 'weighted_step_up');
+  const bss = row(pow2, 'bulgarian_split_squat');
+  assert.equal(stepUp.unit, 'kg总重');
+  assert.equal(stepUp.dose, '4×4/侧');
+  assert.equal(stepUp.weight, 100);
+  assert.ok(stepUp.alt.down.some(n => /哑铃负重登阶/.test(n)));
+  assert.equal(bss.unit, 'kg总重');
+  assert.equal(bss.dose, '4×4/侧');
+  assert.equal(bss.weight, 80);
+  assert.ok(bss.alt.down.some(n => /哑铃保加利亚/.test(n)));
+
+  // Split squat and Bulgarian split squat must NEVER appear in the same day under any profile/weakness
+  for (const w of ['', 'squat', 'unilateral', 'decel', 'lateral']) {
+    const [, plan] = make({ squat: 155, weakness: w });
+    for (const d of plan.days) {
+      const splitCount = d.rows.filter(r => engine.SPLIT_SQUAT_FAMILY.has(r.exerciseId)).length;
+      assert.ok(splitCount <= 1, `day ${d.dateStr} (${w}) had ${splitCount} split-squat family exercises`);
+    }
+  }
+
+  // Without barbell equipment, unilateral lifts cleanly regress to dumbbell per-hand variants
+  const [, dbOnly] = make({ squat: 155 }, { equip: equipment.map(e => e.id).filter(id => id !== 'barbell') });
+  const dbPow1 = days(dbOnly, 'power')[0];
+  const dbStep = row(dbPow1, 'db_step_up');
+  assert.ok(dbStep);
+  assert.equal(dbStep.unit, 'kg/手');
+  assert.equal(dbStep.weight, 21);
+});
+
+test('barbell high pull matches high clean or +2.5kg, and all lifts adjust load via Prilepin when sets×reps change', () => {
+  const [s, p] = make({ squat: 155, clean: 100, bench: 100, weight: 80, pullupLoad: 35, pullupLoadReps: 2, pullup: 16 });
+  // Speed derivative 3x5 high_pull == 75 kg (exact match to speed power_clean 75 kg)
+  const speedDay = days(p, 'speed').find(d => row(d, 'high_pull'));
+  assert.ok(speedDay);
+  const hp5 = row(speedDay, 'high_pull');
+  const pc = row(speedDay, 'power_clean');
+  assert.equal(hp5.dose, '3×5');
+  assert.equal(hp5.weight, pc.weight); // 75 kg == 75 kg
+  // Edit high_pull 3x5 -> 3x3 => High Clean + 2.5 kg (77.5 kg)
+  assert.ok(engine.editTraditional(s, speedDay, hp5, 3, 3));
+  assert.equal(hp5.weight, pc.weight + 2.5);
+  // Edit high_pull 3x3 -> 4x6 => scales down via Prilepin
+  assert.ok(engine.editTraditional(s, speedDay, hp5, 4, 6));
+  assert.ok(hp5.weight < pc.weight);
+
+  // Edit weighted_step_up 4x4 (100 kg) -> 3x3 (107.5 kg) -> 4x8 (77.5 kg)
+  const pow1 = days(p, 'power')[0];
+  const stepUp = row(pow1, 'weighted_step_up');
+  assert.equal(stepUp.weight, 100);
+  assert.ok(engine.editTraditional(s, pow1, stepUp, 3, 3));
+  assert.equal(stepUp.weight, 107.5);
+  assert.ok(engine.editTraditional(s, pow1, stepUp, 4, 8));
+  assert.equal(stepUp.weight, 77.5);
+
+  // Edit bulgarian_split_squat 4x8 (62.5 kg) -> 4x4 (80 kg) -> 3x3 (85 kg)
+  const gpp1 = days(p, 'gpp')[0];
+  const bss = row(gpp1, 'bulgarian_split_squat');
+  assert.equal(bss.weight, 62.5);
+  assert.ok(engine.editTraditional(s, gpp1, bss, 4, 4));
+  assert.equal(bss.weight, 80);
+  assert.ok(engine.editTraditional(s, gpp1, bss, 3, 3));
+  assert.equal(bss.weight, 85);
+
+  // Edit back_squat 5x10 -> 4x4 -> 3x3 via Prilepin
+  const sq = row(gpp1, 'back_squat');
+  assert.ok(engine.editTraditional(s, gpp1, sq, 4, 4));
+  assert.equal(sq.weight, 130); // 155 * 84% = 130.2 -> 130
+  assert.ok(engine.editTraditional(s, gpp1, sq, 3, 3));
+  assert.equal(sq.weight, 140); // 155 * 90% = 139.5 -> 140
+
+  // Edit weighted_pullup 3x3 (+30 kg) -> 4x6 reduces external belt kg via Prilepin
+  const heavyPullDay = days(p, 'gpp', 'pull')[1];
+  const topPull = heavyPullDay.rows.find(r => r.liftId === 'weighted_pullup');
+  assert.equal(topPull.weight, 30);
+  assert.ok(engine.editTraditional(s, heavyPullDay, topPull, 4, 6));
+  assert.ok(topPull.weight < 30);
 });

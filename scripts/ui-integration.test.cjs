@@ -92,10 +92,11 @@ test('plan generation presets cluster 1x15 (15s rest), runs live HR monitor, and
   assert.match(h.get('#rpeResult').innerHTML, /下次单次间歇起点 20 s/);
 });
 
-test('struct modal custom set×rep edit recalculates mid-thigh pull via Prilepin baseline', () => {
+test('struct modal custom set×rep edit recalculates mid-thigh pull AND unilateral/main lifts via Prilepin', () => {
   const h = makeTeamHarness();
   h.run(`
     state.available = state.available.filter(k => k !== 'kb_swing');
+    selectedStudent().squat = 155;
     generatePlan();
     var p = currentPlan();
     var di = p.days.findIndex(d => d.phaseKey==='gpp' && d.rows.some(r => r.liftId==='mid_thigh_pull'));
@@ -103,9 +104,22 @@ test('struct modal custom set×rep edit recalculates mid-thigh pull via Prilepin
     var before3x3 = p.days[di].rows[ri].weight; // 86 * 150% = 129 -> 130 kg
     TrainingEngine.chooseMode(selectedStudent(), p, di, ri, 'custom', { sets: 5, reps: 3 });
     var after5x3 = p.days[di].rows[ri].weight;
+
+    // Also test UI openStructModal + Prilepin traditional edit on power day weighted_step_up (4x4=100kg -> 3x6=90kg)
+    var pdi = p.days.findIndex(d => d.phaseKey==='power' && d.sessionType==='lower' && d.rows.some(r => r.liftId==='weighted_step_up'));
+    var pri = p.days[pdi].rows.findIndex(r => r.liftId==='weighted_step_up');
+    var stepBefore = p.days[pdi].rows[pri].weight;
+    openStructModal(pdi);
+    var modalHtml = $('#structBody').innerHTML;
+    TrainingEngine.editTraditional(selectedStudent(), p.days[pdi], p.days[pdi].rows[pri], 3, 6);
+    renderPlan();
+    var stepAfter = p.days[pdi].rows[pri].weight;
   `);
   assert.equal(h.run('before3x3'), 130);
   assert.equal(h.run('after5x3'), 122.5); // 129 / 0.9 * 0.85 = 121.8 -> 122.5 kg
+  assert.equal(h.run('stepBefore'), 100);
+  assert.equal(h.run('stepAfter'), 90);
+  assert.match(h.run('modalHtml'), /按普列平表自动换算负荷/);
 });
 
 test('Excel export, backup validation (including v7 zip1 state), evidence registry, standalone HTML & offline-platform match', () => {

@@ -449,15 +449,15 @@
         <label class="field"><span>每周技术课跳次（估计，可选）</span><input type="number" id="f_jumpContacts" min="0" max="3000"></label>
         <label class="field"><span>实测力量测试日期</span><input type="date" id="f_testDate"></label>
         <label class="field"><span>首主块方式（旧计划记录）</span><select id="f_contrastMode" disabled><option value="none">新版按阶段分课</option><option value="pape">PAPE配对（旧设置）</option><option value="french">法式对比（旧设置）</option></select></label>
-        <label class="field"><span>优先补强部位</span><select id="f_weakness"><option value="">自动（结合目标、五维分型、项目和位置）</option><option value="squat">蹲力 / 股四</option><option value="posterior">后链 / 腘绳</option><option value="unilateral">单腿 / 左右差</option><option value="ankle">踝 / 落地制动</option><option value="decel">减速制动 / 防伤</option><option value="adductor">内收肌</option><option value="push">上肢推力</option><option value="pull">上肢拉力 / 肩胛</option><option value="core">躯干抗旋 / 稳定</option></select></label>
+        <label class="field"><span>优先补强部位</span><select id="f_weakness"><option value="">自动（结合目标、五维分型、项目和位置）</option><option value="squat">蹲力 / 股四</option><option value="posterior">后链 / 腘绳</option><option value="unilateral">单腿 / 左右差</option><option value="lateral">横向移动 / 身体对抗</option><option value="ankle">踝 / 落地制动</option><option value="decel">减速制动 / 防伤</option><option value="adductor">内收肌</option><option value="push">上肢推力 / 对抗</option><option value="pull">上肢拉力 / 肩胛</option><option value="core">躯干抗旋 / 核心刚性</option></select></label>
         <label class="field"><span>最大功率期主蹲变式</span><select id="f_squatVariant"><option value="back">背蹲</option><option value="box">箱蹲</option></select></label>
         <label class="field"><span>箱蹲实测1RM kg（选填）</span><input type="number" id="f_boxSquat" min="0" step="0.5"></label>
         <label class="field"><span>中腿拉实测1RM kg（选填）</span><input type="number" id="f_midThighPull" min="0" step="0.5"></label>
         <label class="field"><span>高抓实测1RM kg（留空＝地面高翻×60%）</span><input type="number" id="f_snatch" min="0" step="0.5"></label>
       </div>
       <div class="typing-inputs hint" id="typingInputs">五维分型所需9项：身高、体重、深蹲、卧推、硬拉、地面高翻、CMJ、30米、负重引体</div>
-      <label class="field"><span>本动作工作重量（用于给辅项和未测1RM的主项预排首组）</span><textarea id="f_liftCalibrations" rows="3" placeholder="每行一项，例如：保加利亚分腿蹲, 20, 8, 2"></textarea></label>
-      <div class="hint">格式：动作名（与动作库一致）或ID, 重量kg, 每组次数, 首组RIR。哑铃按每手重量；负重引体请填下方专用测试栏；减载引体按减载kg。例：bulgarian_split_squat, 20, 8, 2；RDL可写 rdl。</div>
+      <label class="field"><span>本动作工作重量（用于给辅项和未测1RM的主项预排首组）</span><textarea id="f_liftCalibrations" rows="3" placeholder="每行一项，例如：杠铃保加利亚分腿蹲, 80, 4, 2"></textarea></label>
+      <div class="hint">格式：动作名（与动作库一致）或ID, 重量kg, 每组次数, 首组RIR。单侧下肢（负重登阶、保加利亚蹲、分腿蹲、哥萨克深蹲等）默认按杠铃总重记录，哑铃降阶变式按每手重量记录；负重引体请填下方专用测试栏；减载引体按减载kg。例：bulgarian_split_squat, 80, 4, 2 或 db_bulgarian_split_squat, 20, 8, 2。</div>
       <div id="holdInfo" class="hint"></div><label class="chk"><input type="checkbox" id="f_resumeHolds"><span>教练确认已恢复：保存时解除疼痛暂停，并重新校准负荷</span></label>
       <div class="hint">位置示例：篮球后卫/前锋/中锋；足球门将/中场/边锋/中卫；排球主攻/副攻/接应/二传/自由人。无本动作数据时可由相关主项推算起始e1RM（不是实测），用首课完成质量和RPE校准。中腿拉是动态爆发拉，不是等长IMTP。</div>
       <div class="grid g4">
@@ -521,7 +521,7 @@
     <div class="modal-body">
       <div class="hint" style="margin-bottom:14px;line-height:1.8">
         中腿拉、高翻（地面/悬垂）、颈后急推可选群聚1×15、传统3×3、3×5或自定义组次。本课选择群聚后，未来同动作只显示预览；生成计划时预设的群聚保持不变。
-        中腿拉任何组次都以 3×3＝150%悬垂高翻1RM 为基线，按普列平表反推“中腿拉基线极限”后取本组次负荷；其他动作改组次后按技术、输出和RIR校准。已完成或锁定训练不会改变。
+        所有负重动作在修改组数×次数后，均按普列平表自动重新换算工作负荷（其中中腿拉以 3×3＝150%悬垂高翻1RM 反推基线极限；杠铃高拉以高翻1RM为同基准，3×3为高翻+2.5 kg、3×5与高翻一致）。已完成或锁定训练不会改变。
       </div>
       <div class="table-wrap" style="max-height:52vh">
         <table><thead><tr><th>动作</th><th style="width:118px">类型</th><th style="width:70px">组数</th><th style="width:78px">次数/组</th><th colspan="4">说明</th></tr></thead><tbody id="structBody"></tbody></table>

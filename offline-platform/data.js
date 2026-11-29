@@ -7,9 +7,9 @@
 
 /* 动作库：[id, 名称, 类别, 标签, 动作要点, 所需器械, 降阶动作, 升阶动作] */
 const EX_RAW = [
-  ["weighted_step_up", "负重单腿上箱", "蹲类", "下肢,单侧,力量", "选稳固台阶；只用工作腿蹬起，缓慢下箱。哑铃按每手记录。", "db,box", "step_up|reverse_lunge", "bulgarian_split_squat"],
+  ["weighted_step_up", "杠铃负重登阶（单腿上箱）", "蹲类", "下肢,单侧,力量", "颈后稳扛杠铃，选稳固台阶；只用工作腿全掌蹬起，缓慢控制下箱。默认按杠铃总重记录，可降阶为哑铃负重登阶。", "barbell,box", "db_step_up|step_up", "bulgarian_split_squat"],
   ["rack_quarter_squat", "架上1/4蹲", "蹲类", "下肢,蹲,力量", "使用安全杆固定起点并记录杆高；推算负荷仅作保守起点。", "barbell,rack", "quarter_squat|box_squat", ""],
-  ["high_pull", "杠铃高拉", "奥举爆发", "下肢,髋,爆发,奥举", "由髋膝伸展驱动，杠贴近身体，不做接杠。", "barbell", "mid_thigh_pull|kb_swing", "power_clean"],
+  ["high_pull", "杠铃高拉", "奥举爆发", "下肢,髋,爆发,奥举", "由髋膝踝三伸展爆发驱动，杠贴近身体高速拉起，不做翻腕接杠；负荷与高翻一致或高翻+2.5 kg。", "barbell", "mid_thigh_pull|kb_swing", "power_clean"],
   ["weighted_pullup", "负重引体向上", "拉类", "上肢,拉,最大力量", "从静止悬垂启动，下巴过杠，不借摆动；只记录外加重量。", "pullup", "pullup|assisted_pullup", ""],
   ["explosive_landmine_press", "地雷杠爆发推举", "推类", "上肢,推,爆发,稳定", "固定杠端，站姿或半跪，快速推出、控制回程；按杠端加片重量记录。", "barbell", "mb_chest_pass|landmine_press", ""],
   ["assisted_pullup", "减载引体向上", "拉类", "上肢,拉,力量", "以固定器械减载，同机器按减载公斤记录。", "machine", "lat_pulldown", "pullup"],
@@ -53,20 +53,27 @@ const EX_RAW = [
 
   /* ---------------- 蹲类 ---------------- */
   ['front_squat','前蹲','蹲类','下肢,蹲,最大力量,核心,稳定','杠置于三角肌前束，肘高抬，躯干直立，膝随脚尖方向','barbell,rack','goblet_squat|back_squat','pause_squat|overhead_squat'],
-  ['bulgarian_split_squat','保加利亚分腿蹲','蹲类','下肢,蹲,单侧,稳定,力量','后脚垫高，重心在前腿，躯干略前倾，膝盖不内扣','db,box','split_squat|reverse_lunge','pistol_squat|single_leg_hop'],
-  ['pistol_squat','单腿深蹲','蹲类','下肢,单侧,稳定,力量,平衡','单腿下蹲至最低，另一腿前伸，控制离心不塌腰','body','split_squat|step_up','bulgarian_split_squat'],
+  ['bulgarian_split_squat','杠铃保加利亚分腿蹲','蹲类','下肢,蹲,单侧,稳定,力量','颈后稳扛杠铃，后脚背垫高，约85%负荷落在前腿，躯干微前倾，膝盖不内扣；默认按杠铃总重记录，可降阶为哑铃保加利亚蹲（与原地分腿蹲不排同一课）','barbell,box','db_bulgarian_split_squat|db_split_squat','single_leg_hop'],
+  ['pistol_squat','单腿深蹲','蹲类','下肢,单侧,稳定,力量,平衡','单腿下蹲至最低，另一腿前伸，控制离心不塌腰','body','db_split_squat|step_up','bulgarian_split_squat'],
   ['box_squat','箱蹲','蹲类','下肢,蹲,髋,最大力量,速度','坐箱不放松，保持张力，臀部后引，可配合负荷停顿发展启动力','barbell,rack,box','goblet_squat|back_squat','pause_squat|quarter_squat'],
   ['quarter_squat','1/4蹲','蹲类','下肢,蹲,最大力量,速度','只下蹲至约1/4幅度，可超载重量，强化底部以上发力与膝踝刚度','barbell,rack','box_squat|squat_jump','back_squat'],
   ['pause_squat','暂停蹲','蹲类','下肢,蹲,最大力量,稳定','底部停顿2–3秒消除牵张反射，强化底部力量与姿势控制','barbell,rack','box_squat|goblet_squat','front_squat'],
   ['zercher_squat','泽奇蹲','蹲类','下肢,蹲,核心,最大力量','杠置于肘窝，躯干直立，对核心与上背要求高，适合基础力量补充','barbell','goblet_squat|front_squat','back_squat'],
   ['goblet_squat','高脚杯蹲','蹲类','下肢,蹲,活动度,基础','抱壶铃/哑铃于胸前，作为活动度与动作模式教学工具','kb','air_squat','front_squat'],
   ['air_squat','自重深蹲','蹲类','下肢,蹲,基础,活动度','双臂前平举配平，全脚掌着地，蹲至髋低于膝','body','','goblet_squat'],
-  ['reverse_lunge','后撤箭步蹲','蹲类','下肢,单侧,稳定,力量','向后迈步，前脚跟蹬地发力，躯干直立，膝盖不内扣','db','split_squat|air_squat','walking_lunge|bulgarian_split_squat'],
-  ['walking_lunge','行进箭步蹲','蹲类','下肢,单侧,耐力,力量','连续行进，控制节奏，适合体能与单侧力量结合','db','reverse_lunge|split_squat','bulgarian_split_squat'],
-  ['lateral_lunge','侧箭步蹲','蹲类','下肢,单侧,稳定,活动度','侧向迈步，重心移至侧腿，强化髋外展与变向能力','db','split_squat|lateral_hop','cossack_squat'],
-  ['cossack_squat','哥萨克侧蹲','蹲类','下肢,单侧,活动度,稳定','一侧腿伸直脚跟着地，另一侧深蹲，强化内收肌与髋活动度','body','lateral_lunge','lateral_bound'],
-  ['split_squat','分腿蹲（原地）','蹲类','下肢,单侧,蹲,基础','前后分腿站立，垂直下蹲，前脚全掌受力，躯干直立','db','air_squat','reverse_lunge|bulgarian_split_squat'],
-  ['step_up','登箱','蹲类','下肢,单侧,力量,平衡','单腿蹬箱起身，控制离心，膝盖对齐脚尖','box','split_squat','bulgarian_split_squat'],
+  ['reverse_lunge','杠铃后撤箭步蹲','蹲类','下肢,单侧,稳定,力量','颈后稳扛杠铃向后迈步，前脚全掌蹬回站立，膝盖不内扣；默认按杠铃总重记录，可降阶为哑铃后撤箭步蹲','barbell','db_reverse_lunge|air_squat','weighted_step_up|bulgarian_split_squat'],
+  ['walking_lunge','行进箭步蹲','蹲类','下肢,单侧,耐力,力量','连续行进，控制节奏，适合体能与单侧力量结合（哑铃按每手记录）','db','db_reverse_lunge|db_split_squat','bulgarian_split_squat'],
+  ['barbell_lateral_lunge','杠铃侧箭步蹲','蹲类','下肢,单侧,侧向,力量,对抗','颈后稳扛杠铃向侧方跨步屈髋下蹲，外侧脚强力蹬回中立位；强化篮球横移防守、排球拦网并步与足球侧向变向对抗，可降阶为哑铃侧箭步蹲','barbell','lateral_lunge|db_cossack_squat','cossack_squat'],
+  ['lateral_lunge','哑铃侧箭步蹲（降阶）','蹲类','下肢,单侧,侧向,稳定,力量','手持哑铃向侧方迈步屈髋下蹲，支撑脚全掌蹬回；作为杠铃侧箭步蹲的哑铃降阶，按每手重量记录','db','air_squat','barbell_lateral_lunge|cossack_squat'],
+  ['cossack_squat','杠铃哥萨克深蹲','蹲类','下肢,单侧,侧向,力量,内收,活动度','颈后或前架负重，一侧腿伸直脚跟着地、另一侧深蹲，强化球类运动员额状面单腿力量与内收肌离心控制；默认杠铃总重，可降阶为哑铃哥萨克蹲','barbell','db_cossack_squat|lateral_lunge','lateral_bound'],
+  ['lateral_step_up','杠铃侧向登阶','蹲类','下肢,单侧,侧向,力量,稳定','站于稳固台阶侧面，工作腿在箱上侧向蹬伸起身并慢速下放；发展横向推进与骨盆额状面稳定，可降阶为哑铃登阶','barbell,box','db_step_up|step_up','weighted_step_up'],
+  ['split_squat','杠铃分腿蹲（原地）','蹲类','下肢,单侧,蹲,力量','颈后扛杠，前后分腿站立垂直下蹲，前脚全掌受力；与保加利亚蹲同属分腿蹲模式，绝不在同课同时出现；可降阶为哑铃分腿蹲','barbell','db_split_squat|air_squat','bulgarian_split_squat'],
+  ['db_step_up','哑铃负重登阶（降阶）','蹲类','下肢,单侧,力量','双手持哑铃只用工作腿蹬箱起身、慢速控制下箱；作为杠铃负重登阶的降阶动作，按每手重量记录','db,box','step_up','weighted_step_up'],
+  ['db_bulgarian_split_squat','哑铃保加利亚分腿蹲（降阶）','蹲类','下肢,蹲,单侧,稳定,力量','双手持哑铃、后脚垫高完成单腿蹲起；作为杠铃保加利亚分腿蹲的降阶动作，按每手重量记录','db,box','db_split_squat','bulgarian_split_squat'],
+  ['db_split_squat','哑铃分腿蹲（降阶）','蹲类','下肢,单侧,蹲,基础','双手持哑铃原地前后分腿垂直下蹲；作为杠铃分腿蹲的降阶动作，按每手重量记录（不与保加利亚蹲同课出现）','db','air_squat','split_squat|db_bulgarian_split_squat'],
+  ['db_reverse_lunge','哑铃后撤箭步蹲（降阶）','蹲类','下肢,单侧,稳定,力量','双手持哑铃向后迈步下蹲蹬回；作为杠铃后撤箭步蹲的降阶动作，按每手重量记录','db','air_squat','reverse_lunge'],
+  ['db_cossack_squat','哑铃哥萨克深蹲（降阶）','蹲类','下肢,单侧,侧向,力量,内收,活动度','胸前抱持哑铃完成哥萨克侧向深蹲；作为杠铃哥萨克深蹲的降阶动作，按单只哑铃重量记录','db','lateral_lunge|air_squat','cossack_squat'],
+  ['step_up','自重登阶','蹲类','下肢,单侧,力量,平衡','单腿蹬箱起身，控制离心，膝盖对齐脚尖','box','air_squat','db_step_up|weighted_step_up'],
   ['leg_press','腿举','器械辅助','下肢,蹲,最大力量,器械','背部贴垫，膝盖不锁死，控制离心，作为主项后的容量补充','machine','goblet_squat','back_squat'],
   ['leg_curl','腿弯举','器械辅助','下肢,髋,器械,基础','腘绳肌训练，平衡股四头肌发展，预防膝伤','machine','nordic_curl','rdl'],
 
@@ -93,7 +100,9 @@ const EX_RAW = [
   ['pushup','俯卧撑','推类','上肢,推,基础,自重','身体成直线，肩胛稳定，可作热身或体能循环','body','knee_pushup','dip|db_bench'],
   ['knee_pushup','跪姿俯卧撑','推类','上肢,推,基础,自重','膝部着地，身体成直线，控制离心','body','','pushup'],
   ['landmine_press','地雷管推举','推类','上肢,推,爆发,稳定','杠一端固定，斜向推起，肩部友好，可单侧进行','barbell','db_shoulder_press','push_press'],
-  ['mb_chest_pass','药球胸前传球','推类','上肢,推,爆发,专项,速度','胸前快速推出，接球缓冲，模拟传球发力','mb','pushup','mb_slam'],
+  ['landmine_lateral_press','地雷杠分腿抗旋对抗推','推类','上肢,推,核心,对抗,单侧,稳定','前后或侧向分腿站姿，单手斜向推出地雷杠同时抵抗躯干旋转与侧向偏移，强化篮/排/足身体接触下的上肢对抗推力；按杠端加片记录','barbell','landmine_press|pallof_press','explosive_landmine_press'],
+  ['mb_chest_pass','药球胸前传球','推类','上肢,推,爆发,专项,速度','胸前快速推出，接球缓冲，模拟传球与胸前对抗发力','mb','pushup','mb_slam'],
+  ['mb_lateral_bound_throw','侧向跨步对抗药球推抛','奥举爆发','爆发,侧向,对抗,核心,专项','外侧脚侧向跨步蹬地缓冲后立即将药球向侧前方爆发推抛，训练横向移动衔接身体对抗发力的全身传导','mb','mb_rotational_throw|skater_jump','lateral_bound'],
 
   /* ---------------- 拉类 ---------------- */
   ['pullup','引体向上','拉类','上肢,拉,力量,自重','肩胛下沉启动，胸骨触杠，控制离心','pullup','inverted_row|lat_pulldown','barbell_row'],
@@ -107,18 +116,23 @@ const EX_RAW = [
   ['straight_arm_pulldown','直臂下压','拉类','上肢,拉,基础','肘微屈固定，用背阔肌将绳索压至大腿','cable','band_pull_apart','lat_pulldown'],
 
   /* ---------------- 核心 ---------------- */
-  ['plank','平板支撑','核心','核心,稳定,基础','肩在肘正上方，臀腹收紧，避免塌腰','body','dead_bug','hollow_hold'],
-  ['side_plank','侧平板','核心','核心,稳定,单侧','身体成直线，髋不下沉，强化侧向稳定','body','dead_bug','suitcase_carry'],
-  ['dead_bug','死虫','核心','核心,稳定,基础','腰椎贴地，对侧手脚缓慢伸展，控制节奏','body','','plank'],
-  ['pallof_press','Pallof推','核心','核心,稳定,抗旋转','绳索胸前推出，抵抗旋转，保持躯干正直','cable','side_plank','suitcase_carry'],
-  ['hanging_leg_raise','悬垂举腿','核心','核心,力量','骨盆后倾带动举腿，避免摆动借力','pullup','dead_bug|plank','ab_wheel'],
-  ['ab_wheel','健腹轮','核心','核心,力量,稳定','跪姿推出，腰椎不塌，用腹部控制回收','body','plank','hanging_leg_raise'],
-  ['russian_twist','俄罗斯转体','核心','核心,速度,专项','躯干旋转快速有力，可持药球增加负荷','mb','dead_bug','mb_rotational_throw'],
-  ['farmers_carry','农夫行走','核心','核心,稳定,体能,握力','肩胛下沉，躯干直立，控制步幅与呼吸','db,kb','suitcase_carry','sandbag_carry'],
-  ['suitcase_carry','单侧农夫走','核心','核心,稳定,单侧,握力','单侧负重，躯干抗侧屈，不向负重侧倾斜','kb','side_plank','farmers_carry'],
-  ['bear_crawl','熊爬','核心','核心,稳定,全身,代谢','四点支撑膝离地，对侧手脚同步前移，骨盆稳定','body','dead_bug','sandbag_carry'],
-  ['hollow_hold','空心支撑','核心','核心,稳定,力量','腰背贴地，肩脚离地，保持腹压与呼吸','body','plank','hanging_leg_raise'],
-  ['mb_rotational_throw','药球旋转抛','核心','核心,爆发,专项,速度','髋-躯干-上肢顺序发力，模拟投篮/对抗旋转链','mb','russian_twist','mb_slam'],
+  ['plank','平板支撑','核心','核心,稳定,抗伸展,基础','肩在肘正上方，臀腹收紧，肋骨下沉避免塌腰','body','dead_bug','body_saw|hollow_hold'],
+  ['side_plank','侧平板','核心','核心,稳定,抗侧屈,单侧','身体成直线，髋不下沉，强化侧向抗侧屈稳定','body','dead_bug','suitcase_carry|copenhagen'],
+  ['dead_bug','死虫','核心','核心,稳定,抗伸展,基础','腰椎贴地维持腹内压，对侧手脚缓慢伸展，控制呼吸节奏','body','','plank|hollow_hold'],
+  ['pallof_press','Pallof抗旋推','核心','核心,稳定,抗旋转','分腿或半跪姿将绳索自胸前推出并停顿2秒，抵抗旋转，保持骨盆与肩线正直','cable','side_plank','half_kneeling_chop|landmine_rotation'],
+  ['hanging_leg_raise','悬垂举腿','核心','核心,抗伸展,力量','肩胛微下沉稳定，骨盆后倾带动举腿，严禁惯性摆动借力','pullup','hollow_hold|dead_bug','ab_wheel'],
+  ['ab_wheel','健腹轮','核心','核心,抗伸展,力量,稳定','跪姿骨盆微后倾缓慢推出，腰椎零塌陷，靠前侧核心张力拉回','body','body_saw|plank','hanging_leg_raise'],
+  ['body_saw','前臂滑行锯（抗伸展）','核心','核心,稳定,抗伸展,力量','前臂平板支撑，双脚后滑小幅拉长力臂再拉回，强化高速冲刺与变向中的前侧抗伸展刚性','body','plank|dead_bug','ab_wheel'],
+  ['russian_twist','俄罗斯转体','核心','核心,速度,专项','躯干旋转控制幅度，骨盆稳定，可持药球增加负荷','mb','dead_bug','mb_rotational_throw'],
+  ['farmers_carry','农夫行走','核心','核心,稳定,对抗,体能,握力','双手持重哑铃肩胛下沉、躯干直立稳步前行，强化轴向与对抗底盘刚性；按每手重量记录','db','suitcase_carry','sandbag_carry'],
+  ['suitcase_carry','单侧农夫走（抗侧屈）','核心','核心,稳定,抗侧屈,单侧,对抗','单手持哑铃行走，躯干严格直立抗侧屈，不向负重侧塌陷或耸肩；按单手重量记录','db','side_plank','farmers_carry'],
+  ['bear_crawl','熊爬','核心','核心,稳定,全身,抗旋转','四点支撑双膝离地2–3厘米，对侧手脚同步小步前移，骨盆如桌面平稳','body','dead_bug','bird_dog_row'],
+  ['hollow_hold','空心支撑','核心','核心,稳定,抗伸展,力量','下背部紧贴地面，肩胛与双腿离地呈船形，保持腹压与自然呼吸','body','dead_bug|plank','hanging_leg_raise'],
+  ['landmine_rotation','地雷杠站姿抗旋弧线转体','核心','核心,抗旋转,对抗,力量','宽站微屈膝，双手持地雷杠端由一侧髋旁经胸前转向另一侧并制动锁住骨盆，强化对抗旋转链；按杠端加片记录','barbell','pallof_press|half_kneeling_chop','mb_rotational_throw'],
+  ['half_kneeling_chop','半跪姿绳索斜向劈举','核心','核心,抗旋转,单侧,稳定','半跪姿夹臀锁稳骨盆，双手拉绳索沿对角线斜劈或斜举，强化单腿支撑下的上下肢力传导','cable','pallof_press|dead_bug','landmine_rotation'],
+  ['bird_dog_row','单手鸟狗式哑铃抗旋划船','核心','核心,稳定,抗旋转,单侧','单手单膝撑凳、对侧腿后伸水平，持哑铃划船同时骨盆零翻转；强化后链-核心对角线稳定，按单手哑铃记录','db,bench','dead_bug|bear_crawl','suitcase_carry'],
+  ['partner_band_iso','分腿弹力带侧向抗干扰稳控','核心','核心,对抗,抗侧屈,抗旋转,稳定','低重心运动员分腿站姿持弹力带于胸前，抵抗侧向牵拉或同伴随机轻推干扰，直接迁移至球类身体接触对抗','band','pallof_press|side_plank','suitcase_carry'],
+  ['mb_rotational_throw','药球旋转抛','核心','核心,爆发,专项,速度,对抗','后脚蹬地驱动髋-躯干-上肢顺序爆发旋转抛球，强化横向变向与对抗旋转功率','mb','russian_twist','mb_lateral_bound_throw'],
 
   /* ---------------- 增强式 / 弹跳 ---------------- */
   ['box_jump','跳箱','弹跳速度','弹跳,爆发,下肢,速度,增强式','落地轻且快，髋膝踝充分伸展，箱高以落地质量为准','box','squat_jump','depth_jump'],
@@ -140,7 +154,7 @@ const EX_RAW = [
   ['ankle_bounce','踝跳','弹跳速度','弹跳,下肢,刚度,踝,基础','小腿发力连续小跳，踝关节刚性强','body','jump_rope','pogo_jump'],
   ['jump_rope','跳绳','体能代谢','体能,速度,基础,踝','踝关节弹性，节奏轻快，可作热身与恢复','body','ankle_bounce','jump_rope_double'],
   ['jump_rope_double','双摇跳绳','体能代谢','体能,速度,踝,协调','一跳双摇，手腕快速发力，控制落地','body','jump_rope','pogo_jump'],
-  ['cm_jump','连续纵跳摸高','弹跳速度','弹跳,爆发,下肢,专项','连续起跳摸高，落地即起，保持动作质量','body','squat_jump','depth_jump'],
+  ['cm_jump','连续反向纵跳（归档）','弹跳速度','弹跳,爆发,下肢','历史归档动作：连续反向纵跳，落地即起保持动作质量','body','squat_jump','depth_jump'],
 
   /* ---------------- 速度 / 加速 / 灵敏 ---------------- */
   ['sprint_10m','10米加速跑','速度灵敏','速度,加速,下肢,专项','前倾躯干，第一步积极下压，步频优先','track','high_knee','sprint_30m'],
@@ -154,6 +168,8 @@ const EX_RAW = [
   ['sled_push','雪橇推','速度灵敏','速度,加速,体能,下肢','躯干前倾约45度，持续发力，适合阻力加速','sled','acceleration_band','sled_sprint'],
   ['sled_pull','雪橇拉','速度灵敏','速度,体能,背链','绳索置腰/肩，后链驱动，发展力量耐力','sled','sled_push','sled_drag'],
   ['sled_drag','雪橇拖','速度灵敏','速度,体能,背链,力量','倒退或前进拖拽，重心稳定，步幅紧凑','sled','sled_push','sled_pull'],
+  ['band_lateral_shuffle','弹力带抗阻侧滑步','速度灵敏','侧向,灵敏,对抗,下肢,防守','腰部或膝上套弹力带，保持低重心运动员姿态连续快速横向滑步，双脚不交叉不并拢，强化篮/排/足防守横移与对抗支撑','band','skater_jump|glute_activation','lateral_decel_cut'],
+  ['lateral_sled_drag','侧向雪橇拖行（滑步/交叉步）','速度灵敏','侧向,力量,对抗,速度,下肢','低重心侧向滑步或交叉步拖拽雪橇10–15米，强化球类运动员额状面水平推进与下肢抗冲撞底盘','sled,track','band_lateral_shuffle','lateral_decel_cut'],
   ['high_knee','高抬腿','速度灵敏','速度,加速,基础,热身','膝抬至髋高，支撑腿充分伸展，节奏快','track','a_skip','sprint_10m'],
   ['a_skip','A字跳','速度灵敏','速度,加速,协调,热身','提膝勾脚，落地扒地，保持高重心','track','high_knee','b_skip'],
   ['b_skip','B字跳','速度灵敏','速度,协调,热身','提膝后小腿前伸再扒地，建立正确跑姿','track','a_skip','sprint_30m'],
@@ -191,15 +207,15 @@ const EX_RAW = [
   ['hip_90_90','90/90 髋切换','活动恢复','活动度,恢复,髋','前后腿均90度，交替翻转，改善髋内外旋','body','',''],
   ['breathing_reset','呼吸重置','活动恢复','恢复,核心,稳定','仰卧90/90呼吸，呼气时肋骨下沉，重建腹压','body','',''],
 
-  /* ---------------- 减速制动（扣篮/弹跳专项防伤，按 低速→高速、双腿→单腿、封闭→开放 递进） ---------------- */
+  /* ---------------- 减速制动（球类多向急停/变向/着陆防伤，按 低速→高速、双腿→单腿、封闭→开放 递进） ---------------- */
   ['snap_down','快速下落制动（Snap Down）','减速防伤','减速,落地,下肢,基础,防伤','踮脚举臂→快速下落成运动员半蹲并定住2秒；双脚同时着地，膝对脚尖，躯干前倾，无声落地','body','drop_landing','sl_drop_landing'],
   ['sl_drop_landing','单腿跌落着陆定住','减速防伤','减速,落地,单侧,下肢,防伤','低箱（20–30cm）迈下单腿落地，髋膝踝同步缓冲定住2–3秒；膝不内扣、骨盆水平','box','snap_down|drop_landing','lateral_bound_stick'],
   ['lateral_bound_stick','侧向跨跳定住','减速防伤','减速,落地,侧向,单侧,防伤','侧向蹬伸跨跳，外侧腿单腿落地定住2秒；先距离后速度，躯干不倒向外侧','body','snap_down','lateral_bound'],
   ['cut_45_stick','45°切入制动定住','减速防伤','减速,变向,专项,单侧,防伤','中速跑3–5步，外侧脚45°切入制动并定住；降重心、脚掌全掌着地、膝对脚尖','track','decel_drill','change_of_direction'],
-  ['penultimate_brake','倒数第二步制动起跳','减速防伤','减速,专项,弹跳,落地,防伤','2–4步助跑，倒数第二步降低重心、脚跟先着地制动，最后一步快速踏跳；先练节奏再加速','track','snap_down','approach_jump_stick'],
-  ['approach_jump_stick','扣篮助跑起跳·落地定住','减速防伤','减速,专项,弹跳,落地,防伤','2–3步助跑单/双脚起跳摸高，落地双脚定住2秒；记录起跳脚，落地质量不过关立即降级','body','penultimate_brake|snap_down','cm_jump'],
+  ['penultimate_brake','助跑制动踏跳衔接（归档）','减速防伤','减速,落地,防伤','历史归档动作：短助跑降低重心制动衔接踏跳','track','snap_down','cut_45_stick'],
+  ['approach_jump_stick','上步起跳双脚着陆定住（归档）','减速防伤','减速,落地,防伤','历史归档动作：短上步起跳后双脚缓冲定住2秒','body','snap_down','sl_drop_landing'],
   ['sprint_to_stop','短距离冲刺急停制动','减速防伤','速度,减速,制动,专项,防伤','5–10米加速后在2–3步内低重心急停定住2秒，增大胫骨后倾角与步频减速，提升水平制动力','track','decel_drill|snap_down','lateral_decel_cut'],
-  ['lateral_decel_cut','侧向减速急停变向','减速防伤','灵敏,减速,制动,变向,防伤','侧滑步或斜向加速后外侧脚强力制动定住并衔接反向起动，贴近实战攻防转换制动','track','lateral_bound_stick|decel_drill','reactive_agility'],
+  ['lateral_decel_cut','侧向减速急停变向','减速防伤','灵敏,减速,制动,侧向,变向,防伤','侧滑步或斜向加速后外侧脚强力制动定住并衔接反向起动，贴近篮/排/足实战攻防转换制动','track','lateral_bound_stick|decel_drill','reactive_agility'],
 
   /* ---------------- 防伤强化（肌腱/后链/内收/踝/髋/肩袖） ---------------- */
   ['eccentric_split_squat','慢离心分腿蹲（4s制动）','减速防伤','下肢,单侧,离心,制动,防伤','4秒缓慢控制离心下放，底部停顿1秒再快速蹬起；股四头肌离心制动力与髌腱负荷耐受','db','split_squat|reverse_lunge','bulgarian_split_squat'],
@@ -271,7 +287,8 @@ const WEAKNESS_TAGS = {
   upper:  ['上肢','推','拉','最大力量'],
   power:  ['爆发','弹跳','奥举','速度','增强式'],
   speed:  ['速度','灵敏','加速','变向'],
-  core:   ['核心','稳定'],
+  lateral:['侧向','对抗','单侧','变向','稳定'],
+  core:   ['核心','稳定','抗旋转','抗伸展','抗侧屈'],
   cond:   ['体能','耐力','代谢','速度耐力'],
   unilateral: ['单侧','稳定','平衡'],
   mobility: ['活动度','恢复','康复']
@@ -557,7 +574,7 @@ const REFERENCES = [
   },
   {
     "t": "E18 · Plyometric-jump training with versus without unstable load to improve physical fitness in trained young volleyball players: a randomized controlled trial · DOI 10.1186/s13102-026-02011-1",
-    "k": "两种跳跃训练均改善部分摸高和平衡表现，附加不稳定负荷的额外优势有限；支持保留常规跳跃，并按能力考虑进阶。 适用边界：短周期、小样本、回顾性注册；不能把不稳定负荷或每周3次跳课设为所有排球运动员默认，也不能直接验证本工具的技术课跳次阈值。"
+    "k": "两种跳跃训练均改善部分纵跳高度和平衡表现，附加不稳定负荷的额外优势有限；支持保留常规跳跃，并按能力考虑进阶。 适用边界：短周期、小样本、回顾性注册；不能把不稳定负荷或每周3次跳课设为所有排球运动员默认，也不能直接验证本工具的技术课跳次阈值。"
   },
   {
     "t": "E19 · The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial · DOI 10.1136/bjsports-2017-098937",
@@ -565,11 +582,11 @@ const REFERENCES = [
   },
   {
     "t": "E20 · Harper DJ et al. Biomechanical and Neuromuscular Performance Requirements of Horizontal Deceleration: A Review with Implications for Random Intermittent Multi-Directional Sports · Sports Med 2022 · DOI 10.1007/s40279-022-01693-0",
-    "k": "多向球类运动中高强度减速比高强度加速更频繁、冲击力与负荷率更高；离心肌力、反应力量与制动姿态（降重心、倒数第二步制动、膝踝对线）是关键决定因素，支持按基础落地控制→单腿/侧向→高速/专项切入与助跑起跳落地递进。 适用边界：叙述性综述而非干预RCT，出现膝痛须暂停高冲击制动并转康复评估。"
+    "k": "多向球类运动中高强度减速比高强度加速更频繁、冲击力与负荷率更高；离心肌力、反应力量与低重心膝踝对线控制是关键决定因素，支持按基础下落控制→单腿/侧向定住→高速冲刺急停与侧向变向制动递进。 适用边界：叙述性综述而非干预RCT，出现膝痛须暂停高冲击制动并转康复评估。"
   },
   {
     "t": "E21 · Negra Y et al. Effects of a horizontal speed deceleration training programme on measures of physical fitness in youth male handball players · J Sports Sci 2024 · DOI 10.1080/02640414.2024.2356440",
-    "k": "8周水平减速训练随机对照试验改善了CMJ纵跳、505变向与反复冲刺表现，支持在保留原力量/功率主课的同时加入专门减速制动练习。 适用边界：小样本青少年男子手球人群且未直接观察损伤发生率，外推成年篮球/扣篮人群需按恢复控制剂量。"
+    "k": "8周水平减速训练随机对照试验改善了CMJ纵跳、505变向与反复冲刺表现，支持在保留原力量/功率主课的同时加入专门减速制动练习。 适用边界：小样本青少年男子手球人群且未直接观察损伤发生率，外推成年篮/排/足人群需按恢复控制剂量。"
   },
   {
     "t": "E22 · van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes · Br J Sports Med 2019 · DOI 10.1136/bjsports-2018-100045",
@@ -594,5 +611,21 @@ const REFERENCES = [
   {
     "t": "E27 · Sayers SP et al. Cross-validation of three jump power equations · Med Sci Sports Exerc 1999 · DOI 10.1097/00005768-199904000-00013；Tufano JJ, Brown LE, Haff GG. Cluster Set Structures · J Strength Cond Res 2017 · DOI 10.1519/JSC.0000000000001581",
     "k": "纵跳与体重回归方程可用于无测力台条件下横向估算峰值功率（五维分型手册采用CMJ回归式）；组内间歇的群聚结构有助于维持每次动作速度与功率输出。 适用边界：回归功率不等同测力台实测；群聚1×15默认15 s间歇并结合心率+RPE调控负荷属教练可调实践方案，仍以动作速度与技术质量为硬门槛。"
+  },
+  {
+    "t": "E28 · Andersen V et al. Muscle Activation and Strength in Squat and Bulgarian Squat on Stable and Unstable Surface · Int J Sports Med 2014 · DOI 10.1055/s-0034-1382016；Speirs DE et al. Unilateral vs. Bilateral Squat Training · J Strength Cond Res 2016 · DOI 10.1519/JSC.0000000000001096；Helme M et al. · J Strength Cond Res 2022 · DOI 10.1519/JSC.0000000000003727",
+    "k": "有训练经验男性杠铃保加利亚分腿蹲6RM约为双腿背蹲6RM的64.2%（前侧工作腿承受约84.4%垂直地面反作用力），单侧杠铃分腿蹲训练在单腿力量、冲刺与505变向上可获得与双侧背蹲相当的迁移；支持杠铃保加利亚蹲以背蹲1RM约61.5%作e1RM基准并禁止与原地分腿蹲同课叠加。 适用边界：比例受后脚高度与躯干倾角影响，首课须按RIR校准，无杠铃或平衡受限时降阶为哑铃。"
+  },
+  {
+    "t": "E29 · Ebben WP et al. Using Squat Testing to Predict Training Loads for the Deadlift, Lunge, Step-Up, and Leg Extension Exercises · J Strength Cond Res 2008 · DOI 10.1519/JSC.0b013e31818747c9；Appleby BB, Newton RU, Cormack SJ · J Strength Cond Res 2019 · DOI 10.1519/JSC.0000000000003055",
+    "k": "深蹲力量可有效回归预测杠铃登阶（Step-Up）与箭步蹲工作负荷，且70–90%单侧1RM杠铃登阶在单侧地面反作用力刺激上显著高载荷并改善下肢力量与变向表现；结合教练实践基准（背蹲155 kg时4×4杠铃登阶100 kg、杠铃保加利亚蹲80 kg）及普列平表84%强度，设定杠铃登阶e1RM≈0.77×背蹲1RM、杠铃后撤箭步蹲≈0.60×背蹲1RM。 适用边界：预测负荷高度依赖箱高（推荐膝关节约90°或略高）且严禁后腿蹬地借力。"
+  },
+  {
+    "t": "E30 · Suchomel TJ, Comfort P, Stone MH. Weightlifting Pulling Derivatives: Rationale for Implementation and Application · Sports Med 2015 · DOI 10.1007/s40279-015-0314-y",
+    "k": "省去翻腕接杠环节的杠铃高拉（High Pull）等拉类衍生项消除了接杠机动性限制，可在85–110%+高翻1RM区间灵活覆盖速度力量至力量速度带；支持杠铃高拉以高翻1RM为1:1同基准，并在低次数高强度处方（如3×3）与高翻一致或增加2.5 kg，组次调整时按普列平表同步换算。 适用边界：杠路偏离或拉高显著下降时立即减重，不以牺牲三伸展速度换取绝对公斤数。"
+  },
+  {
+    "t": "E31 · Taylor JB et al. Activity Demands During Multi-Directional Team Sports: A Systematic Review · Sports Med 2017 · DOI 10.1007/s40279-017-0772-5；Escamilla RF et al. · Clin Biomech 2010 · DOI 10.1016/j.clinbiomech.2009.11.003；McGill SM. Core Training: Evidence Translating to Better Performance and Injury Prevention · Strength Cond J 2010 · DOI 10.1519/SSC.0b013e3181df4521",
+    "k": "篮球、排球与足球包含大量侧向滑步、切入变向与身体接触对抗；哥萨克深蹲、侧箭步蹲、侧向登阶及抗阻侧滑步强化额状面髋外展/内收控制，而抗伸展、抗侧屈（单侧负重走）与抗旋转三维核心刚性减少上下肢力传导泄漏。 适用边界：额状面抗阻动作受髋踝活动度制约，须从可控深度与轻负荷渐进。"
   }
 ];
