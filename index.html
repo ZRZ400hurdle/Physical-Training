@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专项体能训练工作台</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='6' y='6' width='116' height='116' rx='27' fill='%23182338'/%3E%3Cpath d='M27 23L29 29L35 31L29 33L27 39L25 33L19 31L25 29Z' fill='%23fde047'/%3E%3Cpath d='M101 89L103 93L107 95L103 97L101 101L99 97L95 95L99 93Z' fill='%2338bdf8'/%3E%3Cg transform='translate(64 64) rotate(-36) scale(0.9) translate(-64 -64)'%3E%3Cpath d='M30 64Q64 59.5 98 64' fill='none' stroke='%230f172a' stroke-width='13.5' stroke-linecap='round'/%3E%3Cpath d='M30 64Q64 59.5 98 64' fill='none' stroke='%23e2e8f0' stroke-width='7.2' stroke-linecap='round'/%3E%3Crect x='-5' y='59' width='11' height='11' rx='4.5' fill='%23cbd5e1' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='122' y='59' width='11' height='11' rx='4.5' fill='%23cbd5e1' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='2' y='54' width='7' height='21' rx='3' fill='%23e2e8f0' stroke='%230f172a' stroke-width='3.2'/%3E%3Crect x='119' y='54' width='7' height='21' rx='3' fill='%23e2e8f0' stroke='%230f172a' stroke-width='3.2'/%3E%3Crect x='8' y='46' width='9.5' height='37' rx='4.8' fill='%23f59e0b' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='110.5' y='46' width='9.5' height='37' rx='4.8' fill='%23f59e0b' stroke='%230f172a' stroke-width='3.4'/%3E%3Crect x='16.5' y='39' width='11' height='51' rx='5.5' fill='%232563eb' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='100.5' y='39' width='11' height='51' rx='5.5' fill='%232563eb' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='26.5' y='31' width='13.5' height='66' rx='6.5' fill='%23ff5722' stroke='%230f172a' stroke-width='3.8'/%3E%3Crect x='88' y='31' width='13.5' height='66' rx='6.5' fill='%23ff5722' stroke='%230f172a' stroke-width='3.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#182338">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- ============ 侧栏 ============ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="120" height="120" rx="28" fill="#182338"/>
+          <path d="M27 23 L29.2 28.8 L35 31 L29.2 33.2 L27 39 L24.8 33.2 L19 31 L24.8 28.8 Z" fill="#fde047"/>
+          <path d="M101 89 L102.6 93.4 L107 95 L102.6 96.6 L101 101 L99.4 96.6 L95 95 L99.4 93.4 Z" fill="#38bdf8"/>
+          <g transform="translate(64 64) rotate(-36) scale(0.90) translate(-64 -64)">
+            <path d="M 30 64 Q 64 59.5 98 64" fill="none" stroke="#0f172a" stroke-width="13.5" stroke-linecap="round"/>
+            <path d="M 30 64 Q 64 59.5 98 64" fill="none" stroke="#e2e8f0" stroke-width="7.2" stroke-linecap="round"/>
+            <rect x="-5" y="59" width="11" height="11" rx="4.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="122" y="59" width="11" height="11" rx="4.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="2" y="54" width="7" height="21" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="3.2"/>
+            <rect x="119" y="54" width="7" height="21" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="3.2"/>
+            <rect x="8" y="46" width="9.5" height="37" rx="4.8" fill="#f59e0b" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="110.5" y="46" width="9.5" height="37" rx="4.8" fill="#f59e0b" stroke="#0f172a" stroke-width="3.4"/>
+            <rect x="16.5" y="39" width="11" height="51" rx="5.5" fill="#2563eb" stroke="#0f172a" stroke-width="3.5"/>
+            <rect x="100.5" y="39" width="11" height="51" rx="5.5" fill="#2563eb" stroke="#0f172a" stroke-width="3.5"/>
+            <rect x="26.5" y="31" width="13.5" height="66" rx="6.5" fill="#ff5722" stroke="#0f172a" stroke-width="3.8"/>
+            <rect x="30" y="36" width="4.2" height="16" rx="2.1" fill="#ffc2a6"/>
+            <rect x="88" y="31" width="13.5" height="66" rx="6.5" fill="#ff5722" stroke="#0f172a" stroke-width="3.8"/>
+            <rect x="91.5" y="36" width="4.2" height="16" rx="2.1" fill="#ffc2a6"/>
+          </g>
+        </svg>
+      </div>
+      <h1>专项体能训练工作台</h1>
+      <p>STRENGTH &amp; CONDITIONING DESK</p>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview"><span class="ico">▦</span>工作台概览</button>
+      <button class="nav-item" data-view="students"><span class="ico">◧</span>学生档案<span class="badge" id="navStudentCount">0</span></button>
+      <button class="nav-item" data-view="builder"><span class="ico">▤</span>周期与计划生成</button>
+      <button class="nav-item" data-view="rpe"><span class="ico">◈</span>RPE 与自动调节</button>
+      <button class="nav-item" data-view="library"><span class="ico">☰</span>动作库与器械<span class="badge" id="navLibCount">0</span></button>
+      <button class="nav-item" data-view="refs"><span class="ico">▣</span>文献与依据</button>
+      <button class="nav-item" data-view="data"><span class="ico">▧</span>数据管理</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="coach-box"><div class="hint">当前教练</div><b id="coachName">教练</b><div class="hint" id="coachOrg">个人训练工作室</div>
+        <button class="btn sm ghost" id="switchCoach" style="padding-left:0;margin-top:4px">切换 / 修改</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 主体 ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="flex">
+        <h2 id="viewTitle">工作台概览</h2>
+        <span class="sub" id="viewSub">从档案到逐日计划，一套流程完成</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn sm" id="btnPrint">打印当前页</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ---------- 概览 ---------- -->
+      <section class="view active" id="view-overview">
+        <div class="coach-strip"><span>教练：<b id="ovCoach">教练</b></span></div>
+        <div class="grid g4" id="ovStats">
+          <div class="stat"><div class="label">在册学生</div><div class="value" id="stStudents">0<span class="unit">人</span></div><div class="foot">点击左侧建立档案</div></div>
+          <div class="stat"><div class="label">可用动作池</div><div class="value" id="stExercises">0<span class="unit">个</span></div><div class="foot">教练勾选后才会进入计划</div></div>
+          <div class="stat"><div class="label">周期阶段</div><div class="value">4<span class="unit">阶段</span></div><div class="foot">储备→最大功率→速度力量→专项转化</div></div>
+          <div class="stat"><div class="label">已生成计划</div><div class="value" id="stPlans">0<span class="unit">份</span></div><div class="foot">可导出为 Excel</div></div>
+        </div>
+
+        <div class="grid g2" style="margin-top:18px">
+          <div class="card">
+            <div class="card-head"><h3><span class="dot"></span>使用流程</h3></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:13px">
+                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:var(--primary-soft);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">1</div><div><b>建立学生档案</b><div class="hint">录入专项、专项训练安排与强度、体能测试数据（1RM、弹跳、速度、耐力等）。</div></div></div>
+                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">2</div><div><b>勾选你能提供的动作</b><div class="hint">在「动作库与器械」按器械条件筛出可用动作，计划只会从你勾选的动作里生成，并标注升阶/降阶替代。</div></div></div>
+                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:#f2ecff;color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">3</div><div><b>设置周期与生成计划</b><div class="hint">选择四阶段周数、每周体能课次数，系统按项目、位置、能力与赛程生成逐日计划。</div></div></div>
+                <div class="flex"><div style="width:26px;height:26px;border-radius:8px;background:#e7f8f4;color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 26px">4</div><div><b>训练后录入 RPE 与心率</b><div class="hint">记录实际工作组、RPE与质量；系统更新之后的同动作负荷，保留已完成记录和实测体测。</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><span class="dot"></span>周期模型</h3><span class="hint">可按学生情况调整周数</span></div>
+            <div class="card-body">
+              <div class="phase-timeline" id="ovTimeline"></div>
+              <div id="ovPhaseDesc" style="margin-top:14px;display:flex;flex-direction:column;gap:9px"></div>
+              <div class="hint" style="margin-top:14px;line-height:1.8">
+                按项目、位置和恢复安排五类主课。先用同动作数据预排首组重量，完成后按RIR、完成度及功率校准。<br>抗阻日通常为：<b>速度 / 功率 → 力量 → 辅助 → 核心 / Met</b>。
+                训练量按熟练度、项目、比赛和恢复调整；专项体能日独立排课，练后只补少量无器械核心。
+                辅助项允许与主项同模式（如深蹲后做保加利亚分腿蹲），根据总量与RIR控制负荷。
+                PAPE/法式对比由档案选择；减载保留低量力量与功率，具体剂量可以调整。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3><span class="dot"></span>当前选中学生</h3><button class="btn sm" data-goto="students">前往档案</button></div>
+          <div class="card-body tight" id="ovSelected">尚未选择学生。</div>
+        </div>
+
+      </section>
+
+      <!-- ---------- 数据管理 ---------- -->
+      <section class="view" id="view-data">
+        <div class="data-intro">
+          <h3>训练数据，统一管理</h3>
+          <p class="hint" id="dataStorageGuide">当前为离线版，数据保存在此浏览器。此处可下载本机副本；离线数据不会自动上传到在线工作台。</p>
+        </div>
+        <div class="grid g2">
+          <div class="card" id="cloudSyncCard" hidden>
+            <div class="card-head"><h3><span class="dot"></span>云端同步</h3><span class="hint">日常自动保存</span></div>
+            <div class="card-body data-stack">
+              <p id="cloudSyncStatus" class="data-status" role="status" aria-live="polite">正在连接云端…</p>
+              <p class="hint">两位成员共用同一份训练数据。换设备用获准邮箱登录即可，无需导入文件。</p>
+              <button class="btn" id="cloudSyncAction" type="button">重试同步 / 载入最新数据</button>
+              <p class="hint">另一端有更新时，在这里载入。载入前会提示确认，尚未保存的表单输入不会保留。</p>
+            </div>
+          </div>
+          <div class="card" id="cloudBackupCard" hidden>
+            <div class="card-head"><h3><span class="dot"></span>坚果云备份</h3><span class="hint">独立恢复副本</span></div>
+            <div class="card-body data-stack">
+              <p class="hint">服务端每周四北京时间 20:00 自动备份，无需保持网页打开。需要恢复误删或异常数据时，由维护者核对后处理。</p>
+              <p id="cloudBackupStatus" role="status" aria-live="polite">正在读取备份状态…</p>
+              <p class="hint" id="cloudBackupLastSuccess"></p>
+              <div class="flex-wrap">
+                <button class="btn primary" id="cloudBackupNow" type="button" hidden>立即备份到坚果云</button>
+                <button class="btn" id="cloudBackupRefresh" type="button" hidden>刷新备份状态</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <details class="card data-emergency">
+          <summary>本机应急副本<span class="hint"> · 同步异常时保留当前页面数据</span></summary>
+          <div class="card-body data-stack">
+            <p class="hint" id="localCopyGuide">下载学生档案、计划、RPE、动作池与设置的 JSON 副本，供离线迁移或维护时恢复。它可能包含尚未同步的修改；不会更新云端，也不包含数据库审计记录。</p>
+            <div><button class="btn" id="backupBtn" type="button">下载本机应急副本（JSON）</button></div>
+            <div id="offlineImportControls" hidden>
+              <p class="hint">仅离线版支持从工作台 JSON 副本恢复，会覆盖此浏览器的全部训练数据。坚果云数据库备份由维护者使用专用流程恢复。</p>
+              <button class="btn" id="importBtn" type="button">恢复离线数据（JSON）</button>
+              <input type="file" id="importFile" accept=".json,application/json" hidden>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ---------- 学生档案 ---------- -->
+      <section class="view" id="view-students">
+        <div class="spread" style="margin-bottom:15px">
+          <div><h3 style="font-size:16px">学生档案</h3><div class="hint">选中一张卡片作为当前学生，计划生成与 RPE 调整都会基于该学生。</div></div>
+          <button class="btn primary" id="addStudentBtn">＋ 新建学生</button>
+        </div>
+        <div class="student-list" id="studentList"></div>
+        <div class="card" id="studentDetailCard" style="margin-top:18px;display:none">
+          <div class="card-head"><h3><span class="dot"></span>档案详情</h3><div class="flex"><button class="btn sm" id="editSelectedBtn">编辑</button><button class="btn sm danger" id="delSelectedBtn">删除</button></div></div>
+          <div class="card-body" id="studentDetail"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 周期与计划 ---------- -->
+      <section class="view" id="view-builder">
+        <div class="grid g2">
+          <div class="card">
+            <div class="card-head"><h3><span class="dot"></span>周期设置</h3><span class="hint" id="totalWeeksHint">总时长 0 周</span></div>
+            <div class="card-body">
+              <div class="phase-timeline" id="builderTimeline"></div>
+              <div class="flex-wrap" id="weekPresets" style="margin:2px 0 10px">
+                <span class="hint">快捷周期：</span>
+                <button class="btn sm" data-weeks="reserve">12 周力量储备（参考表）</button>
+                <button class="btn sm" data-weeks="12">12 周完整周期</button>
+                <button class="btn sm" data-weeks="16">16 周</button>
+                <button class="btn sm" data-weeks="20">20 周</button>
+                <button class="btn sm" data-weeks="24">24 周</button>
+              </div>
+              <div class="phase-config" id="phaseConfigs"></div>
+              <div class="grid g3" style="margin-top:18px">
+                <label class="field"><span>每周体能课次数</span><select id="sessionDays"><option value="3">3 次 / 周</option><option value="4" selected>4 次 / 周</option><option value="5">5 次 / 周</option></select></label>
+                <label class="field"><span>计划起始日期</span><input type="date" id="startDate"></label>
+                <label class="field"><span>每周专项训练时长（小时）</span><input type="number" id="specHours" min="0" max="40" step="0.5" value="10"></label>
+              </div>
+              <label class="field" style="margin-top:10px"><span>比赛 / 测试日期（选填，比赛前后降量并保留适量力量/功率）</span><input type="date" id="competitionDate"></label>
+              <label class="field"><span>专项训练安排 / 强度说明（计划备注；实际排课读取运动员档案的星期表）</span><textarea id="specScheduleText" placeholder="例：周一/三/五 16:00-18:00 技战术+投篮，强度中高；周二 对抗训练，强度高；赛前一周减量。"></textarea></label>
+
+              <div class="spread" style="margin:18px 0 10px"><b class="small">专项体能 / 田径场安排</b><span class="hint">专项体能独立于力量训练，在计划和Excel中单列</span></div>
+              <div class="grid g2">
+                <label class="field"><span>每周专项体能课</span><select id="condPerWeek"><option value="0">0 次（不排）</option><option value="1" selected>最多1次 / 周</option></select></label>
+                <label class="field"><span>场地条件</span><select id="condVenue"><option value="both">田径场 + 室内</option><option value="track">仅田径场</option><option value="indoor">仅室内（折返 / 器械）</option></select></label>
+                <label class="field"><span>能量系统侧重</span><select id="condFocus"><option value="auto">按阶段自动</option><option value="aerobic">有氧基础</option><option value="speed">磷酸原 / 最大速度</option><option value="lactate">糖酵解 / 乳酸耐受</option></select></label>
+                <label class="field"><span>代谢 / 循环训练</span><select id="condMetcon"><option value="once">每周 1 次</option><option value="each">每次抗阻课都加</option><option value="none">不加</option></select></label>
+              </div>
+              <label class="chk" style="margin:2px 0 6px"><input type="checkbox" id="condDiscrete"><span>Met 采用分站间歇循环（不增加额外训练日）</span></label>
+              <div class="hint" id="condHint" style="line-height:1.85;margin:2px 0 4px"></div>
+
+              <div class="spread" style="margin:16px 0 10px"><b class="small">周期减载 / 负荷调节</b><span class="hint">在阶段之间插入减载，避免把运动员练死</span></div>
+              <div class="grid g2">
+                <label class="field"><span>减载方式</span><select id="deloadMode">
+                  <option value="phase">每阶段最后一周减载（推荐）</option>
+                  <option value="auto">每 4 周插入一次减载</option>
+                  <option value="none">不设固定减载（仍按比赛与疲劳减量）</option>
+                </select></label>
+                <label class="field"><span>减载幅度</span><select id="deloadDrop">
+                  <option value="30">组数容量约 −30%（温和，赛中适用）</option>
+                  <option value="40">组数容量约 −40%（标准）</option>
+                  <option value="50">组数容量约 −50%（深度恢复）</option>
+                </select></label>
+              </div>
+              <div class="hint" id="deloadHint" style="line-height:1.85;margin:2px 0 4px"></div>
+              <div class="spread" style="margin:16px 0 10px"><b class="small">群聚组 1×15（生成计划时预设）</b><span class="hint">仅熟练度已确认、非减量课生效</span></div>
+              <div class="flex-wrap" id="clusterGenBox" style="gap:14px"></div>
+              <div class="grid g2" style="margin-top:8px">
+                <label class="field"><span>单次间歇默认（秒）</span><input type="number" id="clusterGenRest" min="10" max="45" step="1" value="15"></label>
+                <div class="hint" style="line-height:1.8;align-self:center">实时心率高于个人恢复上限（见下方心率校准）时，每次延长5 s，单次最长45 s；课卡上可打开「群聚实时监控」计时。群聚反馈按 RPE＋心率 共同决定下次负荷与间歇起点。</div>
+              </div>
+              <div class="hint" style="margin-bottom:12px;line-height:1.8">
+                GPP、功率、速度和转化期均保留功率、力量和适量跳跃；阶段改变剂量与重点。
+                辅助项先给首组重量和目标RPE；缺本动作数据时用相关主项估算或轻量起步，先达到次数上限再加重。
+                竞技动作的输出质量优先，PAPE/法式对比仅供技术已确认者选择，并替代首主块。
+              </div>
+              <div class="spread">
+                <div class="hint">生成依据当前学生体能数据 + 文献知识库 + 周期阶段</div>
+                <button class="btn primary lg" id="genPlanBtn">生成逐日计划</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><span class="dot"></span>诊断结果</h3><span class="hint">依据项目、位置、熟练度、限制和训练记录</span></div>
+            <div class="card-body" id="analysisArea"><div class="empty"><div class="big">◌</div>选择学生并生成计划后显示优缺点分析</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="dot"></span>群聚组心率校准 · 按运动员实际心率实时调整</h3>
+            <span class="hint">心率为辅助提示，输出质量优先</span>
+          </div>
+          <div class="card-body">
+            <div class="hint" style="line-height:1.85;margin-bottom:12px">
+              中腿拉、高翻（地面/悬垂）、颈后急推可选群聚1×15（15个单次），也可在生成计划时预设。单次间歇默认15秒；间歇结束时若实时心率仍高于下方个人上限，每次延长5秒（单次最长45秒），技术或输出下降时提前结束。
+              心率参数为个人辅助指标，峰值乘系数属于待教练校准的经验值；群聚下次负荷由 RPE 与心率恢复情况共同决定，心率单独不授权加重。
+            </div>
+            <div class="grid g4">
+              <label class="field"><span>本次实测峰值心率 bpm</span><input type="number" id="hrCalPeak" min="120" max="225" step="1" placeholder="例 185 / 200"></label>
+              <label class="field"><span>最大心率 HRmax bpm</span><input type="number" id="hrCalMax" min="150" max="230" step="1" placeholder="留空按 220−年龄估算"></label>
+              <label class="field"><span>静息心率 bpm</span><input type="number" id="hrCalRest" min="35" max="100" step="1"></label>
+              <label class="field"><span>推算方式</span><select id="hrCalMode">
+                <option value="default">经验起点（待教练校准）</option>
+                <option value="peak">实测峰值 × 经验系数（待校准）</option>
+                <option value="hrmax">HRmax × 0.78</option>
+                <option value="manual">手动绝对上限</option>
+              </select></label>
+              <label class="field"><span>手动上限 bpm</span><input type="number" id="hrCalManual" min="100" max="210" step="1"></label>
+              <label class="field"><span>峰值回落系数</span><input type="number" id="hrCalRatio" min="0.75" max="0.97" step="0.01"></label>
+              <label class="field" style="grid-column:span 2"><span>快捷校准</span><span class="flex-wrap" style="gap:6px">
+                <button class="btn sm" data-hr="150">经验值 150</button>
+                <button class="btn sm" data-hr="165">示例 165</button>
+                <button class="btn sm" data-hr="180">示例 180</button>
+              </span></label>
+            </div>
+            <div class="hr-cal-out" id="hrCalOut"></div>
+            <div class="spread" style="margin-top:10px">
+              <span class="hint">改完点保存，未完成且未锁定的群聚组的剂量、间歇与要点会立刻按新上限刷新，无需重新生成。</span>
+              <button class="btn primary" id="hrCalApply">保存到该运动员并刷新计划</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="dot"></span>逐日计划预览</h3>
+            <div class="flex"><span class="hint" id="planMeta"></span><button class="btn sm" id="exportPlanBtn" aria-describedby="planExportGuide">下载当前计划（Excel）</button></div>
+          </div>
+          <p class="hint plan-export-guide" id="planExportGuide">下载当前选中计划的日历、逐日训练内容、专项体能，以及该学生的实际负荷记录和文献依据，供查看、打印或发给学生。</p>
+          <div class="card-body" id="planPreview"><div class="empty"><div class="big">▤</div>尚未生成计划</div></div>
+        </div>
+      </section>
+
+      <!-- ---------- RPE ---------- -->
+      <section class="view" id="view-rpe">
+        <div class="grid g2">
+          <div class="card">
+            <div class="card-head"><h3><span class="dot"></span>录入单次训练反馈</h3><span class="hint">主项与辅助项均可记录实际重量</span></div>
+            <div class="card-body">
+              <div class="grid g2">
+                <label class="field"><span>学生</span><select id="rpeStudent"></select></label>
+                <label class="field"><span>负重动作（含辅助）</span><select id="rpeLift"><option value="back_squat">深蹲</option><option value="power_clean">地面高翻</option><option value="hang_power_clean">悬垂高翻</option><option value="deadlift">硬拉</option><option value="bench_press">卧推</option><option value="push_press_behind_neck">颈后急推</option><option value="split_jerk">杠铃分腿挺举</option></select></label>
+              </div>
+              <label class="field" style="margin-bottom:8px"><span>关联训练日（只调整之后未完成的同动作负荷）</span><select id="rpeDay"></select></label>
+              <div class="grid g3">
+                <label class="field"><span>本次实际工作重量（见单位提示）</span><input type="number" id="rpePlanned" min="0" step="0.5" placeholder="例如 100"></label>
+                <label class="field"><span>整课RPE（选填）</span><input type="number" id="rpeSession" min="1" max="10" step="0.5"></label><input id="rpeExtra" type="hidden">
+                <label class="field"><span>目标</span><input type="text" id="rpeExtraTarget" readonly value="完成次数与RIR"></label>
+              </div>
+              <div class="hint" id="rpeLoadUnit"></div><div class="hint" id="rpeLiftHint" style="margin-bottom:10px">记录实际工作组；不会改写实测1RM</div>
+
+              <div class="spread" style="margin:14px 0 9px"><b class="small">实际完成组次</b><span class="hint">群聚填写已完成单次数（如15组×1次）</span></div>
+              <div class="grid g4">
+                <label class="field"><span>记录方式（群聚按15个单次）</span><select id="rpeStructType"><option value="traditional">传统组</option></select></label>
+                <label class="field"><span>实际完成组数/单次数</span><input type="number" id="rpeSets" min="1" max="30" value="4"></label>
+                <label class="field"><span>各组最低完成次数</span><input type="number" id="rpeRepsPerSet" min="1" max="30" value="5"></label>
+                <label class="field" style="display:none"><span>5+ 额外上限</span><input type="number" id="rpePlus" min="0" max="15" value="10"></label>
+              </div>
+              <div class="grid g2">
+                <label class="field" style="display:none"><span>组内间歇 s（群聚组）</span><input type="number" id="rpeIntraRest" min="0" max="120" step="5" value="15" disabled></label>
+                <label class="field" style="display:none"><span>每簇分段数（群聚组）</span><input type="number" id="rpeSegments" min="1" max="8" value="3" disabled></label>
+              </div>
+              <div class="grid g2">
+                <label class="field" style="display:none"><span>本次总次数上限（自动）</span><input type="text" id="rpeTotalReps" readonly value="20"></label>
+                <label class="field" style="display:none"><span>当前阶梯</span><select id="rpeBlock"><option value="0">B1 · 5+10 基础容量</option><option value="1">B2 · 3+10 强度容量</option><option value="2">B3 · 5+5 力量</option><option value="3">B4 · 3+5 最大力量</option></select></label>
+              </div>
+
+              <div class="spread" style="margin:14px 0 9px"><b class="small">心率数据</b><span class="hint">辅助记录，不用于换算RPE/加重</span></div>
+              <div class="grid g3">
+                <label class="field"><span>本次峰值心率 bpm</span><input type="number" id="rpePeakHR" min="60" max="230" placeholder="如 178"></label>
+                <label class="field"><span>1分钟恢复心率 bpm</span><input type="number" id="rpeRecHR" min="40" max="220" placeholder="选填"></label>
+                <label class="field"><span>预估最大心率</span><input type="text" id="rpeHRmax" readonly value="—"></label>
+              </div>
+              <div class="hint" id="rpeHRhint">心率不换算力量RPE；传统组心率只作记录。群聚组的心率恢复情况与RPE共同决定下次负荷（心率单独不授权加重）。</div>
+              <div id="rpeClusterFields" hidden>
+                <div class="spread" style="margin:12px 0 8px"><b class="small">群聚组心率监控（RPE＋心率调控下次负荷）</b><span class="hint">可由课卡「群聚实时监控」自动填入</span></div>
+                <div class="grid g4">
+                  <label class="field"><span>个人上限 / 间歇起点</span><input type="text" id="rpeClTarget" readonly></label>
+                  <label class="field"><span>实际平均单次间歇 s</span><input type="number" id="rpeClAvgRest" min="5" max="120" step="0.5" placeholder="如 17"></label>
+                  <label class="field"><span>本组最高心率 bpm</span><input type="number" id="rpeClMaxHr" min="60" max="230" placeholder="如 165"></label>
+                  <label class="field"><span>因心率延长间歇的次数</span><input type="number" id="rpeClExtended" min="0" max="15" step="1" placeholder="0–15"></label>
+                </div>
+                <p class="hint">规则：心率恢复良好且RPE≤目标−1.5 → 下次+2档；RPE≤目标 → +1档；心率恢复不足（≥1/3单次被延长、平均间歇≥起点+15 s或峰值超上限15 bpm）→ 维持，RPE高于目标则降1档，并把下次间歇起点+5 s。</p>
+              </div><div class="grid g2"><label class="field"><span>本课强度/疲劳</span><select id="rpeIntensity"><option value="normal">符合预期</option><option value="high">超预期 / 疲劳偏高</option><option value="low">低于预期</option></select></label><label class="field"><span>动作 / 输出质量</span><select id="rpeQuality"><option value="unknown">未确认（功率不自动加重）</option><option value="good">技术稳定、输出保持</option><option value="poor">速度或技术明显下降</option><option value="pain">出现疼痛</option></select></label></div>
+              <div class="grid g3" style="margin-top:10px"><label class="field"><span>首组RIR（选填）</span><input type="number" id="rpeFirstRir" min="0" max="10" step="0.5" placeholder="如 2"></label></div>
+              <div id="rpePowerFields" hidden>
+                <div class="grid g2">
+                  <label class="field"><span>同动作／同协议最佳功率 (W)</span><input type="number" id="rpeBestPower" min="1" step="any" placeholder="留空不执行加重"></label>
+                  <label class="field"><span>本课最低有效功率 (W)</span><input type="number" id="rpeOutputPower" min="1" step="any" placeholder="与最佳功率口径一致"></label>
+                </div><p class="hint">两项均填且功率损失≤5%，还需确认组次完成与技术稳定。无可比实测数据，保持重量。</p>
+              </div>
+              <label class="field" style="margin-bottom:8px"><span>关联动作目标 RPE（随计划）</span></label>
+              <div class="rpe-grid" id="targetRpeBtns"></div>
+              <label class="field" style="margin:16px 0 8px"><span>实际 RPE（训练后真实感受）</span></label>
+              <div class="rpe-grid" id="actualRpeBtns"></div>
+              <label class="field"><span>实际 RPE 数值（可填半分）</span><input type="number" id="rpeActual" min="1" max="10" step="0.5" placeholder="例如 7.5"></label>
+              <label class="field" style="margin:16px 0 8px"><span>整体体感</span></label>
+              <div class="feel-grid" id="feelBtns"></div>
+              <div style="margin-top:20px" class="flex"><button class="btn primary lg" id="rpeCalcBtn">计算下次训练重量</button><button class="btn" id="rpeResetBtn">重置</button></div>
+              <div id="rpeResult"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><span class="dot"></span>实际训练驱动的负荷推进</h3><span class="hint">按完成次数、RIR与输出质量</span></div>
+            <div class="card-body tight" id="regTable"></div>
+            <div class="card-head" style="margin-top:8px"><h3><span class="dot"></span>RPE → %1RM 参考表</h3><span class="hint">次数维度</span></div>
+            <div class="card-body tight" id="rpeTable"></div>
+            <div class="card-head" style="margin-top:8px"><h3><span class="dot"></span>调整规则</h3></div>
+            <div class="card-body tight small" style="line-height:1.9">
+              · 记录实际工作重量、完成组数、各组最低次数及RPE；哑铃按每手重量，自重动作用外加重量。<br>
+              · 辅助项先增加次数，达到上限且仍保留目标RIR后再加重；功率项还需确认技术/输出。<br>
+              · 反馈只更新之后未完成、未锁定的同动作同组次，不会改写实测1RM。出现疼痛时暂停并待教练复核。
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3><span class="dot"></span>调整历史</h3><button class="btn sm" id="clearRpeHistory">清空显示历史（保留完成负荷）</button></div>
+          <div class="card-body tight"><div class="table-wrap"><table id="rpeHistory"><thead><tr><th>时间</th><th>学生</th><th>动作</th><th>组次</th><th>计划重量</th><th>额外次数</th><th>目标RPE</th><th>实际RPE</th><th>体感</th><th>峰值心率</th><th>档位动作</th><th>建议重量</th><th>变化</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+      </section>
+
+      <!-- ---------- 动作库与器械 ---------- -->
+      <section class="view" id="view-library">
+        <div class="card">
+          <div class="card-head"><h3><span class="dot"></span>器械条件</h3><span class="hint" id="equipCount"></span></div>
+          <div class="card-body">
+            <div class="equip-grid" id="equipGrid"></div>
+            <div class="flex-wrap" style="margin-top:14px">
+              <button class="btn primary sm" id="applyEquip">按器械条件重选动作</button>
+              <button class="btn sm" id="equipAll">全部器械</button>
+              <button class="btn sm" id="equipNone">仅自重 + 场地</button>
+              <span class="hint">勾选器械只用于「按器械重选」，最终以动作前的复选框为准。</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="dot"></span>动作库 · 勾选可用动作</h3>
+            <div class="flex"><input type="text" id="libSearch" placeholder="搜索动作名称或标签…" style="width:220px"><span class="hint" id="libCountHint"></span></div>
+          </div>
+          <div class="card-body tight">
+            <div class="flex-wrap" id="libCats" style="margin-bottom:12px"></div>
+            <div class="flex-wrap" style="margin-bottom:12px">
+              <button class="btn sm" id="selAllLib">全选</button>
+              <button class="btn sm" id="selNoneLib">全不选</button>
+              <label class="chk"><input type="checkbox" id="libOnlyActive"><span>只看已启用</span></label>
+              <span id="libStats" class="flex-wrap"></span>
+            </div>
+            <div class="table-wrap" style="max-height:640px"><table id="libTable"><thead><tr><th>动作</th><th>类别</th><th>标签</th><th>所需器械</th><th>降阶</th><th>升阶</th><th>动作要点</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 文献 ---------- -->
+      <section class="view" id="view-refs">
+        <div class="card">
+          <div class="card-head"><h3><span class="dot"></span>文献与实践依据</h3><span class="hint">计划生成规则来源</span></div>
+          <div class="card-body"><div id="refList"></div></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ 教练进入 ============ -->
+<div class="mask login" id="loginMask">
+  <div class="login-card">
+    <div class="logo-mark" style="margin:0 auto 14px">◉</div>
+    <h2>专项体能训练工作台</h2>
+    <p class="hint" id="loginIntro" style="margin-bottom:18px">填写教练信息后进入。信息只保存在本机浏览器，用于计划与导出文件的署名。</p>
+    <label class="field"><span>教练姓名 *</span><input type="text" id="loginName" placeholder="例如 张教练"></label>
+    <label class="field"><span>训练机构 / 球队（选填）</span><input type="text" id="loginOrg" placeholder="例如 某某篮球俱乐部"></label>
+    <div class="flex" style="margin-top:6px">
+      <button class="btn primary lg" id="loginEnter" style="flex:1">进入工作台</button>
+      <button class="btn" id="loginSkip">直接进入</button>
+    </div>
+    <div class="hint" id="loginTip" style="margin-top:16px;line-height:1.8">提示：这是本机教练档案，不是联网账号。每个浏览器 / 每台设备的数据相互独立，交接数据请用「备份 / 导入」。</div>
+  </div>
+</div>
+
+<!-- ============ 学生编辑弹窗 ============ -->
+<div class="mask" id="studentMask">
+  <div class="modal">
+    <div class="modal-head"><h3 id="studentModalTitle">新建学生档案</h3><button class="x" id="closeStudentModal">×</button></div>
+    <div class="modal-body">
+      <div class="grid g4">
+        <label class="field"><span>姓名 *</span><input type="text" id="f_name" placeholder="学生姓名"></label>
+        <label class="field"><span>性别</span><select id="f_gender"><option value="male">男</option><option value="female">女</option></select></label>
+        <label class="field"><span>年龄</span><input type="number" id="f_age" min="8" max="60"></label>
+        <label class="field"><span>训练年限</span><input type="number" id="f_years" min="0" max="30" step="0.5"></label>
+      </div>
+      <div class="grid g4">
+        <label class="field"><span>身高 cm ★</span><input type="number" id="f_height" min="100" max="230"></label>
+        <label class="field"><span>体重 kg ★</span><input type="number" id="f_weight" min="25" max="200" step="0.1"></label>
+        <label class="field"><span>专项</span><select id="f_specialty"><option>篮球</option><option>足球</option><option>排球</option></select></label>
+        <label class="field"><span>位置 / 角色</span><input type="text" id="f_position" placeholder="如 后卫 / 前锋 / 中锋"></label>
+      </div>
+      <div class="grid g4">
+        <label class="field"><span>训练水平</span><select id="f_level"><option>自动</option><option>初级</option><option>中级</option><option>精英</option></select></label>
+        <label class="field" style="grid-column:span 3"><span>说明</span><input type="text" readonly value="水平与熟练度影响技术门槛、训练量和负荷；当日以RIR、输出及恢复校准。"></label>
+      </div>
+      <label class="field"><span>专项训练计划（文字描述）</span><textarea id="f_planText" placeholder="例：每周 5 次专项训练，技术 3 次、战术对抗 2 次，以快转换与外线投射为主。"></textarea></label>
+
+      <div class="spread" style="margin:6px 0 9px"><b class="small">专项训练安排与强度</b><button class="btn sm" id="addSchedRow">＋ 添加一行</button></div>
+      <div class="table-wrap" style="max-height:220px">
+        <table><thead><tr><th style="width:110px">星期</th><th style="width:120px">时长(分钟)</th><th>内容</th><th style="width:130px">强度</th><th style="width:44px"></th></tr></thead><tbody id="schedBody"></tbody></table>
+      </div>
+
+      <div class="spread" style="margin:18px 0 11px"><b class="small">体能测试数据</b><span class="hint">留空的项目不参与优缺点判定；★ 为五维24型分型所需9项（含负重引体）</span></div>
+      <div class="grid g3">
+        <label class="field"><span>目标/薄弱环节（含上肢、下肢、速度、功率）</span><input id="f_goals" placeholder="如下肢力量、短加速、落地"></label>
+        <label class="field"><span>限制（如肩痛、膝痛、腰痛、避免过顶）</span><input id="f_restrictions"></label>
+        <label class="field"><span>奥举与落地熟练度</span><select id="f_skills"><option value="basic">基础 / 待确认</option><option value="advanced">已由教练确认熟练</option></select></label>
+        <label class="field"><span>近期恢复</span><select id="f_readiness"><option value="normal">正常</option><option value="fatigued">疲劳 / 恢复不足</option></select></label>
+        <label class="field"><span>比赛日期（逗号分隔，可填多场）</span><input id="f_matchDates" placeholder="2026-12-06,2026-12-13"></label>
+        <label class="field"><span>预计每场比赛分钟</span><input type="number" id="f_matchMinutes" min="0" max="150"></label>
+        <label class="field"><span>每周技术课跳次（估计，可选）</span><input type="number" id="f_jumpContacts" min="0" max="3000"></label>
+        <label class="field"><span>实测力量测试日期</span><input type="date" id="f_testDate"></label>
+        <label class="field"><span>首主块方式（旧计划记录）</span><select id="f_contrastMode" disabled><option value="none">新版按阶段分课</option><option value="pape">PAPE配对（旧设置）</option><option value="french">法式对比（旧设置）</option></select></label>
+        <label class="field"><span>优先补强部位</span><select id="f_weakness"><option value="">自动（结合目标、五维分型、项目和位置）</option><option value="squat">蹲力 / 股四</option><option value="posterior">后链 / 腘绳</option><option value="unilateral">单腿 / 左右差</option><option value="lateral">横向移动 / 身体对抗</option><option value="ankle">踝 / 落地制动</option><option value="decel">减速制动 / 防伤</option><option value="adductor">内收肌</option><option value="push">上肢推力 / 对抗</option><option value="pull">上肢拉力 / 肩胛</option><option value="core">躯干抗旋 / 核心刚性</option></select></label>
+        <label class="field"><span>最大功率期主蹲变式</span><select id="f_squatVariant"><option value="back">背蹲</option><option value="box">箱蹲</option></select></label>
+        <label class="field"><span>箱蹲实测1RM kg（选填）</span><input type="number" id="f_boxSquat" min="0" step="0.5"></label>
+        <label class="field"><span>中腿拉实测1RM kg（选填）</span><input type="number" id="f_midThighPull" min="0" step="0.5"></label>
+        <label class="field"><span>高抓实测1RM kg（留空＝地面高翻×60%）</span><input type="number" id="f_snatch" min="0" step="0.5"></label>
+      </div>
+      <div class="typing-inputs hint" id="typingInputs">五维分型所需9项：身高、体重、深蹲、卧推、硬拉、地面高翻、CMJ、30米、负重引体</div>
+      <label class="field"><span>本动作工作重量（用于给辅项和未测1RM的主项预排首组）</span><textarea id="f_liftCalibrations" rows="3" placeholder="每行一项，例如：杠铃保加利亚分腿蹲, 80, 4, 2"></textarea></label>
+      <div class="hint">格式：动作名（与动作库一致）或ID, 重量kg, 每组次数, 首组RIR。单侧下肢（负重登阶、保加利亚蹲、分腿蹲、哥萨克深蹲等）默认按杠铃总重记录，哑铃降阶变式按每手重量记录；负重引体请填下方专用测试栏；减载引体按减载kg。例：bulgarian_split_squat, 80, 4, 2 或 db_bulgarian_split_squat, 20, 8, 2。</div>
+      <div id="holdInfo" class="hint"></div><label class="chk"><input type="checkbox" id="f_resumeHolds"><span>教练确认已恢复：保存时解除疼痛暂停，并重新校准负荷</span></label>
+      <div class="hint">位置示例：篮球后卫/前锋/中锋；足球门将/中场/边锋/中卫；排球主攻/副攻/接应/二传/自由人。无本动作数据时可由相关主项推算起始e1RM（不是实测），用首课完成质量和RPE校准。中腿拉是动态爆发拉，不是等长IMTP。</div>
+      <div class="grid g4">
+        <label class="field"><span>深蹲 1RM kg ★</span><input type="number" id="f_squat" step="0.5"></label>
+        <label class="field"><span>地面高翻 1RM kg ★</span><input type="number" id="f_clean" step="0.5"></label>
+        <label class="field"><span>悬垂高翻 1RM kg（中腿拉3×3=150%）</span><input type="number" id="f_hangClean" step="0.5" placeholder="留空＝地面高翻×82%推算"></label>
+        <label class="field"><span>高翻主选变式</span><select id="f_cleanVariant"><option value="floor">地面高翻为主（悬垂作替代）</option><option value="hang">悬垂高翻为主（地面作替代）</option><option value="alternate">按周交替</option></select></label>
+        <label class="field"><span>卧推 1RM kg ★</span><input type="number" id="f_bench" step="0.5"></label>
+        <label class="field"><span>硬拉 1RM kg ★</span><input type="number" id="f_deadlift" step="0.5"></label>
+        <label class="field"><span>颈后急推 1RM kg</span><input type="number" id="f_pushpress" step="0.5"></label>
+        <label class="field"><span>分腿挺举 1RM kg</span><input type="number" id="f_jerk" step="0.5"></label>
+        <label class="field"><span>功率动作侧重</span><select id="f_olyFocus">
+          <option value="auto">自动（按项目、位置及熟练度）</option>
+          <option value="clean">侧重地面高翻</option>
+          <option value="hang_clean">侧重悬垂高翻</option>
+          <option value="push">侧重颈后急推</option>
+          <option value="jerk">偏好分腿挺举（仅传统）</option><option value="snatch">偏好高抓</option><option value="pull">偏好动态中腿拉</option>
+        </select></label>
+        <label class="field"><span>CMJ反向纵跳 cm ★</span><input type="number" id="f_vj" step="0.5" placeholder="固定协议：是否摆臂需一致"></label>
+        <label class="field"><span>立定跳远 cm</span><input type="number" id="f_broad" step="1"></label>
+        <label class="field"><span>30米冲刺 s ★</span><input type="number" id="f_sprint30" step="0.01"></label>
+        <label class="field"><span>5-10-5折返 s</span><input type="number" id="f_agility" step="0.01"></label>
+        <label class="field"><span>标准自重引体最大次数</span><input type="number" id="f_pullup" min="0" step="1"></label>
+        <label class="field"><span>严格负重引体 · 外加 kg ★</span><input type="number" id="f_pullupLoad" min="0.5" step="0.5" placeholder="例：35"></label>
+        <label class="field"><span>该重量标准完成次数</span><input type="number" id="f_pullupLoadReps" min="1" max="10" step="1" placeholder="例：2（不是1RM）"></label>
+        <label class="field"><span>拉日高翻前置</span><select id="f_pullClean"><option value="auto">自动轮换（默认传统组）</option><option value="never">不排高翻</option><option value="prefer">优先排高翻，保留容量日</option></select></label>
+        <label class="field"><span>杠铃实力推实测1RM kg</span><input type="number" id="f_ohp" min="0" step="0.5"></label>
+        <label class="field"><span>平板支撑 s</span><input type="number" id="f_plank"></label>
+        <label class="field"><span>体脂 %</span><input type="number" id="f_bodyfat" step="0.1"></label>
+        <label class="field"><span>静息心率 bpm</span><input type="number" id="f_hr"></label>
+      </div>
+
+      <div class="spread" style="margin:18px 0 8px"><b class="small">群聚组心率调控（按运动员实际心率个体化）</b><span class="hint">个人心率仅辅助判断，技术和输出优先</span></div>
+      <div class="grid g4">
+        <label class="field"><span>最大心率 HRmax bpm</span><input type="number" id="f_hrmax" min="150" max="230" placeholder="实测优先；留空按 220−年龄"></label>
+        <label class="field"><span>实测群聚组峰值心率 bpm</span><input type="number" id="f_hrpeak" min="120" max="225" placeholder="训练中实测，如 185 / 200"></label>
+        <label class="field"><span>恢复心率推算方式</span><select id="f_clustermode">
+          <option value="default">经验起点（待教练校准）</option>
+          <option value="peak">按实测峰值心率 × 经验系数（待校准）</option>
+          <option value="hrmax">按最大心率 × 0.78</option>
+          <option value="manual">手动填绝对心率上限</option>
+        </select></label>
+        <label class="field"><span>峰值回落系数（默认 0.89）</span><input type="number" id="f_clusterpct" min="0.75" max="0.97" step="0.01" value="0.89"></label>
+        <label class="field"><span>手动心率上限 bpm</span><input type="number" id="f_clusterhr" min="100" max="210" value="150" placeholder="如 165 / 180"></label>
+        <label class="field" style="grid-column:span 3"><span>说明</span><input type="text" readonly value="个人心率仅辅助间歇；先保证技术和输出，必要时延长休息；不存在错过PCr窗口的截止时间。"></label>
+      </div>
+      <label class="field"><span>备注 / 伤病史 / 限制</span><textarea id="f_notes" placeholder="例：右膝旧伤，避免大重量深跳；肩关节活动度受限。"></textarea></label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" id="delStudentBtn" style="margin-right:auto">删除该学生</button>
+      <button class="btn" id="cancelStudentBtn">取消</button>
+      <button class="btn primary" id="saveStudentBtn">保存档案</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 单次训练组次弹窗 ============ -->
+<div class="mask" id="structMask">
+  <div class="modal" style="width:min(940px,96vw)">
+    <div class="modal-head"><h3 id="structTitle">调整当日主项组次</h3><button class="x" id="closeStructModal">×</button></div>
+    <div class="modal-body">
+      <div class="hint" style="margin-bottom:14px;line-height:1.8">
+        中腿拉、高翻（地面/悬垂）、颈后急推可选群聚1×15、传统3×3、3×5或自定义组次。本课选择群聚后，未来同动作只显示预览；生成计划时预设的群聚保持不变。
+        所有负重动作在修改组数×次数后，均按普列平表自动重新换算工作负荷（其中中腿拉以 3×3＝150%悬垂高翻1RM 反推基线极限；杠铃高拉以高翻1RM为同基准，3×3为高翻+2.5 kg、3×5与高翻一致）。已完成或锁定训练不会改变。
+      </div>
+      <div class="table-wrap" style="max-height:52vh">
+        <table><thead><tr><th>动作</th><th style="width:118px">类型</th><th style="width:70px">组数</th><th style="width:78px">次数/组</th><th colspan="4">说明</th></tr></thead><tbody id="structBody"></tbody></table>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="cancelStruct">取消</button><button class="btn primary" id="saveStruct">保存组次</button></div>
+  </div>
+</div>
+
+<!-- ============ 群聚实时监控弹窗 ============ -->
+<div class="mask" id="clusterMonMask">
+  <div class="modal" style="width:min(620px,96vw)">
+    <div class="modal-head"><h3 id="clusterMonTitle">群聚1×15 实时监控</h3><button class="x" id="clusterMonClose">×</button></div>
+    <div class="modal-body">
+      <div class="hint" id="clusterMonInfo" style="line-height:1.8;margin-bottom:12px"></div>
+      <div class="cluster-mon">
+        <div><div class="label">已完成单次</div><div class="cm-big" id="clusterMonRep">0 / 15</div></div>
+        <div><div class="label">间歇倒计时</div><div class="cm-big" id="clusterMonClock">—</div></div>
+        <label class="field"><span>当前心率 bpm（实时录入）</span><input type="number" id="clusterMonHr" min="40" max="230" placeholder="如 148"></label>
+      </div>
+      <div class="result-card" id="clusterMonStatus" style="margin-top:10px"></div>
+      <div class="hint" id="clusterMonSummary" style="margin-top:8px"></div>
+    </div>
+    <div class="modal-foot"><button class="btn primary lg" id="clusterMonDone">完成本次（开始间歇）</button><button class="btn" id="clusterMonFinish">完成并填入反馈</button></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="data.js"></script>
+<script src="typing.js"></script>
+<script src="training.js"></script>
+<script src="cloud-sync.js"></script>
+<script src="app.js"></script>
+<script src="offline-pwa.js"></script>
+</body>
+</html>
